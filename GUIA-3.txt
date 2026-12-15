@@ -1,0 +1,16 @@
+ATLAS DAS DOBRAS • Edição ilustrada 3.0
+
+No Windows, extraia os dois ZIPs do jogo no mesmo destino. Se o Windows sugerir uma subpasta para cada ZIP, escolha a mesma pasta nas duas vezes.
+Dentro de Atlas-Jogavel devem ficar lado a lado JOGAR.html, dados.js e audio.js.
+Abra JOGAR.html no Chrome ou Edge com aceleração de hardware e WebGL 2. Pode jogar offline. Selecione Português e Novo jogo.
+
+WASD ou setas para andar, Shift para correr, Espaço para confirmar ou pular, K para voltar ou usar a pena, E para interagir, Q para a ação do parceiro e Esc para o fichário. Siga os avisos da tela durante as batalhas.
+Use o Marcador para salvar. Reabra o mesmo HTML, na mesma pasta e no mesmo perfil do navegador, para continuar. Evite aba anônima. A mudança de pasta, de perfil ou a limpeza dos dados locais pode impedir a recuperação do progresso.
+
+NOVIDADES DA EDIÇÃO 2.0
+Abra o fichário com Esc e vá até Viagem. Pressione Espaço para abrir Atividades. No Cais escolha Pescar. Fisgue na zona dourada. Use a cesta para cozinhar, criar broches e recuperar vigor. Os talentos são permanentes no caderno.
+Na aba Atlas, escolha Traçar rota. Em Opções, ajuste clima e horário. Selecione Dia para fixar a luz do dia.
+Após o prólogo, procure o arco à esquerda da Praça. Após o capítulo 2, procure o segundo arco à esquerda do Cais. Aproxime-se e use E. Nos cofres, use o Carimbo na ordem das setas descrita na entrada.
+Um golpe exato de Tomo prepara um ataque em dupla. No mesmo turno acerte um ataque do parceiro para causar dano adicional.
+Ao mudar de sala pelas saídas normais, o jogo guarda duas gerações automáticas por caderno. No título, abra Opções > Cópias de segurança para recuperar ou importar o progresso e salve em um caderno livre. Exporte antes de mover a pasta. O salvamento manual nos Marcadores continua independente.
+Após cada capítulo, reveja a cena no título em Galerias > Entre capítulos. Use Pular ou o botão de confirmação para avançar.

@@ -1,0 +1,8 @@
+node_modules/
+public/gen/
+test-results/
+*.log
+.DS_Store
+tests/e2e/shots/
+public/icons/
+Atlas-Jogavel/
