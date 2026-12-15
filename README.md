@@ -1,4 +1,6 @@
 # Atlas das Dobras
+
+**Jogar no navegador:** https://jaapa07.github.io/atlas_v2/ · novidades da edição 3.0 em [EDICAO-3.md](EDICAO-3.md).
  
 Consulte [EDICAO-2.md](EDICAO-2.md) para as novidades, os comandos de compilação e a localização dos arquivos da versão 2.0.
 
@@ -41,7 +43,7 @@ O `dist/` é estático: funciona em qualquer servidor de arquivos.
 O workflow `.github/workflows/pages.yml` publica o `dist/` a cada push na `main`. Basta configurar uma vez:
 
 1. No GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-2. Em **Actions**, rode *Publicar no GitHub Pages* (ou faça um push). Quando ficar verde, o jogo estará em **https://jaapa07.github.io/atlas/**.
+2. Em **Actions**, rode *Publicar no GitHub Pages* (ou faça um push). Quando ficar verde, o jogo estará em **https://jaapa07.github.io/atlas_v2/**.
 3. Abra esse endereço no celular (Chrome no Android, Safari no iPhone). Para instalar como app, veja abaixo.
 
 ### PC e celular
