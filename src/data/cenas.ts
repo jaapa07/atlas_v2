@@ -32,8 +32,8 @@ export const CENAS: Record<string, Scene> = {
     l: [{ c: '#ff9a4a', x: 0, y: 1.0, z: -0.9, i: 4.6, d: 8, name: 'fire', halo: [0, 0.62, -2.8, 1.5] }, shine(-4.4)],
   },
   casa_gaspar: {
-    p: [at('aquario', -6.4, -2.7), at('mesa_barril', 3.15, -2.35), at('banco', 4.35, -1.9), at('cama_azul', 6.3, -2.35), lamp('azul', 0)],
-    l: [shine(0)],
+    p: [at('aquario', -6.4, -2.7), at('mesa_barril', 3.15, -2.35), at('banco', 4.35, -1.9), at('cama_azul', 6.3, -2.35), lamp('azul', -2.2)],
+    l: [shine(-2.2)],
   },
   // --- Cidade Suspensa
   atelie_rabiola: {
@@ -41,8 +41,8 @@ export const CENAS: Record<string, Scene> = {
     l: [shine(-1.6)],
   },
   prefeitura_fole: {
-    p: [at('orgao', -3.0, -2.9), at('sino', 0, -2.7), at('escrivaninha', 5.2, -2.2), at('cadeira_azul', 3.7, -1.8), at('estante_baixa', 7.5, -2.9), lamp('azul', 5.2), lamp('azul', -5.2)],
-    l: [shine(5.2, 2.2), shine(-5.2, 2.2)],
+    p: [at('orgao', -3.0, -2.9), at('sino', 0, -2.7), at('escrivaninha', 5.2, -2.2), at('cadeira_azul', 3.7, -1.8), at('estante_baixa', 7.5, -2.9), lamp('azul', 6.9), lamp('azul', -7.3)],
+    l: [shine(6.9, 2.2), shine(-7.3, 2.2)],
   },
   casa_bri: {
     p: [at('estante_baixa', 2.6, -2.95), at('cama_vermelha', 5.6, -2.35), at('mesa_vermelha', -1.2, -2.1), at('cadeira', -2.7, -1.8), lamp('vermelha', -1.2)],
@@ -71,18 +71,18 @@ export const CENAS: Record<string, Scene> = {
   x1_cog_luz: { p: [at('cog_luz', 0, 0)], l: [{ c: '#7ff0dc', x: 0, y: 1.1, z: 1.0, i: 4, d: 7, halo: [0, 0.9, 0.1, 1.6] }] },
   // --- relojoaria
   x2_relojoaria: {
-    p: [at('armario_potes_baixo', 4.4, -2.95), at('relogio_pe', 2.55, -2.95), at('bancada_relogio', -1.4, -2.2), at('banco', -3.15, -1.75), at('ampulheta', 7.0, -2.5), rug('tapete_compasso', 4.2, 2.6, 1.25), lamp('amarela', -1.4), lamp('amarela', 4.6)],
-    l: [shine(-1.4), shine(4.6, 2.4)],
+    p: [at('armario_potes_baixo', 4.4, -2.95), at('relogio_pe', 2.55, -2.95), at('bancada_relogio', -1.4, -2.2), at('banco', -3.15, -1.75), at('ampulheta', 7.0, -2.5), rug('tapete_compasso', 4.2, 2.6, 1.25), lamp('amarela', -0.4), lamp('amarela', 6.0)],
+    l: [shine(0), shine(6.0, 2.4)],
   },
   // --- teatro
   x4_ensaio: {
-    p: [at('piano', -5.0, -2.5), at('estante_musica', -2.7, -1.95), at('podio', 0.6, -1.75), at('estante_musica', 2.0, -2.1, { flip: true }), at('timpano', 5.0, -2.2), at('harpa', 6.75, -2.6), lamp('vermelha', -3.2), lamp('vermelha', 4.0)],
-    l: [shine(-3.2), shine(4.0, 2.4)],
+    p: [at('piano', -5.0, -2.5), at('estante_musica', -2.7, -1.95), at('podio', 0.6, -1.75), at('estante_musica', 2.0, -2.1, { flip: true }), at('timpano', 5.0, -2.2), at('harpa', 6.75, -2.6), lamp('vermelha', -6.0), lamp('vermelha', 5.3)],
+    l: [shine(-5.5), shine(5.3, 2.4)],
   },
   // --- farol e palafita
   x5_farol_interior: {
-    p: [at('escada_caracol', -7.35, -2.8), at('lente', 0, -2.6), at('escrivaninha', -4.35, -2.25), at('cadeira_azul', -2.75, -1.85, { flip: true }), at('luneta', 3.4, -2.4), at('estante_barcos', 6.5, -2.9), rug('tapete_vermelho', 3.6, 2.1, 1.05), lamp('azul', -4.35)],
-    l: [shine(-4.35), { c: '#fff1b8', x: 0, y: 2.6, z: -0.4, i: 3.4, d: 8, halo: [0, 2.7, -2.5, 1.9] }],
+    p: [at('escada_caracol', -7.35, -2.8), at('lente', 0, -2.6), at('escrivaninha', -4.35, -2.25), at('cadeira_azul', -2.75, -1.85, { flip: true }), at('luneta', 3.4, -2.4), at('estante_barcos', 6.5, -2.9), rug('tapete_vermelho', 3.6, 2.1, 1.05), lamp('azul', 5.3)],
+    l: [shine(5.3), { c: '#fff1b8', x: 0, y: 2.6, z: -0.4, i: 3.4, d: 8, halo: [0, 2.7, -2.5, 1.9] }],
   },
   x5_palafita_interior: {
     p: [at('armario_potes_baixo', 0.95, -2.95), at('rede', -5.6, -2.5), at('mesa_mapas', -1.7, -2.15), at('cadeira', -3.3, -1.8), at('ancora', 3.4, -2.8), at('mesa_barril', 5.6, -2.4), lamp('verde', -1.7)],
@@ -90,8 +90,8 @@ export const CENAS: Record<string, Scene> = {
   },
   // --- correio
   x6_correio_interior: {
-    p: [at('escaninho', -5.2, -2.95), at('mesa_triagem', 0, -2.2), at('cadeira', 1.95, -1.8, { flip: true }), at('estante', 7.45, -2.95), at('saco_correio', 4.55, -2.45), at('saco_correio', 5.85, -2.5, { flip: true }), at('saco_correio', 5.2, -1.95, { s: 0.9 }), lamp('vermelha', -3.6), lamp('vermelha', 3.4)],
-    l: [shine(-3.6), shine(3.4)],
+    p: [at('escaninho', -5.2, -2.95), at('mesa_triagem', 0, -2.2), at('cadeira', 1.95, -1.8, { flip: true }), at('estante', 7.45, -2.95), at('saco_correio', 4.55, -2.45), at('saco_correio', 5.85, -2.5, { flip: true }), at('saco_correio', 5.2, -1.95, { s: 0.9 }), lamp('vermelha', -3.6), lamp('vermelha', 6.2)],
+    l: [shine(-3.6), shine(6.2)],
   },
   // --- aldeia do espelho
   x7_iglu_casa: {
