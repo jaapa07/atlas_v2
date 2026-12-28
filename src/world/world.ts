@@ -1507,7 +1507,7 @@ export class World {
     g.add(hole, glow, hinge);
     this.roomGroup.add(g);
     this.player.face(d.x - this.pos.x);
-    await tw.run(0.5, (k) => { hinge.rotation.y = -1.75 * k; glowMat.opacity = Math.min(1, k); }, 'outBack');
+    await tw.run(0.5, (k) => { hinge.rotation.y = -1.15 * k; glowMat.opacity = Math.min(1, k); }, 'outBack');
     await wait(0.15);
   }
 

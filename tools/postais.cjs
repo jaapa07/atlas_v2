@@ -18,9 +18,10 @@ const [k, n] = /^\d+\/\d+$/.test(args[0] ?? '') ? args.shift().split('/').map(Nu
   // no interface, no scenes: only the place
   const rooms = await p.evaluate(async () => {
     const s = document.createElement('style'); s.textContent = '#ui,.weather-toast,.lang-switch{display:none!important}'; document.head.append(s);
-    const { ROOMS } = await import('/src/data/rooms.ts'), a = window.atlas, w = a.world;
+    const { ROOMS } = await import('/src/data/rooms.ts'), live = performance.getEntriesByType('resource').map((r) => r.name).filter((n) => n.includes('/src/core/state.ts')).pop(), { game } = await import(live), a = window.atlas, w = a.world;
     w.checkTriggers = w.checkExits = w.rollEvent = () => {}; w.onEnterRoom = async () => {};
     a.G = Object.fromEntries(Object.values(ROOMS).map((r) => [r.id, (r.cam[0] + r.cam[1]) / 2]));
+    Object.assign(game.state.flags, { ponte_rua: 1, ponte_clareira: 1 });      // the two bridges over the big holes, already mended
     return Object.keys(ROOMS);
   });
   for (const id of (args.length ? args : rooms).filter((_, i) => i % n === k)) {
