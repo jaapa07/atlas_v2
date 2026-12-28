@@ -259,7 +259,7 @@ const SCRIPTS: Record<string, Step[]> = {
   x0_fuba: [{
     if: '!x0_fuba_ola',
     then: [
-      { say: FUBA, text: 'Ora, visita! Desculpe a bagunça, menino. Eu sou o *Fubá*, moleiro do Compasso. Primo do Saveiro? Todo pelicano diz isso. Eu nem conheço o mar.', expr: 'happy' },
+      { say: FUBA, text: 'Ora, visita! Desculpe a bagunça, menino. Eu sou o *Fubá*, moleiro do Compasso. Primo do Saveiro? Toda lontra ouve isso. Eu nem conheço o mar.', expr: 'happy' },
       { say: FUBA, text: 'Aquele temporal da semana passada arrancou as *cinco pás* do meu moinho. Vi uma voar pro Cais, outra pra Praça… uma desceu até pela chaminé da biblioteca, acredita?', expr: 'neutral' },
       { say: FUBA, text: 'E tem mais: a *mó* travou. Lá atrás, na *Eira*, alguma coisa morde o eixo a noite inteira. *Nhec, nhec, plim!* Parece mola.', expr: 'worried' },
       { say: 'rosinha', text: 'Pás pela vila e um bicho de mola na eira. Deixa com a gente, Seu Fubá!', expr: 'happy' },

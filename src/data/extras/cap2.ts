@@ -146,7 +146,7 @@ const scripts: Record<string, Step[]> = {
   x2_canion_chegada: [
     { set: 'x2_canion_chegou' },
     { say: 'fennec', text: 'Um cânion de arenito… e as paredes têm *dentes*, como engrenagens. Isso aqui já foi a oficina de um relógio do tamanho do deserto.', expr: 'neutral' },
-    { say: 'rosinha', text: 'Olha, Tomo: ressaltos de pedra subindo pela direita, uma tenda lá na esquerda… e uma moça com uma ampulheta enorme!', expr: 'happy' },
+    { say: 'rosinha', text: 'Olha, Tomo: ressaltos de pedra subindo pela direita, uma tenda lá na esquerda… e alguém com uma ampulheta enorme!', expr: 'happy' },
   ],
 
   x2_glifo_ponteiro: [

@@ -13,7 +13,7 @@ import { SCRIPTS } from '../src/data/scripts';
 import { ITEMS, KEY_ITEMS } from '../src/data/items';
 import { TECHNIQUES } from '../src/data/techniques';
 import { TUTORIALS } from '../src/data/tutorials';
-import { ENEMIES } from '../src/data/enemies';
+import { ENEMIES, BOSS_TITLES } from '../src/data/enemies';
 import { VFX } from '../src/data/vfx';
 import { ICONS } from '../src/ui/icons';
 import { BADGES } from '../src/data/badges';
@@ -68,7 +68,7 @@ function checkSteps(steps: Step[], where: string, actors: Map<string, string>): 
     else if ('choice' in s) { if (s.choice.length !== s.branches.length) err(`${where}: escolha com ramos faltando`); s.branches.forEach((b) => checkSteps(b, where, actors)); }
     else if ('goto' in s) { if (!ROOMS[s.goto]) err(`${where}: sala ${s.goto} inexistente`); }
     else if ('spawn' in s) { if (!RIGS[s.rig]) err(`${where}: rig ${s.rig} inexistente`); actors.set(s.spawn, s.rig); if (s.clip && !clipOk(s.rig, s.clip)) err(`${where}: clipe ${s.clip} inexistente para ${s.rig}`); }
-    else if ('battle' in s) { for (const e of s.battle) if (!ENEMIES[e]) err(`${where}: inimigo ${e} inexistente`); if (s.music && !MUSIC.has(s.music)) err(`${where}: música ${s.music} ausente`); }
+    else if ('battle' in s) { for (const e of s.battle) if (!ENEMIES[e]) err(`${where}: inimigo ${e} inexistente`); if (s.boss && !BOSS_TITLES[s.battle[0]]) err(`${where}: chefe ${s.battle[0]} sem subtítulo`); if (s.music && !MUSIC.has(s.music)) err(`${where}: música ${s.music} ausente`); }
     else if ('anim' in s) { const rig = actors.get(s.anim) ?? (s.anim === 'tomo' ? 'tomo' : s.anim === 'rosinha' ? 'rosinha' : undefined); if (!clipOk(rig, s.clip)) err(`${where}: clipe ${s.clip} inexistente para ${s.anim}`); }
     else if ('give' in s) { if (!ITEMS[s.give] && !KEY_ITEMS[s.give]) err(`${where}: item ${s.give} inexistente`); }
     else if ('technique' in s) { if (!TECHNIQUES[s.technique]) err(`${where}: técnica ${s.technique} inexistente`); }

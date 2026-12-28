@@ -42,7 +42,7 @@ import { ITEMS, KEY_ITEMS } from '../data/items';
 import { TECHNIQUES, ATLAS_TECHNIQUES } from '../data/techniques';
 import { ENEMIES } from '../data/enemies';
 import { test } from '../core/cond';
-import { ui, el, menu, markup, toast, type Layer, type MenuItem, confirm, btnLabels, NAMES } from './ui';
+import { ui, el, menu, markup, toast, type Layer, type MenuItem, confirm, btnHtml, NAMES } from './ui';
 import { icon } from './icons';
 import { hud } from './hud';
 import { BADGES } from '../data/badges';
@@ -118,7 +118,7 @@ export function pauseMenu(onTitle: () => void): Promise<void> {
     const page = el('div', 'binder-page');
     // footer: tappable buttons (the touch A/B pad is covered by the binder), plus the key hint on keyboards
     const foot = el('div', 'binder-foot');
-    const keyHint = el('span', 'bf-keys', `${btnLabels('{left}')}/${btnLabels('{right}')} trocar aba · `.replace('{left}', '←').replace('{right}', '→'));
+    const keyHint = el('span', 'bf-keys', `${btnHtml('{left}')}/${btnHtml('{right}')} trocar aba · `.replace('{left}', '←').replace('{right}', '→'));
     const actBtn = el('button', 'bf-btn bf-act', '');
     const closeBtn = el('button', 'bf-btn', '');
     actBtn.type = 'button'; closeBtn.type = 'button';
@@ -141,9 +141,9 @@ export function pauseMenu(onTitle: () => void): Promise<void> {
       page.innerHTML = renderTab(tabs[tab].id);
       const id = tabs[tab].id;
       const act = id === 'equipe' && game.state.partners.length > 1 ? 'Trocar parceiro' : ACTION[id];
-      actBtn.innerHTML = act ? `<span>${btnLabels('{a}')} ${act}</span>` : '';
+      actBtn.innerHTML = act ? `<span>${btnHtml('{a}')} ${act}</span>` : '';
       actBtn.style.display = act ? '' : 'none';
-      closeBtn.innerHTML = `<span>${btnLabels('{b}')} Fechar</span>`;
+      closeBtn.innerHTML = `<span>${btnHtml('{b}')} Fechar</span>`;
     };
     let busy = false;
     const open = async (): Promise<void> => {
@@ -191,9 +191,9 @@ function partnerCard(): string {
   if (!p) return '';
   const moves = p.def.moves.filter((m) => m.minLevel <= p.level);
   return `<div class="bp-card"><div class="hero-stamp">${rigPortrait(p.def.rig,93,false,p.level)}</div><h3>${p.def.name}</h3><p class="sub">Parceiro · Nível ${p.level}/3 · ${icon('vigor')} ${p.hp}/${p.max}</p>
-    <p><b>${p.def.verb}</b> (${btnLabels('{y}')}): ${markup(p.def.verbDesc)}</p>
+    <p><b>${p.def.verb}</b> (${btnHtml('{y}')}): ${markup(p.def.verbDesc)}</p>
     ${moves.map((m) => `<p><b>${m.name}</b> <small>${m.cost ? `${m.cost} Tinta` : 'grátis'}</small><br>${markup(m.desc)}</p>`).join('')}
-    <p class="hint">${tr('Retalhos Raros')}: ${game.state.items.retalho_raro ?? 0}. ${tr('Use na Oficina para subir de nível.')}${game.state.partners.length > 1 ? ` ${btnLabels('{a}')} ${tr('trocar parceiro.')}` : ''}</p></div>`;
+    <p class="hint">${tr('Retalhos Raros')}: ${game.state.items.retalho_raro ?? 0}. ${tr('Use na Oficina para subir de nível.')}${game.state.partners.length > 1 ? ` ${btnHtml('{a}')} ${tr('trocar parceiro.')}` : ''}</p></div>`;
 }
 
 function renderTab(id: string): string {
@@ -214,13 +214,13 @@ function renderTab(id: string): string {
     const its = Object.entries(s.items).filter(([k, n]) => ITEMS[k] && n > 0);
     const keys = Object.entries(s.items).filter(([k, n]) => KEY_ITEMS[k] && n > 0);
     its.sort(([a],[b])=>Number(ITEMS[b].field)-Number(ITEMS[a].field) || ITEMS[a].name.localeCompare(ITEMS[b].name));
-    return `<div class="bp-cols bag"><div class="bp-card"><h3>Bolsa <small>×${its.reduce((sum,[,n])=>sum+n,0)}</small></h3>${its.map(([k, n]) => `<p class="supply ${ITEMS[k].kind}"><span class="qty">×${n}</span>${icon(ITEMS[k].icon)} <b>${ITEMS[k].name}</b><br><small>${markup(ITEMS[k].desc)}</small></p>`).join('') || '<p>Vazia.</p>'}<p class="hint">${btnLabels('{a}')} usar um item de cura</p></div>
+    return `<div class="bp-cols bag"><div class="bp-card"><h3>Bolsa <small>×${its.reduce((sum,[,n])=>sum+n,0)}</small></h3>${its.map(([k, n]) => `<p class="supply ${ITEMS[k].kind}"><span class="qty">×${n}</span>${icon(ITEMS[k].icon)} <b>${ITEMS[k].name}</b><br><small>${markup(ITEMS[k].desc)}</small></p>`).join('') || '<p>Vazia.</p>'}<p class="hint">${btnHtml('{a}')} usar um item de cura</p></div>
       <div class="bp-card"><h3>Objetos importantes</h3>${keys.map(([k]) => `<p>${icon(KEY_ITEMS[k].icon)} <b>${KEY_ITEMS[k].name}</b><br><small>${markup(KEY_ITEMS[k].desc)}</small></p>`).join('') || '<p>Nenhum.</p>'}</div></div>`;
   }
   if (id === 'emblemas') {
     return `<div class="bp-card wide"><h3>Emblemas</h3><p class="sub">Selos usados: <b>${selosUsed()}/${st.selos}</b></p>
       <div class="badge-grid">${s.badges.map((b) => { const d = BADGES[b]; return `<div class="badge ${s.equipped.includes(b) ? 'eq' : ''}"><span class="bdg" style="--c:${d.color}">${icon('emblemas')}</span><b>${d.name}</b><small>${d.cost} selo${d.cost > 1 ? 's' : ''}</small><span>${markup(d.desc)}</span></div>`; }).join('')}</div>
-      <p class="hint">${btnLabels('{a}')} ${tr('equipar / tirar')}</p></div>`;
+      <p class="hint">${btnHtml('{a}')} ${tr('equipar / tirar')}</p></div>`;
   }
   if (id === 'atlas') return atlasMap(s);
   if (id === 'diario') {
@@ -233,7 +233,7 @@ function renderTab(id: string): string {
     return `<div class="bp-card wide"><h3>Conquistas</h3><p class="sub">Carimbos: <b>${got}/${ACHIEVEMENTS.length}</b>${s.mode === 'dificil' ? ` · <b>${tr('Difícil')}</b>` : ''}${s.ngplus ? ` · <b>${tr('Novo Jogo+')} ${s.ngplus}</b>` : ''}</p>
       <div class="badge-grid stamps">${ACHIEVEMENTS.map((a) => { const on = !!s.flags[`conq_${a.id}`]; return `<div class="badge stamp ${on ? 'eq' : 'off'}"><span class="bdg" style="--c:${on ? a.color : '#b9ad9a'}">${icon('selos')}</span><b>${on ? a.name : '???'}</b><span>${markup(a.desc)}</span></div>`; }).join('')}</div></div>`;
   }
-  return `<div class="bp-card wide"><h3>Opções</h3><p>${btnLabels('{a}')} para abrir áudio, texto, acessibilidade e controles.</p></div>`;
+  return `<div class="bp-card wide"><h3>Opções</h3><p>${btnHtml('{a}')} para abrir áudio, texto, acessibilidade e controles.</p></div>`;
 }
 
 async function switchPartner(): Promise<void> {

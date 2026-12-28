@@ -95,9 +95,10 @@ button { font: inherit; color: inherit; }
 .balloon-tail.up { bottom: auto; top: -18px; transform: rotate(180deg) skewX(-10deg); }
 @keyframes balloonIn { from { transform: scale(.85) translateY(8px); opacity: 0; } }
 @keyframes bob { 50% { translate: 0 3px; } } /* "translate", not transform: keeps each element's own centering */
-.portrait { flex: none; width: 96px; height: 96px; border: 3px solid var(--ink); border-radius: 50% 46% 52% 48%; background: radial-gradient(circle at 40% 35%, #fff7e1, #e9d9b2); display: grid; place-items: center; overflow: hidden; box-shadow: inset 0 -6px 0 rgba(0,0,0,.08); }
-.portrait-inner { position: relative; }
-.portrait-inner img { position: absolute; }
+kbd { display: inline-block; min-width: 1.5em; padding: 0 .36em; border: 2px solid var(--ink); border-bottom-width: 4px; border-radius: 6px; background: #fffaf0; color: var(--ink); font: 700 .84em/1.35 var(--display); text-align: center; vertical-align: .06em; }
+.portrait { position: relative; flex: none; width: 96px; height: 96px; border: 3px solid var(--ink); border-radius: 50% 46% 52% 48%; background: radial-gradient(circle at 40% 35%, #fff7e1, #e9d9b2); display: grid; place-items: center; overflow: hidden; box-shadow: inset 0 -6px 0 rgba(0,0,0,.08); }
+.portrait.inteiro { border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.portrait.locked img { filter: brightness(0) opacity(.45); }
 
 /* ------------------------------------------------------------------ cards, tutorial, toast */
 .card-screen { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(28, 20, 14, .72); animation: fadeIn .3s; }
@@ -240,6 +241,8 @@ button { font: inherit; color: inherit; }
 .cmd.good .cmd-label { background: #c8f0b0; } .cmd.bad .cmd-label { background: #f7b2a8; }
 .cmd-moment { width: 80px; height: 104px; }
 .cmd-moment .core { width: 54px; height: 54px; margin-top: 6px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); border: 3px solid var(--ink); font-family: var(--display); font-weight: 700; font-size: 1.1em; }
+.tecla.media { font-size: .74em; } .tecla.longa { font-size: .66em; letter-spacing: -.02em; }
+.cmd-seq .tecla.longa { font-size: .56em; }
 .cmd-moment .ring { position: absolute; left: 50%; top: 33px; width: 54px; height: 54px; border-radius: 50%; border: 4px solid var(--stamp); }
 .cmd-moment.lit .core { background: var(--gold); transform: scale(1.12); }
 .cmd-moment.good .core { background: #8fd16b; } .cmd-moment.bad .core { background: #e2483a; color: #fff; }

@@ -18,6 +18,12 @@
   ]
  },
  {
+  "pt": ". Use o Carimbo nas quatro placas e siga à direita.",
+  "files": [
+   "src/data/scripts.ts"
+  ]
+ },
+ {
   "pt": "…desculpa. O meu reflexo no lago ficava dizendo pra eu ser bravo. Eu prefiro ser… fofo.",
   "files": [
    "src/data/dialogue/cap7.ts"
@@ -63,6 +69,12 @@
   "pt": "· NG+{0}",
   "files": [
    "src/ui/menus.ts"
+  ]
+ },
+ {
+  "pt": "· Verifique os portões no caminho.",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -705,9 +717,27 @@
   ]
  },
  {
+  "pt": "{0}_asa",
+  "files": [
+   "src/render/village_life.ts"
+  ]
+ },
+ {
   "pt": "{0}_bau",
   "files": [
    "src/world/world.ts"
+  ]
+ },
+ {
+  "pt": "{0}_cabeca",
+  "files": [
+   "src/render/village_life.ts"
+  ]
+ },
+ {
+  "pt": "{0}_corpo",
+  "files": [
+   "src/render/village_life.ts"
   ]
  },
  {
@@ -742,9 +772,15 @@
   ]
  },
  {
-  "pt": "{0}:m",
+  "pt": "{0}-act",
   "files": [
-   "src/render/forest.ts"
+   "src/render/figura.ts"
+  ]
+ },
+ {
+  "pt": "{0}:p",
+  "files": [
+   "src/render/vista.ts"
   ]
  },
  {
@@ -824,6 +860,12 @@
   ]
  },
  {
+  "pt": "{0}background:url(\"{1}\") 0 0/{2}% 100%;visibility:hidden",
+  "files": [
+   "src/ui/retrato.ts"
+  ]
+ },
+ {
   "pt": "{0}banco",
   "files": [
    "src/data/rooms.ts",
@@ -896,12 +938,6 @@
   "pt": "{0}casa_pipa",
   "files": [
    "src/data/rooms_cidade.ts"
-  ]
- },
- {
-  "pt": "{0}castelo",
-  "files": [
-   "src/data/dressing.ts"
   ]
  },
  {
@@ -1287,12 +1323,6 @@
   ]
  },
  {
-  "pt": "{0}kaykit/{1}_Color1.gltf",
-  "files": [
-   "src/render/forest.ts"
-  ]
- },
- {
   "pt": "{0}kaykit/esqueletos/",
   "files": [
    "src/render/model3d.ts"
@@ -1675,33 +1705,69 @@
   ]
  },
  {
+  "pt": "{1} · {2} de reputação · {3} de {4} locais",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "{1} Tinta",
   "files": [
    "src/ui/menus.ts"
   ]
  },
  {
-  "pt": "{1} usar um item de cura",
+  "pt": "{11} Marcos",
   "files": [
    "src/ui/menus.ts"
   ]
  },
  {
-  "pt": "{1} Vigor",
+  "pt": "{14} Folhas",
   "files": [
    "src/ui/menus.ts"
   ]
  },
  {
-  "pt": "{12} Folhas",
+  "pt": "{16} Nanquim",
   "files": [
    "src/ui/menus.ts"
   ]
  },
  {
-  "pt": "{14} Nanquim",
+  "pt": "{2} de dano",
+  "files": [
+   "src/battle/battle.ts"
+  ]
+ },
+ {
+  "pt": "{2} Fisgar",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
+  "pt": "{2} na cesta · {3} capturados",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
+  "pt": "{2} usar um item de cura",
   "files": [
    "src/ui/menus.ts"
+  ]
+ },
+ {
+  "pt": "{3} Vigor",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
+  "pt": "{3} Voltar",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -1711,19 +1777,13 @@
   ]
  },
  {
-  "pt": "{4} Tinta",
+  "pt": "{6} Tinta",
   "files": [
    "src/ui/menus.ts"
   ]
  },
  {
-  "pt": "{7} Selos",
-  "files": [
-   "src/ui/menus.ts"
-  ]
- },
- {
-  "pt": "{9} Marcos",
+  "pt": "{9} Selos",
   "files": [
    "src/ui/menus.ts"
   ]
@@ -1734,6 +1794,7 @@
    "src/battle/battle.ts",
    "src/battle/commands.ts",
    "src/ui/menus.ts",
+   "src/ui/travel.ts",
    "src/ui/ui.ts",
    "src/world/world.ts"
   ]
@@ -1748,6 +1809,7 @@
   "pt": "{b}",
   "files": [
    "src/ui/menus.ts",
+   "src/ui/travel.ts",
    "src/world/world.ts"
   ]
  },
@@ -2581,6 +2643,18 @@
   ]
  },
  {
+  "pt": "+1 de dano na primeira combinação da luta",
+  "files": [
+   "src/core/travel.ts"
+  ]
+ },
+ {
+  "pt": "+1 de tinta após vencer",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "+1 de Tinta máxima",
   "files": [
    "src/data/extras/cap0.ts",
@@ -2616,10 +2690,28 @@
   ]
  },
  {
+  "pt": "+2 de tinta máxima",
+  "files": [
+   "src/core/travel.ts"
+  ]
+ },
+ {
   "pt": "+2 de Tinta máxima",
   "files": [
    "src/data/extras/cap0.ts",
    "src/data/extras/cap4.ts"
+  ]
+ },
+ {
+  "pt": "+2 de vigor após vencer",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
+  "pt": "+2 de vigor máximo",
+  "files": [
+   "src/core/travel.ts"
   ]
  },
  {
@@ -2628,6 +2720,18 @@
    "src/data/extras/cap1.ts",
    "src/data/extras/cap2.ts",
    "src/data/extras/cap4.ts"
+  ]
+ },
+ {
+  "pt": "+2 folhas após vencer",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
+  "pt": "+2. Procure o baú à direita e volte pela esquerda.",
+  "files": [
+   "src/data/scripts.ts"
   ]
  },
  {
@@ -2687,7 +2791,7 @@
   ]
  },
  {
-  "pt": "×{2}",
+  "pt": "×{1}",
   "files": [
    "src/ui/menus.ts"
   ]
@@ -3071,6 +3175,12 @@
   ]
  },
  {
+  "pt": "A brisa devolve as cartas aos varais.",
+  "files": [
+   "src/ui/cinema.ts"
+  ]
+ },
+ {
   "pt": "A brisa era imperfeita. O Selo me mostrou a partitura *correta*: tudo reto, tudo forte, tudo igual.",
   "files": [
    "src/data/dialogue/cap3.ts"
@@ -3407,9 +3517,15 @@
   ]
  },
  {
+  "pt": "A guardiã espera à direita. Use o Marcador à esquerda para salvar antes da luta.",
+  "files": [
+   "src/data/scripts.ts"
+  ]
+ },
+ {
   "pt": "A Hora Errada",
   "files": [
-   "src/battle/battle.ts"
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -3566,6 +3682,12 @@
   "pt": "A maré de nanquim troca de lado a cada duas rodadas. A *Bolha* da Pinça segura.",
   "files": [
    "src/data/rooms_arquipelago.ts"
+  ]
+ },
+ {
+  "pt": "A maré escreve ao contrário",
+  "files": [
+   "src/data/scripts.ts"
   ]
  },
  {
@@ -3977,6 +4099,12 @@
   ]
  },
  {
+  "pt": "A primeira dobra",
+  "files": [
+   "src/ui/cinema.ts"
+  ]
+ },
+ {
   "pt": "A primeira já está aberta. Sente aí no tapete, que eu leio.",
   "files": [
    "src/data/dialogue/castelo.ts"
@@ -4091,6 +4219,12 @@
   ]
  },
  {
+  "pt": "A sombra de Tomo volta a seguir seus passos.",
+  "files": [
+   "src/ui/cinema.ts"
+  ]
+ },
+ {
   "pt": "A Subida da Serra",
   "files": [
    "src/data/quests.ts"
@@ -4175,9 +4309,33 @@
   ]
  },
  {
+  "pt": "A Última Badalada",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "A última chama do antigo farol.",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "A Última Costura",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
   "pt": "A última folha do Atlas: o mapa do próprio Atlas. Tem um Tomo desenhado num canto.",
   "files": [
    "src/data/items.ts"
+  ]
+ },
+ {
+  "pt": "A última ilumina um grão de areia no mapa.",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -4187,9 +4345,21 @@
   ]
  },
  {
+  "pt": "A Última Palavra é Dele",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
   "pt": "A velha capa do Encadernador ganhou vida própria no Ateliê atrás da *Torre das 50 Páginas* e ainda quer costurar o mundo. Feche essa capa de vez.",
   "files": [
    "src/data/extras/cap8.ts"
+  ]
+ },
+ {
+  "pt": "Abelha · Cidade",
+  "files": [
+   "src/ui/gallery.ts"
   ]
  },
  {
@@ -4363,7 +4533,7 @@
  {
   "pt": "Agente do Encadernador",
   "files": [
-   "src/battle/battle.ts"
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -4500,7 +4670,7 @@
   ]
  },
  {
-  "pt": "Ah! Você! Você tem cara de quem sabe ler mapa. Óculos redondos, cachecol listrado… é, é cara de cartógrafo.",
+  "pt": "Ah! Você! Você tem cara de quem sabe ler mapa. Óculos redondos, cachecol vermelho… é, é cara de cartógrafo.",
   "files": [
    "src/data/dialogue/prologo.ts"
   ]
@@ -4557,6 +4727,12 @@
   "pt": "Ai. Às vezes rir da bagunça ajuda. Às vezes só machuca mais.",
   "files": [
    "src/data/dialogue/castelo.ts"
+  ]
+ },
+ {
+  "pt": "Ainda não há caminho conhecido entre essas salas.",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -4665,6 +4841,12 @@
   "pt": "Ali! Tão enroladas na minha carga! Pra cima delas!",
   "files": [
    "src/data/extras/convidados.ts"
+  ]
+ },
+ {
+  "pt": "Aliado",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -4933,6 +5115,12 @@
   ]
  },
  {
+  "pt": "Anterior",
+  "files": [
+   "src/ui/backup.ts"
+  ]
+ },
+ {
   "pt": "Antes da vila, havia só uma folha em branco no alto da colina. Alguém dobrou a primeira casa, depois um caminho até ela. O mundo começou assim: com um rabisco.",
   "files": [
    "src/data/dialogue/castelo.ts"
@@ -5066,6 +5254,18 @@
   ]
  },
  {
+  "pt": "Aprenda o talento acima antes de liberar o de baixo.",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
+  "pt": "Aprender talentos",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Aprendiz de cartógrafo",
   "files": [
    "src/ui/gallery.ts"
@@ -5081,6 +5281,12 @@
   "pt": "Aquele temporal da semana passada arrancou as *cinco pás* do meu moinho. Vi uma voar pro Cais, outra pra Praça… uma desceu até pela chaminé da biblioteca, acredita?",
   "files": [
    "src/data/extras/cap0.ts"
+  ]
+ },
+ {
+  "pt": "Aqui",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -5224,22 +5430,10 @@
   ]
  },
  {
-  "pt": "Arquipélago",
-  "files": [
-   "src/ui/gallery.ts"
-  ]
- },
- {
   "pt": "Arquipélago de Tinta",
   "files": [
    "src/data/hunts.ts",
    "src/ui/menus.ts"
-  ]
- },
- {
-  "pt": "Arquivo",
-  "files": [
-   "src/ui/gallery.ts"
   ]
  },
  {
@@ -5253,6 +5447,12 @@
   "pt": "Arquivo em Ordem",
   "files": [
    "src/data/hunts.ts"
+  ]
+ },
+ {
+  "pt": "Arquivo inválido ou incompatível.",
+  "files": [
+   "src/ui/backup.ts"
   ]
  },
  {
@@ -5557,6 +5757,12 @@
   ]
  },
  {
+  "pt": "Ateliê de broches",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Ateliê de Encadernação · {0}/{1} receitas",
   "files": [
    "src/ui/menus.ts"
@@ -5581,6 +5787,12 @@
   ]
  },
  {
+  "pt": "Atividades",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
   "pt": "Ativo",
   "files": [
    "src/ui/menus.ts"
@@ -5589,6 +5801,7 @@
  {
   "pt": "Atlas",
   "files": [
+   "src/battle/battle.ts",
    "src/main.ts",
    "src/ui/menus.ts"
   ]
@@ -5614,9 +5827,21 @@
   ]
  },
  {
+  "pt": "Atlas disponível offline.",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
   "pt": "Atlas of Folds",
   "files": [
    "src/core/i18n.ts"
+  ]
+ },
+ {
+  "pt": "Atlas-",
+  "files": [
+   "src/ui/backup.ts"
   ]
  },
  {
@@ -5635,6 +5860,12 @@
   "pt": "atlas.save.{0}",
   "files": [
    "src/core/state.ts"
+  ]
+ },
+ {
+  "pt": "Atrás da cortina, ouve-se o mar.",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -5689,6 +5920,18 @@
   "pt": "Automática ({0})",
   "files": [
    "src/ui/menus.ts"
+  ]
+ },
+ {
+  "pt": "Automático",
+  "files": [
+   "src/ui/backup.ts"
+  ]
+ },
+ {
+  "pt": "Ave de cristal · Montanha",
+  "files": [
+   "src/ui/gallery.ts"
   ]
  },
  {
@@ -5843,9 +6086,21 @@
   ]
  },
  {
+  "pt": "Banquete lunar",
+  "files": [
+   "src/core/travel.ts"
+  ]
+ },
+ {
   "pt": "Barcos dentro de garrafas! Um tem até velinha de papel de seda. Como será que entram aí? Dobrando bem pequenininho?",
   "files": [
    "src/data/extras/cap5.ts"
+  ]
+ },
+ {
+  "pt": "Barriga de Lampião",
+  "files": [
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -6128,6 +6383,12 @@
   ]
  },
  {
+  "pt": "Bloqueado",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Bloqueio na linha! Liberar a via!",
   "files": [
    "src/data/extras/convidados.ts"
@@ -6256,6 +6517,12 @@
   ]
  },
  {
+  "pt": "borboleta_{0}",
+  "files": [
+   "src/render/village_life.ts"
+  ]
+ },
+ {
   "pt": "Borracha Apagadora",
   "files": [
    "src/data/enemies.ts"
@@ -6289,12 +6556,6 @@
   "pt": "Borrão Espinhoso. Nada de pisar nele.",
   "files": [
    "src/data/partners.ts"
-  ]
- },
- {
-  "pt": "Bosque",
-  "files": [
-   "src/ui/gallery.ts"
   ]
  },
  {
@@ -6372,15 +6633,39 @@
   ]
  },
  {
-  "pt": "Brotou uma *fonte de nanquim*! Toque nela.",
+  "pt": "Broche da lua",
   "files": [
-   "src/world/world.ts"
+   "src/core/travel.ts"
   ]
  },
  {
-  "pt": "Buldogue · Ferrovia",
+  "pt": "Broche da maré",
   "files": [
-   "src/ui/gallery.ts"
+   "src/core/travel.ts"
+  ]
+ },
+ {
+  "pt": "Broche do sol",
+  "files": [
+   "src/core/travel.ts"
+  ]
+ },
+ {
+  "pt": "Broche equipado!",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
+  "pt": "Broche guardado.",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
+  "pt": "Brotou uma *fonte de nanquim*! Toque nela.",
+  "files": [
+   "src/world/world.ts"
   ]
  },
  {
@@ -6399,30 +6684,6 @@
   "pt": "Buscar a *Pena de Cartógrafo* na Oficina da Mestra Odila, na Rua da Oficina.",
   "files": [
    "src/ui/menus.ts"
-  ]
- },
- {
-  "pt": "Bush_1_E",
-  "files": [
-   "src/render/forest.ts"
-  ]
- },
- {
-  "pt": "Bush_2_D",
-  "files": [
-   "src/render/forest.ts"
-  ]
- },
- {
-  "pt": "Bush_3_B",
-  "files": [
-   "src/render/forest.ts"
-  ]
- },
- {
-  "pt": "Bush_4_C",
-  "files": [
-   "src/render/forest.ts"
   ]
  },
  {
@@ -6583,9 +6844,21 @@
   ]
  },
  {
+  "pt": "Cada broche custa dois peixes da mesma espécie e cinco folhas.",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Cada defesa perfeita devolve 1 de Vigor a quem defendeu.",
   "files": [
    "src/data/badges.ts"
+  ]
+ },
+ {
+  "pt": "Cada máscara recupera o próprio nome.",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -6598,6 +6871,12 @@
   "pt": "Cada pista encontrada tirou um vagão da Locomotiva. Depois do *apito longo*, defesa perfeita!",
   "files": [
    "src/data/rooms_ferrovia.ts"
+  ]
+ },
+ {
+  "pt": "Cada prato usa um peixe. Você come o prato ao prepará-lo.",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -6619,10 +6898,28 @@
   ]
  },
  {
+  "pt": "Caderno",
+  "files": [
+   "src/ui/backup.ts"
+  ]
+ },
+ {
   "pt": "Caderno {0}",
   "files": [
    "src/main.ts",
    "src/ui/menus.ts"
+  ]
+ },
+ {
+  "pt": "Caderno de viagem",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
+  "pt": "Caderno recuperado. Escolha Continuar.",
+  "files": [
+   "src/ui/backup.ts"
   ]
  },
  {
@@ -6669,9 +6966,21 @@
   ]
  },
  {
+  "pt": "Caldo do cais",
+  "files": [
+   "src/core/travel.ts"
+  ]
+ },
+ {
   "pt": "Cambalhota de Duna",
   "files": [
    "src/data/extras/cap2.ts"
+  ]
+ },
+ {
+  "pt": "Caminho pelo Atlas",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -6690,6 +6999,12 @@
   "pt": "Camuflagem",
   "files": [
    "src/data/partners.ts"
+  ]
+ },
+ {
+  "pt": "Camundongo · Ferrovia",
+  "files": [
+   "src/ui/gallery.ts"
   ]
  },
  {
@@ -6803,7 +7118,7 @@
   ]
  },
  {
-  "pt": "Capitã Coral, balsa do arquipélago. Ou era, até a tinta grudar no meu casco. Agora só ando.",
+  "pt": "Capitã Coral, balsa do arquipélago. Ou era, até a tinta grudar nas minhas escamas. Agora só fico no cais.",
   "files": [
    "src/data/dialogue/cap5.ts"
   ]
@@ -6888,9 +7203,21 @@
   ]
  },
  {
+  "pt": "Carcereiro do Arquivo",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
   "pt": "Carimbão",
   "files": [
    "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Carimbe Oeste, Norte, Leste e Sul.",
+  "files": [
+   "src/data/rooms.ts"
   ]
  },
  {
@@ -6903,6 +7230,12 @@
   "pt": "Carimbe placas, caixotes e inimigos: acertar um inimigo antes da luta dá o *primeiro golpe*.",
   "files": [
    "src/data/tutorials.ts"
+  ]
+ },
+ {
+  "pt": "Carimbe Sul, Leste, Oeste e Norte.",
+  "files": [
+   "src/data/rooms.ts"
   ]
  },
  {
@@ -6969,6 +7302,18 @@
   ]
  },
  {
+  "pt": "Carpa com gengibre",
+  "files": [
+   "src/core/travel.ts"
+  ]
+ },
+ {
+  "pt": "Carpa dourada",
+  "files": [
+   "src/core/travel.ts"
+  ]
+ },
+ {
   "pt": "Carretéis de linha e alfinetes. Cuidado com os dedos.",
   "files": [
    "src/data/search.ts"
@@ -6999,7 +7344,7 @@
   ]
  },
  {
-  "pt": "Cartógrafo aprendiz · Nível {0}",
+  "pt": "Cartógrafo aprendiz · Nível {2}",
   "files": [
    "src/ui/menus.ts"
   ]
@@ -7062,6 +7407,12 @@
   "pt": "Casa seca de novo! Bom, seca do jeito que dá pra ser uma casa em cima do mar.",
   "files": [
    "src/data/extras/cap5.ts"
+  ]
+ },
+ {
+  "pt": "casa_{0}",
+  "files": [
+   "src/render/vista.ts"
   ]
  },
  {
@@ -7236,6 +7587,12 @@
   "pt": "Cem Batalhas",
   "files": [
    "src/core/achievements.ts"
+  ]
+ },
+ {
+  "pt": "cena ausente: {0}",
+  "files": [
+   "src/render/moveis.ts"
   ]
  },
  {
@@ -7505,6 +7862,12 @@
   ]
  },
  {
+  "pt": "Chuva",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
   "pt": "Chuva de Aparas",
   "files": [
    "src/data/enemies.ts",
@@ -7645,6 +8008,12 @@
   ]
  },
  {
+  "pt": "Clima e horário",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
   "pt": "Clipão Engrenado",
   "files": [
    "src/data/extras/cap0.ts"
@@ -7705,6 +8074,12 @@
   ]
  },
  {
+  "pt": "Coelha · Ferrovia",
+  "files": [
+   "src/ui/gallery.ts"
+  ]
+ },
+ {
   "pt": "Cofre-Mímico",
   "files": [
    "src/data/enemies.ts",
@@ -7749,6 +8124,12 @@
  },
  {
   "pt": "Colcheias",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Coleciona mensagens em garrafas no fundo da Praça.",
   "files": [
    "src/data/enemies.ts"
   ]
@@ -7948,6 +8329,12 @@
   ]
  },
  {
+  "pt": "Conhecido",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Conjunto {0}",
   "files": [
    "src/ui/menus.ts"
@@ -8051,6 +8438,19 @@
   ]
  },
  {
+  "pt": "Copiar para qual caderno?",
+  "files": [
+   "src/ui/backup.ts"
+  ]
+ },
+ {
+  "pt": "Cópias de segurança",
+  "files": [
+   "src/ui/backup.ts",
+   "src/ui/menus.ts"
+  ]
+ },
+ {
   "pt": "Copiava os hieróglifos da pirâmide até borrar tudo. Agora escreve esqueletos novos com o cajado.",
   "files": [
    "src/data/enemies.ts"
@@ -8066,6 +8466,18 @@
   "pt": "Coração de Papel",
   "files": [
    "src/data/badges.ts"
+  ]
+ },
+ {
+  "pt": "Coroa de Fuligem",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Coroa solar",
+  "files": [
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -8111,6 +8523,12 @@
   ]
  },
  {
+  "pt": "Correio dos ventos",
+  "files": [
+   "src/ui/cinema.ts"
+  ]
+ },
+ {
   "pt": "Corrente de Ar",
   "files": [
    "src/data/partners.ts"
@@ -8137,7 +8555,7 @@
  {
   "pt": "Cortadora de Linhas",
   "files": [
-   "src/battle/battle.ts"
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -8153,6 +8571,12 @@
   ]
  },
  {
+  "pt": "Corte sem Volta",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
   "pt": "Cortina Final",
   "files": [
    "src/data/techniques.ts"
@@ -8162,6 +8586,12 @@
   "pt": "Cortina Rápida",
   "files": [
    "src/data/badges.ts"
+  ]
+ },
+ {
+  "pt": "Coruja · Arquivo",
+  "files": [
+   "src/ui/gallery.ts"
   ]
  },
  {
@@ -8192,6 +8622,12 @@
   "pt": "Costura no Compasso",
   "files": [
    "src/data/extras/cap8.ts"
+  ]
+ },
+ {
+  "pt": "Costura sem Dono",
+  "files": [
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -8244,6 +8680,18 @@
   ]
  },
  {
+  "pt": "Cozinha",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
+  "pt": "Cozinhar",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Crec… está bem. Eu paro com o catálogo. Mas eu preciso comer *alguma* coisa.",
   "files": [
    "src/data/extras/cap8.ts"
@@ -8272,6 +8720,12 @@
   "pt": "Criatura",
   "files": [
    "src/ui/gallery.ts"
+  ]
+ },
+ {
+  "pt": "Cripta da Maré",
+  "files": [
+   "src/data/rooms.ts"
   ]
  },
  {
@@ -8612,6 +9066,12 @@
   ]
  },
  {
+  "pt": "Depois dos aplausos",
+  "files": [
+   "src/ui/cinema.ts"
+  ]
+ },
+ {
   "pt": "Depósito de Cenários",
   "files": [
    "src/data/extras/cap4.ts"
@@ -8720,12 +9180,6 @@
   ]
  },
  {
-  "pt": "Deserto",
-  "files": [
-   "src/ui/gallery.ts"
-  ]
- },
- {
   "pt": "Deserto dos Relógios",
   "files": [
    "src/ui/menus.ts"
@@ -8765,6 +9219,12 @@
   "pt": "Desta vez trouxe a *medida dupla*. O Encadernador quer este Selo bem quietinho no peito do Colosso.",
   "files": [
    "src/data/dialogue/cap2.ts"
+  ]
+ },
+ {
+  "pt": "Desta vez, ela chega à porta do Arquivo primeiro.",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -8810,6 +9270,12 @@
   ]
  },
  {
+  "pt": "Devoradora de Capítulos",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
   "pt": "Dez cartas carimbadas! Empatou com o recorde do Seu Apito. Na gaveta tinha um prêmio pra quem conseguisse:",
   "files": [
    "src/data/extras/cap6.ts"
@@ -8825,6 +9291,12 @@
   "pt": "Dez fichas, dez carimbos, nenhuma torta! Isso sim é catalogação. Tome, do meu carrinho: chá da Mestra Odila, que ela deixa sempre por perto.",
   "files": [
    "src/data/extras/cap8.ts"
+  ]
+ },
+ {
+  "pt": "Dia",
+  "files": [
+   "src/ui/menus.ts"
   ]
  },
  {
@@ -8868,6 +9340,12 @@
   "pt": "Dificuldade",
   "files": [
    "src/main.ts"
+  ]
+ },
+ {
+  "pt": "Dinâmico",
+  "files": [
+   "src/ui/menus.ts"
   ]
  },
  {
@@ -8916,6 +9394,12 @@
   "pt": "Do outro lado do canal, o caminho do *fundo* leva ao ninho. Salve no Marcador antes!",
   "files": [
    "src/data/extras/cap5.ts"
+  ]
+ },
+ {
+  "pt": "Do outro lado do gelo",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -9063,6 +9547,12 @@
   ]
  },
  {
+  "pt": "Dona de Toda Pérola",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
   "pt": "Dona Faísca",
   "files": [
    "src/ui/gallery.ts",
@@ -9134,15 +9624,27 @@
   ]
  },
  {
-  "pt": "Dourado",
+  "pt": "Dono da Nevasca",
   "files": [
-   "src/battle/battle.ts"
+   "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Download incompleto. Confira a conexão e tente novamente.",
+  "files": [
+   "src/ui/menus.ts"
   ]
  },
  {
   "pt": "Doze! Os alçapões estão aprovados, e você também. Toma: pó-de-arroz do camarim e umas Folhas pelo serviço.",
   "files": [
    "src/data/extras/cap4.ts"
+  ]
+ },
+ {
+  "pt": "Dromedário · Deserto",
+  "files": [
+   "src/ui/gallery.ts"
   ]
  },
  {
@@ -9197,6 +9699,18 @@
   "pt": "Dunas, Ruínas e Pirâmide",
   "files": [
    "src/data/hunts.ts"
+  ]
+ },
+ {
+  "pt": "Dupla pronta",
+  "files": [
+   "src/battle/battle.ts"
+  ]
+ },
+ {
+  "pt": "Dupla!",
+  "files": [
+   "src/battle/battle.ts"
   ]
  },
  {
@@ -9849,6 +10363,12 @@
   ]
  },
  {
+  "pt": "Elite",
+  "files": [
+   "src/battle/battle.ts"
+  ]
+ },
+ {
   "pt": "em até {n} turnos",
   "files": [
    "src/battle/battle.ts"
@@ -10078,6 +10598,12 @@
   ]
  },
  {
+  "pt": "Entortador de Eixos",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
   "pt": "Entrar",
   "files": [
    "src/world/world.ts"
@@ -10102,6 +10628,24 @@
   ]
  },
  {
+  "pt": "Entre capítulos",
+  "files": [
+   "src/ui/gallery.ts"
+  ]
+ },
+ {
+  "pt": "Entre duas páginas, ainda cabe um mundo.",
+  "files": [
+   "src/ui/cinema.ts"
+  ]
+ },
+ {
+  "pt": "Entre elas, Tomo encontra um ingresso sem nome.",
+  "files": [
+   "src/ui/cinema.ts"
+  ]
+ },
+ {
   "pt": "Entregue a *Carta do Prefeito Fole* para Dona Brochura, na Biblioteca do Compasso.",
   "files": [
    "src/data/quests.ts"
@@ -10123,6 +10667,12 @@
   "pt": "Envelopes da Tecla",
   "files": [
    "src/data/quests.ts"
+  ]
+ },
+ {
+  "pt": "Equipar",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -10222,6 +10772,12 @@
   ]
  },
  {
+  "pt": "Escapou! Tente outra vez.",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Escapuliram! Fique no *meio da sala* e corra para cada reflexo assim que ele aparecer.",
   "files": [
    "src/data/extras/cap7.ts"
@@ -10261,6 +10817,12 @@
   "pt": "Escolha o idioma · Choose your language",
   "files": [
    "src/main.ts"
+  ]
+ },
+ {
+  "pt": "Escolha uma cópia",
+  "files": [
+   "src/ui/backup.ts"
   ]
  },
  {
@@ -10404,6 +10966,12 @@
   ]
  },
  {
+  "pt": "Esquilo · Bosque",
+  "files": [
+   "src/ui/gallery.ts"
+  ]
+ },
+ {
   "pt": "Essa raiz enorme… parece uma porta. Ou um peito respirando.",
   "files": [
    "src/data/rooms_bosque.ts"
@@ -10513,6 +11081,12 @@
  },
  {
   "pt": "Estilhaços",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Estrela de Dois Rostos",
   "files": [
    "src/data/enemies.ts"
   ]
@@ -10706,6 +11280,18 @@
   ]
  },
  {
+  "pt": "Exportar caderno",
+  "files": [
+   "src/ui/backup.ts"
+  ]
+ },
+ {
+  "pt": "Exporte cadernos aqui. Importe ou recupere pelo menu inicial em Opções.",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
   "pt": "Expresso",
   "files": [
    "src/data/enemies.ts"
@@ -10715,6 +11301,18 @@
   "pt": "Expresso Noturno",
   "files": [
    "src/data/techniques.ts"
+  ]
+ },
+ {
+  "pt": "Expresso sem Freio",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Fabricar e equipar",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -10732,7 +11330,7 @@
  {
   "pt": "face_{0}",
   "files": [
-   "src/ui/ui.ts"
+   "src/ui/retrato.ts"
   ]
  },
  {
@@ -10751,6 +11349,18 @@
   "pt": "Faísca! *Dá choque*. Não carimba, não. Torrão nela.",
   "files": [
    "src/data/partners.ts"
+  ]
+ },
+ {
+  "pt": "faíscas",
+  "files": [
+   "src/battle/battle.ts"
+  ]
+ },
+ {
+  "pt": "Faixa de captura mais larga",
+  "files": [
+   "src/core/travel.ts"
   ]
  },
  {
@@ -10775,6 +11385,12 @@
   "pt": "Faltam *seis Fichas de Catálogo*. E tem mais: alguma coisa no *sótão* anda roendo as gavetas. Uma traça enorme, a *Bibliófaga*.",
   "files": [
    "src/data/extras/cap8.ts"
+  ]
+ },
+ {
+  "pt": "Faltam peixes ou folhas.",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -10817,6 +11433,12 @@
   "pt": "Farol da Vovó Luzia",
   "files": [
    "src/data/extras/cap5.ts"
+  ]
+ },
+ {
+  "pt": "Farol Submerso",
+  "files": [
+   "src/data/rooms.ts"
   ]
  },
  {
@@ -10874,6 +11496,12 @@
   ]
  },
  {
+  "pt": "Fera do Fundo do Tinteiro",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
   "pt": "Ferrolho",
   "files": [
    "src/ui/ui.ts"
@@ -10889,12 +11517,6 @@
   "pt": "Ferrolho investe para a frente: empurra blocos pesados e aciona ferrolhos de mecanismo, mesmo do outro lado de um vão.",
   "files": [
    "src/data/partners.ts"
-  ]
- },
- {
-  "pt": "Ferrovia",
-  "files": [
-   "src/ui/gallery.ts"
   ]
  },
  {
@@ -11066,6 +11688,12 @@
   ]
  },
  {
+  "pt": "Fios por Trás do Pano",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
   "pt": "Fique *atrás* do bloco, virado para ele, e aperte {y}.",
   "files": [
    "src/data/tutorials.ts"
@@ -11088,6 +11716,12 @@
   "files": [
    "src/data/enemies.ts",
    "src/ui/ui.ts"
+  ]
+ },
+ {
+  "pt": "Fisgue quando o peixe entrar na faixa dourada.",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -11124,12 +11758,6 @@
   "pt": "Floco Rabugento. *Pontas* por todo lado. Nada de pular em cima.",
   "files": [
    "src/data/partners.ts"
-  ]
- },
- {
-  "pt": "Foca · Arquipélago",
-  "files": [
-   "src/ui/gallery.ts"
   ]
  },
  {
@@ -11202,6 +11830,12 @@
   "pt": "Fôlego",
   "files": [
    "src/battle/battle.ts"
+  ]
+ },
+ {
+  "pt": "Fôlego novo",
+  "files": [
+   "src/core/travel.ts"
   ]
  },
  {
@@ -11445,6 +12079,12 @@
   ]
  },
  {
+  "pt": "Ganhe pontos ao subir de nível ou a cada 18 locais novos. {11}",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Gargalhada Dupla",
   "files": [
    "src/data/enemies.ts"
@@ -11460,6 +12100,12 @@
   "pt": "Garra de Alumínio",
   "files": [
    "src/data/partners.ts"
+  ]
+ },
+ {
+  "pt": "Gata · Ferrovia",
+  "files": [
+   "src/ui/gallery.ts"
   ]
  },
  {
@@ -11516,12 +12162,6 @@
   "pt": "Gigante de arenito que vigia o oásis. Com o Selo cravado no peito, parou o próprio tempo para não ter que acordar.",
   "files": [
    "src/data/enemies.ts"
-  ]
- },
- {
-  "pt": "Girafa · Teatro",
-  "files": [
-   "src/ui/gallery.ts"
   ]
  },
  {
@@ -11639,18 +12279,6 @@
   ]
  },
  {
-  "pt": "Grass_1_A",
-  "files": [
-   "src/render/forest.ts"
-  ]
- },
- {
-  "pt": "Grass_2_B",
-  "files": [
-   "src/render/forest.ts"
-  ]
- },
- {
   "pt": "grátis",
   "files": [
    "src/ui/menus.ts"
@@ -11660,6 +12288,12 @@
   "pt": "Graveto rabugento coberto de espinhos de papel recortado. Odeia ser pisado; odeia mais ainda ser carimbado.",
   "files": [
    "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Grilo · Teatro",
+  "files": [
+   "src/ui/gallery.ts"
   ]
  },
  {
@@ -11717,9 +12351,33 @@
   ]
  },
  {
+  "pt": "Guarde uma cópia JSON do último salvamento manual ou automático.",
+  "files": [
+   "src/ui/backup.ts"
+  ]
+ },
+ {
+  "pt": "Guardiã da Cripta da Maré",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Guardiã do Farol Submerso",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Guardião",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Guardião das Lanternas",
   "files": [
-   "src/battle/battle.ts"
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -11739,6 +12397,12 @@
   "pt": "Guilhotina de escritório com pernas de compasso. Trabalha para o Encadernador e corta tudo que sai da margem.",
   "files": [
    "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Há peixes por aqui!",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -11944,6 +12608,12 @@
   "pt": "Imperador Dobradura",
   "files": [
    "src/data/extras/cap7.ts"
+  ]
+ },
+ {
+  "pt": "Importar arquivo JSON",
+  "files": [
+   "src/ui/backup.ts"
   ]
  },
  {
@@ -12242,6 +12912,12 @@
   ]
  },
  {
+  "pt": "Laço de equipe",
+  "files": [
+   "src/core/travel.ts"
+  ]
+ },
+ {
   "pt": "Lacre de cera com a rosa-dos-ventos do castelo. Para o Seu Gaspar, no Cais.",
   "files": [
    "src/data/items.ts"
@@ -12262,7 +12938,7 @@
  {
   "pt": "Ladra de Luz",
   "files": [
-   "src/battle/battle.ts"
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -12305,6 +12981,12 @@
   "pt": "Lágrimas de Papel",
   "files": [
    "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Lambari de papel",
+  "files": [
+   "src/core/travel.ts"
   ]
  },
  {
@@ -12420,12 +13102,6 @@
   ]
  },
  {
-  "pt": "Lebre · Montanha",
-  "files": [
-   "src/ui/gallery.ts"
-  ]
- },
- {
   "pt": "Leia os rastros!",
   "files": [
    "src/battle/battle.ts"
@@ -12459,6 +13135,12 @@
   "pt": "Leque Bailarino. *Três varetas* em sequência, no ritmo da valsa. Conta: um, dois, três.",
   "files": [
    "src/data/partners.ts"
+  ]
+ },
+ {
+  "pt": "Leque de conchas",
+  "files": [
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -12578,6 +13260,12 @@
   ]
  },
  {
+  "pt": "Linha de ouro",
+  "files": [
+   "src/ui/cinema.ts"
+  ]
+ },
+ {
   "pt": "Linha de Ouro",
   "files": [
    "src/data/items.ts"
@@ -12605,6 +13293,12 @@
   "pt": "Linhas Cortadas",
   "files": [
    "src/data/quests.ts"
+  ]
+ },
+ {
+  "pt": "Livre",
+  "files": [
+   "src/ui/backup.ts"
   ]
  },
  {
@@ -12681,7 +13375,7 @@
   ]
  },
  {
-  "pt": "Lontra · Cidade",
+  "pt": "Lontra · Arquipélago",
   "files": [
    "src/ui/gallery.ts"
   ]
@@ -12704,6 +13398,19 @@
   "pt": "Lumi",
   "files": [
    "src/data/extras/cap1.ts"
+  ]
+ },
+ {
+  "pt": "Luna",
+  "files": [
+   "src/data/rooms.ts",
+   "src/data/scripts.ts"
+  ]
+ },
+ {
+  "pt": "Luna das Cartas",
+  "files": [
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -12740,6 +13447,12 @@
   "pt": "Luz na Cara",
   "files": [
    "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Luzes no caminho",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -12865,6 +13578,12 @@
   ]
  },
  {
+  "pt": "Majestade da Geleira",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
   "pt": "Majestade, o senhor trocou até a própria sombra!",
   "files": [
    "src/data/dialogue/cap7.ts"
@@ -12904,6 +13623,12 @@
   "pt": "Manchas e Molas",
   "files": [
    "src/data/hunts.ts"
+  ]
+ },
+ {
+  "pt": "Manual",
+  "files": [
+   "src/ui/backup.ts"
   ]
  },
  {
@@ -12992,7 +13717,7 @@
   ]
  },
  {
-  "pt": "Marcos{2}",
+  "pt": "Marcos{9}",
   "files": [
    "src/battle/battle.ts"
   ]
@@ -13007,6 +13732,18 @@
   "pt": "Maré de Nanquim",
   "files": [
    "src/data/hunts.ts"
+  ]
+ },
+ {
+  "pt": "Maré de prata",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Maré de tinta",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -13146,7 +13883,6 @@
  {
   "pt": "Medida Dupla",
   "files": [
-   "src/battle/battle.ts",
    "src/data/enemies.ts"
   ]
  },
@@ -13447,7 +14183,7 @@
   ]
  },
  {
-  "pt": "Meu roteiro! Com todas as falas que os atores esquecem! Sem ele eu sou só um rato numa caixa.",
+  "pt": "Meu roteiro! Com todas as falas que os atores esquecem! Sem ele eu sou só um grilo numa caixa.",
   "files": [
    "src/data/dialogue/cap4.ts"
   ]
@@ -13540,6 +14276,12 @@
   "pt": "Minha sombra… voltou. Estava pisando no meu pé esse tempo todo. Que vergonha.",
   "files": [
    "src/data/dialogue/cap7.ts"
+  ]
+ },
+ {
+  "pt": "Minhas asas guardam as cartas que o mar nunca entregou.",
+  "files": [
+   "src/data/scripts.ts"
   ]
  },
  {
@@ -13657,12 +14399,6 @@
   ]
  },
  {
-  "pt": "Montanha",
-  "files": [
-   "src/ui/gallery.ts"
-  ]
- },
- {
   "pt": "Montanha dos Espelhos",
   "files": [
    "src/data/hunts.ts",
@@ -13727,6 +14463,19 @@
   "pt": "Mova-se com {dirs}. Segure {run} para correr (no celular, empurre o direcional até a borda, ou toque no » para deixar a corrida ligada).",
   "files": [
    "src/data/tutorials.ts"
+  ]
+ },
+ {
+  "pt": "movel/{0}",
+  "files": [
+   "src/render/moveis.ts",
+   "src/render/village_life.ts"
+  ]
+ },
+ {
+  "pt": "movel/ar_{0}",
+  "files": [
+   "src/render/ambient.ts"
   ]
  },
  {
@@ -13815,6 +14564,12 @@
   ]
  },
  {
+  "pt": "Na cesta!",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Na ilha da Vovó Luzia, a borda da *direita* leva a um baixio cheio de ostras. E a porta do farol fica aberta.",
   "files": [
    "src/data/extras/cap5.ts"
@@ -13830,6 +14585,12 @@
   "pt": "Na ilhota do meio, um caminho pelo *fundo* leva ao navio naufragado. A Gruta do Tinteiro fica à direita.",
   "files": [
    "src/data/rooms_arquipelago.ts"
+  ]
+ },
+ {
+  "pt": "Na janela, a montanha aparece duas vezes.",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -13854,6 +14615,12 @@
   "pt": "Na ponta *esquerda* do cais começa a *Ladeira do Moinho*. Lá no alto mora o Seu Fubá.",
   "files": [
    "src/data/extras/cap0.ts"
+  ]
+ },
+ {
+  "pt": "Na praia, a espuma deixa um bilhete de trem.",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -13953,6 +14720,12 @@
   ]
  },
  {
+  "pt": "Nenhum caderno salvo.",
+  "files": [
+   "src/ui/backup.ts"
+  ]
+ },
+ {
   "pt": "Nenhum grão pros pombos! Debaixo da placa tem um embrulho: dois *Chás de Cidreira* e umas Folhas.",
   "files": [
    "src/data/extras/cap0.ts"
@@ -13990,6 +14763,12 @@
   ]
  },
  {
+  "pt": "Névoa",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
   "pt": "Nham. Nham-nham. Mais um chapeuzinho brilhante? Não? É… um *menino de papel-cartão*? Também serve.",
   "files": [
    "src/data/extras/cap1.ts"
@@ -13999,6 +14778,12 @@
   "pt": "Ninguém *aqui*, você quer dizer. Força de ferrolho é comigo.",
   "files": [
    "src/data/dialogue/cap1.ts"
+  ]
+ },
+ {
+  "pt": "Ninguém Dorme Aqui",
+  "files": [
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -14032,9 +14817,21 @@
   ]
  },
  {
+  "pt": "No alto da torre, uma corda de balão se solta.",
+  "files": [
+   "src/ui/cinema.ts"
+  ]
+ },
+ {
   "pt": "No alto!",
   "files": [
    "src/battle/battle.ts"
+  ]
+ },
+ {
+  "pt": "No cais, uma página seca ao sol.",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -14089,6 +14886,12 @@
   "pt": "No primeiro turno da batalha, a Pena causa +2.",
   "files": [
    "src/data/badges.ts"
+  ]
+ },
+ {
+  "pt": "Noite",
+  "files": [
+   "src/ui/menus.ts"
   ]
  },
  {
@@ -14418,6 +15221,12 @@
   ]
  },
  {
+  "pt": "O azul volta primeiro às ondas pequenas.",
+  "files": [
+   "src/ui/cinema.ts"
+  ]
+ },
+ {
   "pt": "O Baixio das Ostras! Aqui a água é rasinha… quer dizer, era. Agora é nanquim até o joelho.",
   "files": [
    "src/data/extras/cap5.ts"
@@ -14529,6 +15338,12 @@
   "pt": "O caminho da *frente*, à esquerda, volta para a Praia.",
   "files": [
    "src/data/rooms_arquipelago.ts"
+  ]
+ },
+ {
+  "pt": "O caminho de volta fica à esquerda.",
+  "files": [
+   "src/data/rooms.ts"
   ]
  },
  {
@@ -14797,6 +15612,12 @@
   ]
  },
  {
+  "pt": "O farol perdeu o norte",
+  "files": [
+   "src/data/scripts.ts"
+  ]
+ },
+ {
   "pt": "O fichário da Mapoteca. As fichas novas chegam voando do Arquivo inteiro, e cada uma precisa de um *carimbo* antes de cair na gaveta.",
   "files": [
    "src/data/extras/cap8.ts"
@@ -14893,7 +15714,7 @@
   ]
  },
  {
-  "pt": "O Lume me ensinou a piscar! Olha! … Tá, eu não tenho cauda. Mas eu pisquei o olho.",
+  "pt": "O Lume me ensinou a piscar! Olha! … Tá, a minha cauda não acende. Mas eu pisquei o olho.",
   "files": [
    "src/data/dialogue/cap1.ts"
   ]
@@ -14914,6 +15735,12 @@
   "pt": "O mapa da vila! Inteirinho, com o porão e tudo!",
   "files": [
    "src/data/dialogue/prologo.ts"
+  ]
+ },
+ {
+  "pt": "O maquinista acende a luz do último vagão.",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -14956,6 +15783,12 @@
   "pt": "O Medidor de Margem enche 50% mais rápido.",
   "files": [
    "src/data/badges.ts"
+  ]
+ },
+ {
+  "pt": "O minuto perdido",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -15313,6 +16146,12 @@
   ]
  },
  {
+  "pt": "O selo se desfez",
+  "files": [
+   "src/data/scripts.ts"
+  ]
+ },
+ {
   "pt": "O sétimo Selo do Atlas. Mostra o seu reflexo… com um segundo de atraso.",
   "files": [
    "src/data/items.ts"
@@ -15595,6 +16434,12 @@
   ]
  },
  {
+  "pt": "O voto de",
+  "files": [
+   "src/data/scripts.ts"
+  ]
+ },
+ {
   "pt": "Ô! Gente! Gente de verdade! Eu cavei três dias pra fugir de uma lanterna malvada e cheguei… no mesmo lugar.",
   "files": [
    "src/data/dialogue/cap6.ts"
@@ -15673,6 +16518,18 @@
   ]
  },
  {
+  "pt": "Ocupado",
+  "files": [
+   "src/ui/backup.ts"
+  ]
+ },
+ {
+  "pt": "Oeste → Norte → Leste → Sul",
+  "files": [
+   "src/data/scripts.ts"
+  ]
+ },
+ {
   "pt": "Oficina de Cartografia",
   "files": [
    "src/data/dialogue/prologo.ts"
@@ -15718,6 +16575,12 @@
   "pt": "Oito braços e nenhum juízo… Desculpem. O carimbo dele grudou em todos. Lá dentro, o Leviatã engoliu o Selo. Cuidado com a maré.",
   "files": [
    "src/data/dialogue/cap5.ts"
+  ]
+ },
+ {
+  "pt": "Oito Braços, Oito Vias",
+  "files": [
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -15829,7 +16692,7 @@
   ]
  },
  {
-  "pt": "Olha, Tomo: ressaltos de pedra subindo pela direita, uma tenda lá na esquerda… e uma moça com uma ampulheta enorme!",
+  "pt": "Olha, Tomo: ressaltos de pedra subindo pela direita, uma tenda lá na esquerda… e alguém com uma ampulheta enorme!",
   "files": [
    "src/data/extras/cap2.ts"
   ]
@@ -15914,7 +16777,7 @@
   ]
  },
  {
-  "pt": "Ora, visita! Desculpe a bagunça, menino. Eu sou o *Fubá*, moleiro do Compasso. Primo do Saveiro? Todo pelicano diz isso. Eu nem conheço o mar.",
+  "pt": "Ora, visita! Desculpe a bagunça, menino. Eu sou o *Fubá*, moleiro do Compasso. Primo do Saveiro? Toda lontra ouve isso. Eu nem conheço o mar.",
   "files": [
    "src/data/extras/cap0.ts"
   ]
@@ -16067,6 +16930,12 @@
   "pt": "Os pombos levaram o resto! Segure o botão de *correr* e pegue os grãos em zigue-zague.",
   "files": [
    "src/data/extras/cap0.ts"
+  ]
+ },
+ {
+  "pt": "Os ponteiros dão um passo juntos.",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -16358,6 +17227,12 @@
   ]
  },
  {
+  "pt": "Papel firme",
+  "files": [
+   "src/core/travel.ts"
+  ]
+ },
+ {
   "pt": "Papelão no fundo, à esquerda. Atrás dele, alguma coisa brilha verde. *Turfa*!",
   "files": [
    "src/data/extras/cap6.ts"
@@ -16490,7 +17365,7 @@
   ]
  },
  {
-  "pt": "Parceiro · Nível {1}/3 · {2} {3}/{4}",
+  "pt": "Parceiro · Nível {2}/3 · {3} {4}/{5}",
   "files": [
    "src/ui/menus.ts"
   ]
@@ -16601,6 +17476,12 @@
   "pt": "Pausa na Ampulheta",
   "files": [
    "src/data/guests.ts"
+  ]
+ },
+ {
+  "pt": "Pavoa · Teatro",
+  "files": [
+   "src/ui/gallery.ts"
   ]
  },
  {
@@ -16737,6 +17618,12 @@
   ]
  },
  {
+  "pt": "Peixe-lua",
+  "files": [
+   "src/core/travel.ts"
+  ]
+ },
+ {
   "pt": "Peixe-Voador de Origami",
   "files": [
    "src/data/enemies.ts"
@@ -16770,6 +17657,12 @@
   "pt": "Pela luneta dá pra ver a vila inteira: a praça, o castelo, até a fumacinha da chaminé da Dona Biscoita.",
   "files": [
    "src/data/dialogue/serra.ts"
+  ]
+ },
+ {
+  "pt": "Pelicano · Arquipélago",
+  "files": [
+   "src/ui/gallery.ts"
   ]
  },
  {
@@ -16883,6 +17776,12 @@
   ]
  },
  {
+  "pt": "perspective(900px) rotateY(-6deg)",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
   "pt": "Perto de um *holofote*, aperte {y}: a Véu cobre vocês com as asas e ninguém os vê por alguns segundos, nem holofotes, nem inimigos do mapa.",
   "files": [
    "src/data/tutorials.ts"
@@ -16919,9 +17818,33 @@
   ]
  },
  {
+  "pt": "Pesca no papel",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
+  "pt": "Pescador",
+  "files": [
+   "src/core/travel.ts"
+  ]
+ },
+ {
+  "pt": "Pescar",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Peso de papel enrolado em volta de um pote de luz.",
   "files": [
    "src/data/recipes.ts"
+  ]
+ },
+ {
+  "pt": "Pesque no Cais, no oásis ou junto ao mar.",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -16940,6 +17863,12 @@
   "pt": "Picote Duplo",
   "files": [
    "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "pin{0}",
+  "files": [
+   "src/ui/retrato.ts"
   ]
  },
  {
@@ -16971,6 +17900,12 @@
   "pt": "Pingo de Cola",
   "files": [
    "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Pinguim · Montanha",
+  "files": [
+   "src/ui/gallery.ts"
   ]
  },
  {
@@ -17259,6 +18194,49 @@
   ]
  },
  {
+  "pt": "plates/{0}",
+  "files": [
+   "src/render/figura.ts",
+   "src/ui/retrato.ts"
+  ]
+ },
+ {
+  "pt": "plates/{0}-act",
+  "files": [
+   "src/render/figura.ts"
+  ]
+ },
+ {
+  "pt": "plates/degrau/{0}",
+  "files": [
+   "src/render/vista.ts"
+  ]
+ },
+ {
+  "pt": "plates/hd/scene{0}",
+  "files": [
+   "src/render/vista.ts"
+  ]
+ },
+ {
+  "pt": "plates/kit/{0}",
+  "files": [
+   "src/render/vista.ts"
+  ]
+ },
+ {
+  "pt": "plates/palco/{0}",
+  "files": [
+   "src/render/livro.ts"
+  ]
+ },
+ {
+  "pt": "plates/parede/{0}",
+  "files": [
+   "src/render/vista.ts"
+  ]
+ },
+ {
   "pt": "Plic… ploc… GOTAS DE NANQUIM! Entraram pela janela da Capitã Coral!",
   "files": [
    "src/data/extras/cap5.ts"
@@ -17287,6 +18265,12 @@
   "pt": "Poço da Ampulheta",
   "files": [
    "src/data/extras/cap2.ts"
+  ]
+ },
+ {
+  "pt": "Poço de tinta",
+  "files": [
+   "src/core/travel.ts"
   ]
  },
  {
@@ -17378,6 +18362,12 @@
   "pt": "Por dentro do farol! Uma escada em caracol, uma lente do tamanho de uma mesa… e uma *rosa dos ventos* no chão.",
   "files": [
    "src/data/extras/cap5.ts"
+  ]
+ },
+ {
+  "pt": "Pôr do sol",
+  "files": [
+   "src/ui/menus.ts"
   ]
  },
  {
@@ -17503,6 +18493,12 @@
   ]
  },
  {
+  "pt": "position:absolute;left:{0};top:{1};width:{2};height:{3};",
+  "files": [
+   "src/ui/retrato.ts"
+  ]
+ },
+ {
   "pt": "Pote de Vaga-luz",
   "files": [
    "src/data/items.ts",
@@ -17573,6 +18569,12 @@
   "pt": "Prateleiras cheias de pó e títulos ilegíveis.",
   "files": [
    "src/data/search.ts"
+  ]
+ },
+ {
+  "pt": "Prato servido!",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -17722,6 +18724,12 @@
   ]
  },
  {
+  "pt": "Procure o Cais, o porto ou um oásis para pescar.",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Procurem *pistas*. Quanto mais souberem, menos vagões aquela locomotiva vai conseguir puxar contra vocês.",
   "files": [
    "src/data/dialogue/cap6.ts"
@@ -17749,12 +18757,6 @@
   "pt": "Pronto, Tomo. Coloca a página no lugar.",
   "files": [
    "src/data/dialogue/prologo.ts"
-  ]
- },
- {
-  "pt": "Pronto: o Atlas funciona offline.",
-  "files": [
-   "src/ui/menus.ts"
   ]
  },
  {
@@ -17809,6 +18811,12 @@
   "pt": "Pular",
   "files": [
    "src/render/opening.ts"
+  ]
+ },
+ {
+  "pt": "Pular ›",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -18150,6 +19158,12 @@
   ]
  },
  {
+  "pt": "Raio do farol",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
   "pt": "Raiz Oca — Galerias",
   "files": [
    "src/data/rooms_bosque.ts"
@@ -18171,6 +19185,12 @@
   "pt": "Rápida",
   "files": [
    "src/ui/menus.ts"
+  ]
+ },
+ {
+  "pt": "Raposa · Teatro",
+  "files": [
+   "src/ui/gallery.ts"
   ]
  },
  {
@@ -18288,6 +19308,12 @@
   ]
  },
  {
+  "pt": "Recompensa disponível!",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Recompensa: {0} Marcos e {1} Folhas",
   "files": [
    "src/ui/menus.ts"
@@ -18378,9 +19404,33 @@
   ]
  },
  {
+  "pt": "Recupera todo o vigor e a tinta",
+  "files": [
+   "src/core/travel.ts"
+  ]
+ },
+ {
   "pt": "Recupera todo o Vigor e toda a Tinta. Receita secreta de cartógrafa.",
   "files": [
    "src/data/items.ts"
+  ]
+ },
+ {
+  "pt": "Recuperar cópia automática",
+  "files": [
+   "src/ui/backup.ts"
+  ]
+ },
+ {
+  "pt": "Recupere 1 de tinta ao vencer",
+  "files": [
+   "src/core/travel.ts"
+  ]
+ },
+ {
+  "pt": "Recupere 2 de vigor ao vencer",
+  "files": [
+   "src/core/travel.ts"
   ]
  },
  {
@@ -18482,7 +19532,7 @@
  {
   "pt": "Regente das Tempestades",
   "files": [
-   "src/battle/battle.ts"
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -18495,7 +19545,6 @@
  {
   "pt": "Régua Final",
   "files": [
-   "src/battle/battle.ts",
    "src/data/enemies.ts"
   ]
  },
@@ -18567,6 +19616,18 @@
   ]
  },
  {
+  "pt": "Reputação · +",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
+  "pt": "Reputação local",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Respingo",
   "files": [
    "src/data/enemies.ts"
@@ -18588,6 +19649,18 @@
   "pt": "Respire. Prepare a bolsa. A gente vai quando você estiver pronto.",
   "files": [
    "src/data/dialogue/cap8.ts"
+  ]
+ },
+ {
+  "pt": "Restaura 6 de vigor",
+  "files": [
+   "src/core/travel.ts"
+  ]
+ },
+ {
+  "pt": "Restaura 8 de vigor e 4 de tinta",
+  "files": [
+   "src/core/travel.ts"
   ]
  },
  {
@@ -18621,6 +19694,12 @@
   ]
  },
  {
+  "pt": "Retirar",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Retratos da família: o Vovô Iglu jovem, de bigode preto, ao lado de uma ursa com chapéu de flores. E um filhotinho segurando um peixe de papel maior que ele.",
   "files": [
    "src/data/extras/cap7.ts"
@@ -18630,6 +19709,12 @@
   "pt": "Retratos dos prefeitos antigos: um acordeão, uma gaita, um apito… e o Fole, com cara de quem segurou a respiração pra foto.",
   "files": [
    "src/data/dialogue/casas.ts"
+  ]
+ },
+ {
+  "pt": "Reveja as páginas que já concluiu.",
+  "files": [
+   "src/ui/gallery.ts"
   ]
  },
  {
@@ -18678,24 +19763,6 @@
   "pt": "Rochedo das Gaivotas",
   "files": [
    "src/data/extras/cap5.ts"
-  ]
- },
- {
-  "pt": "Rock_1_E",
-  "files": [
-   "src/render/forest.ts"
-  ]
- },
- {
-  "pt": "Rock_2_B",
-  "files": [
-   "src/render/forest.ts"
-  ]
- },
- {
-  "pt": "Rock_3_C",
-  "files": [
-   "src/render/forest.ts"
   ]
  },
  {
@@ -18806,6 +19873,12 @@
    "src/ui/gallery.ts",
    "src/ui/menus.ts",
    "src/ui/ui.ts"
+  ]
+ },
+ {
+  "pt": "Rosinha aponta para uma luz entre as árvores.",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -19043,6 +20116,12 @@
   ]
  },
  {
+  "pt": "Santuário de",
+  "files": [
+   "src/data/rooms.ts"
+  ]
+ },
+ {
   "pt": "Sapo · Cidade",
   "files": [
    "src/ui/gallery.ts"
@@ -19053,6 +20132,12 @@
   "files": [
    "src/data/items.ts",
    "src/data/recipes.ts"
+  ]
+ },
+ {
+  "pt": "Se a luz apagar, quem vai guiar os barcos de volta?",
+  "files": [
+   "src/data/scripts.ts"
   ]
  },
  {
@@ -19095,6 +20180,12 @@
   "pt": "Se você achar a *sombra* dela, ela volta. Eu acho. Eu não sei muito, eu sou só um reflexo.",
   "files": [
    "src/data/dialogue/cap7.ts"
+  ]
+ },
+ {
+  "pt": "Segredo com Dentes",
+  "files": [
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -19339,6 +20430,12 @@
   ]
  },
  {
+  "pt": "Sem Bilhete, Sem Conversa",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
   "pt": "Sem capa",
   "files": [
    "src/battle/battle.ts"
@@ -19405,9 +20502,21 @@
   ]
  },
  {
+  "pt": "Senhor dos Reflexos",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
   "pt": "Sentinela Tique, vigiando! Quer dizer… tentando. Aquele *Cuco* da torre atrás da tenda grita a hora errada sem parar.",
   "files": [
    "src/data/dialogue/cap2.ts"
+  ]
+ },
+ {
+  "pt": "Sereia · Arquipélago",
+  "files": [
+   "src/ui/gallery.ts"
   ]
  },
  {
@@ -19555,6 +20664,12 @@
   "files": [
    "src/ui/gallery.ts",
    "src/ui/ui.ts"
+  ]
+ },
+ {
+  "pt": "Seus atributos já estão cheios.",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -19830,7 +20945,13 @@
  {
   "pt": "Soberana do Porão",
   "files": [
-   "src/battle/battle.ts"
+   "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Soberana dos Varais",
+  "files": [
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -19843,6 +20964,19 @@
   "pt": "Sola Grossa",
   "files": [
    "src/data/badges.ts"
+  ]
+ },
+ {
+  "pt": "Solara",
+  "files": [
+   "src/data/rooms.ts",
+   "src/data/scripts.ts"
+  ]
+ },
+ {
+  "pt": "Solara do Farol",
+  "files": [
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -19960,9 +21094,21 @@
   ]
  },
  {
+  "pt": "Substituir o caderno",
+  "files": [
+   "src/ui/backup.ts"
+  ]
+ },
+ {
   "pt": "Sugar Tinteiro",
   "files": [
    "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Sul → Leste → Oeste → Norte",
+  "files": [
+   "src/data/scripts.ts"
   ]
  },
  {
@@ -19975,6 +21121,12 @@
   "pt": "Sul, Oeste, Norte, Leste. Carimba as placas nessa ordem!",
   "files": [
    "src/data/dialogue/serra.ts"
+  ]
+ },
+ {
+  "pt": "Suricato · Deserto",
+  "files": [
+   "src/ui/gallery.ts"
   ]
  },
  {
@@ -20008,9 +21160,33 @@
   ]
  },
  {
+  "pt": "Talento aprendido!",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
+  "pt": "Talentos ·",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
+  "pt": "Talentos · {8} {9}",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Tamanho do texto",
   "files": [
    "src/ui/menus.ts"
+  ]
+ },
+ {
+  "pt": "Tartaruga · Deserto",
+  "files": [
+   "src/ui/gallery.ts"
   ]
  },
  {
@@ -20047,12 +21223,6 @@
   "pt": "Tatuzinho que dormiu tanto embaixo de um cogumelo que ganhou um chapéu de presente. Espirra esporos quando fica nervoso.",
   "files": [
    "src/data/extras/cap1.ts"
-  ]
- },
- {
-  "pt": "Teatro",
-  "files": [
-   "src/ui/gallery.ts"
   ]
  },
  {
@@ -20348,6 +21518,12 @@
   ]
  },
  {
+  "pt": "Tempestade",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
   "pt": "Tempestade de Areia",
   "files": [
    "src/data/enemies.ts"
@@ -20405,6 +21581,12 @@
   "pt": "Terra fofa e uma minhoca de papel.",
   "files": [
    "src/data/search.ts"
+  ]
+ },
+ {
+  "pt": "Terror dos Sete Tinteiros",
+  "files": [
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -20519,6 +21701,7 @@
  {
   "pt": "Tinta máxima",
   "files": [
+   "src/data/scripts.ts",
    "src/world/world.ts"
   ]
  },
@@ -20545,6 +21728,12 @@
   "pt": "Tinteiro Extra",
   "files": [
    "src/data/badges.ts"
+  ]
+ },
+ {
+  "pt": "Tinteiro vivo",
+  "files": [
+   "src/core/travel.ts"
   ]
  },
  {
@@ -20739,6 +21928,12 @@
   "files": [
    "src/ui/gallery.ts",
    "src/ui/ui.ts"
+  ]
+ },
+ {
+  "pt": "Tomo dá o último ponto e fecha o livro.",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -21002,6 +22197,13 @@
   ]
  },
  {
+  "pt": "Traçar rota",
+  "files": [
+   "src/ui/menus.ts",
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Traças de Tomo",
   "files": [
    "src/data/extras/cap8.ts"
@@ -21023,6 +22225,13 @@
   "pt": "Traga as estrelas, aprendiz. A cada cinco, eu devolvo uma lembrança à Rosinha. E um presente a você, que velho mago não aceita favor de graça.",
   "files": [
    "src/data/dialogue/serra.ts"
+  ]
+ },
+ {
+  "pt": "traje/{0}",
+  "files": [
+   "src/render/figura.ts",
+   "src/ui/retrato.ts"
   ]
  },
  {
@@ -21053,6 +22262,12 @@
   "pt": "Trancado. Tem quatro placas no chão… e uma gravura na parede à esquerda. Aposto que uma explica a outra.",
   "files": [
    "src/data/dialogue/prologo.ts"
+  ]
+ },
+ {
+  "pt": "transformed.xy = vida(transformed.xy);",
+  "files": [
+   "src/render/figura.ts"
   ]
  },
  {
@@ -21380,6 +22595,12 @@
   "pt": "Ufa. Vocês querem entrar no trem? Papelão é comigo. Me põe de frente pra parede e eu cavo!",
   "files": [
    "src/data/dialogue/cap6.ts"
+  ]
+ },
+ {
+  "pt": "Última chamada",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -22127,6 +23348,12 @@
   ]
  },
  {
+  "pt": "Uma fechadura de concha",
+  "files": [
+   "src/data/scripts.ts"
+  ]
+ },
+ {
   "pt": "Uma fenda no meio da geleira! Lá embaixo só tem vento branco. Isso é serviço pra *Pipa*: troque no menu, na aba *Equipe*.",
   "files": [
    "src/data/extras/cap7.ts"
@@ -22175,6 +23402,12 @@
   ]
  },
  {
+  "pt": "Uma guardiã voadora. Use a Pena. Quando abrir o leque, defenda três vezes.",
+  "files": [
+   "src/data/enemies.ts"
+  ]
+ },
+ {
   "pt": "Uma inscrição escondida no chão, atrás das estantes. A *Fennec* lê.",
   "files": [
    "src/data/rooms_arquivo.ts"
@@ -22214,6 +23447,12 @@
   "pt": "Uma lantejoula voa girando. Aperte no impacto: 2 de dano, alcança voadores.",
   "files": [
    "src/data/guests.ts"
+  ]
+ },
+ {
+  "pt": "Uma lanterna acende a seguinte.",
+  "files": [
+   "src/ui/cinema.ts"
   ]
  },
  {
@@ -22379,7 +23618,7 @@
   ]
  },
  {
-  "pt": "Uma sombra de papel carbono dobrada em quatro. Tem o formato exato de uma menina de cachecol.",
+  "pt": "Uma sombra de papel carbono dobrada em quatro. Tem o formato exato de uma pinguim de gravata-borboleta.",
   "files": [
    "src/data/items.ts"
   ]
@@ -22424,6 +23663,12 @@
   "pt": "Uma vela de papel creme numa grade de varetas. O temporal arrancou do moinho do Seu Fubá.",
   "files": [
    "src/data/extras/cap0.ts"
+  ]
+ },
+ {
+  "pt": "uniform vec4 uLife;  // time, breath, flutter, flap\nuniform vec4 uMove;  // nod, bend, stretch of the body, sway of the head\nuniform vec4 uBox;   // height, half width, x of the head, height of the neck (0..1)\nvec2 vida(vec2 p) {\n  float h = clamp(p.y / uBox.x, 0., 1.15), s = sin(uLife.x * 2.1);\n  p.x += p.x * uLife.y * 1.5 * s * exp(-pow((h - uBox.w * .72) / .2, 2.));\n  p.y += uBox.x * (uLife.y * s + uMove.z) * smoothstep(.04, .6, h);\n  float k = smoothstep(uBox.w - .07, uBox.w + .11, h), a = (uMove.x + uLife.y * 1.4 * sin(uLife.x * 2.1 - 1.)) * k;\n  vec2 c = vec2(uBox.z, uBox.w * uBox.x), q = p - c;\n  p = c + vec2(q.x * cos(a) - q.y * sin(a), q.x * sin(a) + q.y * cos(a));\n  p.x += uBox.x * uMove.w * k;\n  float e = smoothstep(.5, 1.3, abs(p.x - uBox.z) / uBox.y);\n  p.y += uBox.x * e * (uLife.z * sin(uLife.x * 3.3 + p.x * 4.) + uLife.w * sin(uLife.x * 14.));\n  p.x += uBox.x * (e * uLife.z * .6 * sin(uLife.x * 2.6 + p.y * 5.) + uMove.y * h * h);\n  return p;\n}",
+  "files": [
+   "src/render/figura.ts"
   ]
  },
  {
@@ -22478,6 +23723,12 @@
   "pt": "Vá com a maré, menino.",
   "files": [
    "src/data/extras/cap5.ts"
+  ]
+ },
+ {
+  "pt": "Vaga-lume · Bosque",
+  "files": [
+   "src/ui/gallery.ts"
   ]
  },
  {
@@ -22722,6 +23973,12 @@
   ]
  },
  {
+  "pt": "Viagem",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
   "pt": "Vidro Fino",
   "files": [
    "src/data/badges.ts"
@@ -22742,7 +23999,7 @@
  {
   "pt": "Vigia do Oásis Parado",
   "files": [
-   "src/battle/battle.ts"
+   "src/data/enemies.ts"
   ]
  },
  {
@@ -22760,6 +24017,7 @@
  {
   "pt": "Vigor máximo",
   "files": [
+   "src/data/scripts.ts",
    "src/world/world.ts"
   ]
  },
@@ -22831,9 +24089,15 @@
   ]
  },
  {
-  "pt": "Visita! E com o Ferrolho! Entra, entra. Eu sou o *Morel*, camundongo de cogumelo. Primo do Seu Ponto do teatro… eu acho. Todo camundongo de vela diz isso.",
+  "pt": "Visita! E com o Ferrolho! Entra, entra. Eu sou o *Morel*, grilo de cogumelo. Primo do Seu Ponto do teatro… eu acho. Todo grilo de boina diz isso.",
   "files": [
    "src/data/extras/cap1.ts"
+  ]
+ },
+ {
+  "pt": "Visitante",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -22846,6 +24110,12 @@
   "pt": "Visitantes! Com o tempo parado, faz três semanas que é meio-dia. Eu nem sei mais se já almocei.",
   "files": [
    "src/data/dialogue/cap2.ts"
+  ]
+ },
+ {
+  "pt": "Visite salas e vença batalhas na região. Cada 4 pontos rendem 10 folhas, até o posto de Guardião.",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -23091,6 +24361,8 @@
  {
   "pt": "Voltar",
   "files": [
+   "src/ui/backup.ts",
+   "src/ui/travel.ts",
    "src/ui/ui.ts"
   ]
  },
@@ -23118,6 +24390,18 @@
   "files": [
    "src/data/dialogue/cap2.ts",
    "src/data/shops.ts"
+  ]
+ },
+ {
+  "pt": "Volte depois de concluir o prólogo.",
+  "files": [
+   "src/data/scripts.ts"
+  ]
+ },
+ {
+  "pt": "Volte depois de concluir o segundo capítulo.",
+  "files": [
+   "src/data/scripts.ts"
   ]
  },
  {
@@ -23217,6 +24501,12 @@
   "pt": "Vovó Luzia, faroleira. O farol apagou quando um pirata levou a *lente* enroscada numa rede de pesca.",
   "files": [
    "src/data/dialogue/cap5.ts"
+  ]
+ },
+ {
+  "pt": "Voz Emprestada",
+  "files": [
+   "src/data/enemies.ts"
   ]
  },
  {

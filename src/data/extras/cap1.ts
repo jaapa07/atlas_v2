@@ -315,7 +315,7 @@ const SCRIPTS: Record<string, Step[]> = {
   x1_morel: [{
     if: '!x1_morel_ola',
     then: [
-      { say: MOREL, text: 'Visita! E com o Ferrolho! Entra, entra. Eu sou o *Morel*, camundongo de cogumelo. Primo do Seu Ponto do teatro… eu acho. Todo camundongo de vela diz isso.', expr: 'happy' },
+      { say: MOREL, text: 'Visita! E com o Ferrolho! Entra, entra. Eu sou o *Morel*, grilo de cogumelo. Primo do Seu Ponto do teatro… eu acho. Todo grilo de boina diz isso.', expr: 'happy' },
       { say: MOREL, text: 'Uma desgraça, menino: uma *lagarta enorme* se mudou pra toca lá dos *Chapéus Altos* e anda comendo o brilho dos cogumelos. A *Lagartona Comilona*.', expr: 'worried' },
       { say: MOREL, text: 'E os meus *Chapeuzinhos-de-Luz*, os brotos que eu cultivo, fugiram de medo! Cinco! Um eu vi rolar pra *Lagoa*, outro pra *Raiz Oca*, outro passou pelos galhos da *Trilha do Musgo*…', expr: 'neutral' },
       { say: MOREL, text: 'Um subiu nos *Chapéus Altos* e outro, aposto, se escondeu no chapéu do *cogumelo gigante* aqui fora. Só um besouro com chifre abre aquele trinco.', expr: 'neutral' },

@@ -5,7 +5,7 @@
 import { input, type Btn } from '../core/input';
 import { sfx } from '../core/audio';
 import { game } from '../core/state';
-import { ui, el, type Layer, btnLabels } from '../ui/ui';
+import { ui, el, type Layer, btnHtml, stampKey } from '../ui/ui';
 import { icon } from '../ui/icons';
 import { tr } from '../core/i18n';
 
@@ -42,7 +42,7 @@ function runLayer<T>(box: HTMLElement, at: ScreenPos, tick: (dt: number, done: (
 
 /** 1 · Momento exato: press when the ring closes on the target. `lead` = seconds until impact. */
 export function momento(at: ScreenPos, lead: number, label = 'Aperte no impacto!'): Promise<CmdResult> {
-  const box = host('cmd-moment', at, `<div class="ring"></div><div class="core">${btnLabels('{a}')}</div><div class="cmd-label">${tr(label)}</div>`);
+  const box = host('cmd-moment', at, `<div class="ring"></div><div class="core">${stampKey('a')}</div><div class="cmd-label">${tr(label)}</div>`);
   const ring = box.querySelector('.ring') as HTMLElement;
   let t = 0;
   const ex = 0.065 * widen(), ok = 0.15 * widen();
@@ -72,7 +72,7 @@ export function segurar(at: ScreenPos, label = 'Segure e solte na faixa!'): Prom
   const zoneA = 0.7, zoneB = 0.9, exA = 0.78, exB = 0.84;
   const w = widen();
   const za = Math.max(0.4, 0.8 - (0.8 - zoneA) * w), zb = Math.min(0.99, 0.8 + (zoneB - 0.8) * w);
-  const box = host('cmd-hold', at, `<div class="bar"><div class="zone" style="left:${za * 100}%;width:${(zb - za) * 100}%"></div><div class="zone ex" style="left:${exA * 100}%;width:${(exB - exA) * 100}%"></div><div class="fill"></div><div class="nib"></div></div><div class="cmd-label">${btnLabels('{a}')} ${tr(label)}</div>`);
+  const box = host('cmd-hold', at, `<div class="bar"><div class="zone" style="left:${za * 100}%;width:${(zb - za) * 100}%"></div><div class="zone ex" style="left:${exA * 100}%;width:${(exB - exA) * 100}%"></div><div class="fill"></div><div class="nib"></div></div><div class="cmd-label">${btnHtml('{a}')} ${tr(label)}</div>`);
   const fill = box.querySelector('.fill') as HTMLElement;
   const nib = box.querySelector('.nib') as HTMLElement;
   let v = 0, started = false, waitT = 0;
@@ -100,7 +100,7 @@ const GLYPH: Partial<Record<Btn, string>> = { up: '↑', down: '↓', left: '←
 /** 3 · Sequência: press the shown stamps in order before the ink dries. */
 export function sequencia(at: ScreenPos, n = 4, time = 3.2, seq?: Btn[]): Promise<CmdResult> {
   const keys: Btn[] = seq ?? Array.from({ length: n }, (_, i) => SEQ_POOL[(i * 3 + Math.floor(Math.random() * 8)) % SEQ_POOL.length]);
-  const box = host('cmd-seq', at, `<div class="stamps">${keys.map((k) => `<span class="stamp">${GLYPH[k] ?? btnLabels(`{${k}}`).replace(/[[\]]/g, '')}</span>`).join('')}</div><div class="timer"><div class="tfill"></div></div><div class="cmd-label">${tr('Siga os carimbos!')}</div>`);
+  const box = host('cmd-seq', at, `<div class="stamps">${keys.map((k) => `<span class="stamp">${GLYPH[k] ?? stampKey(k)}</span>`).join('')}</div><div class="timer"><div class="tfill"></div></div><div class="cmd-label">${tr('Siga os carimbos!')}</div>`);
   const stamps = [...box.querySelectorAll('.stamp')] as HTMLElement[];
   const tfill = box.querySelector('.tfill') as HTMLElement;
   let i = 0, t = 0;
@@ -147,7 +147,7 @@ export function alternar(at: ScreenPos, time = 2.4, label = 'Alterne ← → rá
 
 /** 5 · Mira: steer the compass reticle onto the drifting target and confirm. */
 export function mira(at: ScreenPos, time = 3.6): Promise<CmdResult> {
-  const box = host('cmd-aim', at, `<div class="field"><div class="target"><span></span></div><div class="reticle">${icon('bussola')}</div></div><div class="cmd-label">${tr('Mire e')} ${btnLabels('{a}')}!</div>`);
+  const box = host('cmd-aim', at, `<div class="field"><div class="target"><span></span></div><div class="reticle">${icon('bussola')}</div></div><div class="cmd-label">${tr('Mire e')} ${btnHtml('{a}')}!</div>`);
   const tgt = box.querySelector('.target') as HTMLElement;
   const ret = box.querySelector('.reticle') as HTMLElement;
   const R = 70;
@@ -177,7 +177,7 @@ export function mira(at: ScreenPos, time = 3.6): Promise<CmdResult> {
 
 /** Defense: press A when the hit lands. Pressing too early locks you out for that hit. */
 export function defesa(at: ScreenPos, lead: number, tight = 1): Promise<Grade> {
-  const box = host('cmd-defend', at, `<div class="shield">${icon('defender')}</div><div class="cmd-label">${btnLabels('{a}')}</div>`);
+  const box = host('cmd-defend', at, `<div class="shield">${icon('defender')}</div><div class="cmd-label">${btnHtml('{a}')}</div>`);
   let t = 0, locked = false;
   const ex = 0.06 * widen() * tight, ok = 0.14 * widen() * tight;
   return runLayer<Grade>(box, at, (dt, done) => {

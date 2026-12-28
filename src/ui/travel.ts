@@ -1,6 +1,6 @@
 import {game} from '../core/state';
 import {gear,forge,fishNames,catchFish,canFish,stock,dishes,cook,talents,learn,points,renown,claim,route} from '../core/travel';
-import {ui,el,menu,toast,card,btnLabels,type Layer} from './ui';
+import {ui,el,menu,toast,card,btnHtml,type Layer} from './ui';
 import {hud} from './hud';
 import {input} from '../core/input';
 import {sfx} from '../core/audio';
@@ -16,7 +16,7 @@ export function journal(){
 function fishing():Promise<void>{
  return new Promise(resolve=>{
    const s=game.state,box=el('div','pond'),w=(s.flags.skill5?18:12)+(game.options.precision==='ampla'?6:0),target=24+Math.random()*52;
-   box.innerHTML=`<div class="pond-box"><h2>Pesca no papel</h2><p>Fisgue quando o peixe entrar na faixa dourada.</p><div class="stream"><i style="left:${target-w}%;width:${2*w}%"></i><span class="paper-fish"></span></div><button>${btnLabels('{a}')} Fisgar</button><button>${btnLabels('{b}')} Voltar</button></div>`;
+   box.innerHTML=`<div class="pond-box"><h2>Pesca no papel</h2><p>Fisgue quando o peixe entrar na faixa dourada.</p><div class="stream"><i style="left:${target-w}%;width:${2*w}%"></i><span class="paper-fish"></span></div><button>${btnHtml('{a}')} Fisgar</button><button>${btnHtml('{b}')} Voltar</button></div>`;
    const fish=box.querySelector<HTMLElement>('.paper-fish')!;
    let pos=4,t=0,done=false;
    function end(cast:boolean){

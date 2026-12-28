@@ -8,15 +8,16 @@ import { View } from '../render/view';
 import { Livro, inkSea } from '../render/livro';
 import { Puppet } from '../render/puppet';
 import { Vfx } from '../render/vfx';
+import { softSpot } from '../render/luz';
 import { paperSprite, part, asset, PPU } from '../render/paper';
-import { ENEMIES, type EnemyDef, type AttackDef } from '../data/enemies';
+import { ENEMIES, BOSS_TITLES, type EnemyDef, type AttackDef } from '../data/enemies';
 import { ITEMS } from '../data/items';
 import { TECHNIQUES, ATLAS_TECHNIQUES, BASIC } from '../data/techniques';
 import { input } from '../core/input';
 import { audio, sfx } from '../core/audio';
 import { game, flag, setFlag, effectiveQuality } from '../core/state';
 import { tw, wait, clamp } from '../core/tween';
-import { ui, el, say, menu, markup, btnLabels, type Layer, type MenuItem } from '../ui/ui';
+import { ui, el, say, menu, markup, btnHtml, type Layer, type MenuItem } from '../ui/ui';
 import { icon } from '../ui/icons';
 import { hud } from '../ui/hud';
 import * as cmd from './commands';
@@ -75,7 +76,7 @@ const TALL: Layout = {
   slots: [at(1.1, 0, 2.2), at(2.3, 0, -0.2), at(0.8, 0, -2.5)], boss: [at(1.35, 0, 0.1), at(0.5, 0, 2.7), at(2.4, 0, 2.7)],
   half: 3.45, near: 0.5, fov: 46, pitch: 0.42, look: at(0, 0.8, 0.5),
 };
-const BLOB = new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2);
+const BLOB = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 
 export class Battle {
   readonly scene = new THREE.Scene();
@@ -411,14 +412,14 @@ export class Battle {
     for (const p of all) {
       let m = this.blobs.get(p);
       if (!m) {
-        m = new THREE.Mesh(BLOB, new THREE.MeshBasicMaterial({ color: 0x2a1630, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+        m = new THREE.Mesh(BLOB, new THREE.MeshBasicMaterial({ color: 0x2a1630, alphaMap: softSpot(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
         this.blobs.set(p, m); this.root.add(m);
       }
-      const r = p.root, up = Math.max(0, r.position.y - 0.05), k = Math.min(1.6, 0.3 + p.rig.height * 0.17) * Math.abs(r.scale.y) / (1 + up * 0.25);
+      const r = p.root, up = Math.max(0, r.position.y - 0.05), k = p.stance * Math.abs(r.scale.y) / (1 + up * 0.25);
       m.visible = r.visible && r.parent === this.root && r.scale.y > 0.2;
       m.position.set(r.position.x, 0.052, r.position.z + 0.04);
-      m.scale.set(k, 1, k * 0.5);
-      m.material.opacity = 0.34 / (1 + up * 0.7);
+      m.scale.set(k, 1, k * 0.44);
+      m.material.opacity = 0.52 / (1 + up * 0.7);
     }
     for (const [p, m] of this.blobs) if (!all.includes(p)) m.visible = false;
   }
@@ -972,11 +973,17 @@ export class Battle {
     for (let i = 0; i < hits; i++) {
       const target = this.foes.filter((x) => x.alive).sort((a, b) => Number(b.def.boss ?? false) - Number(a.def.boss ?? false))[0];
       if (!target) break;
-      const sp = paperSprite(`characters/${rigs[i]}`, 'body');
-      sp.scale.setScalar(0.5); this.root.add(sp);
+      // the friend leaps in from the side, in the painting of their attack, and is gone after the blow
+      const friend = new Puppet(rigs[i]), to = target.p.root.position;
+      friend.root.scale.setScalar(1.2); friend.play('charge'); this.root.add(friend.root);
       sfx('investida');
-      await tw.run(0.28, (k) => sp.position.set(-6 + k * (target.p.root.position.x + 6), 2.4 - k * 1.2, target.p.root.position.z + 0.3));
-      sp.removeFromParent();
+      let last = 0;
+      await tw.run(0.32, (k) => {
+        friend.root.position.set(-7 + k * (to.x + 6.2), 0.5 + Math.sin(k * Math.PI) * 1.1, to.z + 0.35);
+        friend.root.rotation.z = 0.16 - k * 0.3;
+        friend.update((k - last) * 0.32); last = k;
+      });
+      void tw.run(0.22, (k) => { friend.root.scale.setScalar(1.2 * (1 - k)); friend.root.position.y += 0.05; }).then(() => friend.dispose());
       await this.damage(target, 3, r.grade, { noDef: true, noMeter: true });
     }
     if (hits === 7) { sfx('margem_cheia'); for (const f of this.foes.filter((x) => x.alive)) await this.damage(f, 4, 'exato', { noDef: true, noMeter: true }); }
@@ -2259,8 +2266,7 @@ export class Battle {
     if (!game.state.bestiary.includes(f.def.id)) game.state.bestiary.push(f.def.id);
     unlockBeast(f.def.id);
     this.refreshTag(f);
-    const subtitle: Record<string, string> = { luna:'Guardiã da Cripta da Maré',solara:'Guardiã do Farol Submerso',traca_rainha: 'Soberana do Porão', guardiao_casca: 'Guardião das Lanternas', guilhotina: 'Agente do Encadernador', guilhotina2: 'Medida Dupla', guilhotina3: 'Régua Final', gaivota: 'Cortadora de Linhas', maestro: 'Regente das Tempestades', mariposa_lampiao: 'Ladra de Luz', cuco: 'A Hora Errada', colosso: 'Vigia do Oásis Parado' };
-    const title = el('div', 'boss-title', `<div class="bt-paper"><span>${f.def.name}</span><small>${subtitle[f.def.id] ?? ''}</small></div>`);
+    const title = el('div', 'boss-title', `<div class="bt-paper"><span>${f.def.name}</span><small>${BOSS_TITLES[f.def.id] ?? ''}</small></div>`);
     this.layer.appendChild(title);
     sfx('chefe_titulo');
     this.cheer();
@@ -2312,7 +2318,7 @@ export class Battle {
 
   private cutIn(id:string,name:string):void {
     if(game.options.reduceShake)return;
-    const plate=el('div','cut-in',rigPortrait(id,117,false,game.state.stats.nivel,game.state.flags.wearing)+'<b>'+name+'</b>');
+    const plate=el('div','cut-in',rigPortrait(id,117,false,game.state.stats.nivel,game.state.flags.wearing,'hit')+'<b>'+name+'</b>');
     this.layer.append(plate);setTimeout(()=>plate.remove(),760);
   }
 
@@ -2352,7 +2358,7 @@ export class Battle {
       ${hunt.moved.map((h) => hunt.done.includes(h)
         ? `<div class="vc-row vc-hunt done">${icon('diario')} ${markup(`Caçada concluída: *${h.title}*`)} <b>+${h.marcos}</b> ${icon('marcos')} <b>+${h.folhas}</b> ${icon('folhas')}</div>`
         : `<div class="vc-row vc-hunt">${icon('diario')} ${markup(`Caçada *${h.title}*`)} <b>${huntCount(h)}/${h.count}</b></div>`).join('')}
-      <div class="vc-hint">${btnLabels('{a}')}</div>`);
+      <div class="vc-hint">${btnHtml('{a}')}</div>`);
     this.layer.appendChild(box);
     await wait(0.6);
     await new Promise<void>((res) => {

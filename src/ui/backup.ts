@@ -3,6 +3,7 @@ import {ROOMS} from '../data/rooms';
 import {PARTNERS} from '../data/partners';
 import {BADGES} from '../data/badges';
 import {menu,toast,confirm} from './ui';
+import {getLang} from '../core/i18n';
 
 export function decodeSave(text:string):GameState{
   if(text.length>1500000)throw Error();
@@ -38,7 +39,7 @@ export async function backups(inGame:boolean){
  }else{
   const slots=SLOTS.flatMap(n=>[...(mode==='export'?[{n,s:readSlot(n),name:'Manual'}]:[]),{n,s:autoSave(n),name:'Automático'},{n,s:autoSave(n,true),name:'Anterior'}]).filter(a=>a.s);
   if(!slots.length){toast('Nenhum caderno salvo.');return}
-  const pick=await menu(slots.map(({s,n,name},i)=>({value:i,label:n+' · '+name,note:ROOMS[s!.room].name+' · '+new Date(s!.savedAt).toLocaleString('pt-BR')})),{title:'Escolha uma cópia'});
+  const pick=await menu(slots.map(({s,n,name},i)=>({value:i,label:n+' · '+name,note:ROOMS[s!.room].name+' · '+new Date(s!.savedAt).toLocaleString(getLang()==='en'?'en-US':'pt-BR')})),{title:'Escolha uma cópia'});
   if(pick==null)return;
   state=slots[pick].s!;
   if(mode==='export'){

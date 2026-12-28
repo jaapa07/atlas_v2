@@ -7,14 +7,16 @@ import { unlocked } from '../core/gallery';
 import { RIGS } from '../data/rigs';
 import { ENEMIES } from '../data/enemies';
 import { MUSIC } from '../data/music';
-import { hasAsset, asset, texUrl } from '../render/paper';
+import { asset, texUrl } from '../render/paper';
+import { painting, wearNow } from './retrato';
 import { modelPortrait } from '../render/model3d';
 
 /** Composes a rig's default look in HTML from its rasterized parts (same layout as in game). */
-export function rigPortrait(rigId: string, px = 150, silhouette = false, level = 1, pin=0): string {
+export function rigPortrait(rigId: string, px = 150, silhouette = false, level = 1, pin=0, pose = ''): string {
   const rig = RIGS[rigId];
   if (!rig) return '';
-  if(hasAsset('plates/'+rigId)) return `<div class="portrait${silhouette?' locked':''}" style="width:${px}px;height:${px}px"><img alt="" src="${texUrl('plates/'+rigId)}" style="inset:0;width:100%;height:100%;object-fit:contain"></div>`;
+  const painted = painting(rigId, px, { locked: silhouette, wear: rigId === 'tomo' ? wearNow(level, pin) : [], pose });
+  if (painted) return painted;
   if (rig.model) {
     const h = Math.round(px * 1.25);
     void modelPortrait(rig.model, rig.height).then((url) => { document.querySelectorAll<HTMLImageElement>(`img[data-mp="${rigId}"]`).forEach((i) => { i.src = url; }); });
@@ -36,14 +38,14 @@ const CAST: { rig: string; name: string; who: string }[] = [
   { rig: 'pinca', name: 'Pinça Maré', who: 'Parceira · Arquipélago' }, { rig: 'turfa', name: 'Turfa Toupeira', who: 'Parceira · Ferrovia' },
   { rig: 'prisma', name: 'Prisma Camaleão', who: 'Parceiro · Montanha' }, { rig: 'odila', name: 'Mestra Odila', who: 'Loba · Cartógrafa' }, { rig: 'capivara', name: 'Duquesa Capivara', who: 'Capivara · Castelo' }, { rig: 'biscoita', name: 'Dona Biscoita', who: 'Cachorra · Vila' }, { rig: 'jabuti', name: 'Mago Jabuti', who: 'Jabuti · Serra' },
   { rig: 'gaspar', name: 'Seu Gaspar', who: 'Morsa · Oficina' }, { rig: 'tecla', name: 'Tecla', who: 'Texugo · Papelaria' }, { rig: 'brochura', name: 'Dona Brochura', who: 'Ovelha · Biblioteca' },
-  { rig: 'pipoca', name: 'Pipoca', who: 'Filhote · Vila' }, { rig: 'faisca', name: 'Dona Faísca', who: 'Bosque' }, { rig: 'castanho', name: 'Seu Castanho', who: 'Bosque' },
-  { rig: 'lume', name: 'Lume', who: 'Bosque' }, { rig: 'clepsidra', name: 'Dona Clepsidra', who: 'Deserto' }, { rig: 'dromo', name: 'Seu Dromo', who: 'Deserto' },
-  { rig: 'tique', name: 'Tique', who: 'Deserto' }, { rig: 'rabiola', name: 'Dona Rabiola', who: 'Cabra · Cidade' }, { rig: 'fole', name: 'Prefeito Fole', who: 'Sapo · Cidade' },
-  { rig: 'bri', name: 'Bri', who: 'Lontra · Cidade' }, { rig: 'cortina', name: 'Dona Cortina', who: 'Girafa · Teatro' }, { rig: 'ponto', name: 'Seu Ponto', who: 'Teatro' },
-  { rig: 'lantejoula', name: 'Lantejoula', who: 'Teatro' }, { rig: 'coral', name: 'Capitã Coral', who: 'Arquipélago' }, { rig: 'saveiro', name: 'Seu Saveiro', who: 'Arquipélago' },
-  { rig: 'faroleiro', name: 'Vovó Luzia', who: 'Foca · Arquipélago' }, { rig: 'apito', name: 'Seu Apito', who: 'Buldogue · Ferrovia' }, { rig: 'prata', name: 'Dona Prata', who: 'Ferrovia' },
-  { rig: 'bitoca', name: 'Bitoca', who: 'Ferrovia' }, { rig: 'iglu', name: 'Vovô Iglu', who: 'Urso-polar · Montanha' }, { rig: 'gelinha', name: 'Gelinha', who: 'Lebre · Montanha' },
-  { rig: 'quartzo', name: 'Dona Quartzo', who: 'Montanha' }, { rig: 'folio', name: 'Fólio', who: 'Arquivo' },
+  { rig: 'pipoca', name: 'Pipoca', who: 'Filhote · Vila' }, { rig: 'faisca', name: 'Dona Faísca', who: 'Vaga-lume · Bosque' }, { rig: 'castanho', name: 'Seu Castanho', who: 'Esquilo · Bosque' },
+  { rig: 'lume', name: 'Lume', who: 'Vaga-lume · Bosque' }, { rig: 'clepsidra', name: 'Dona Clepsidra', who: 'Tartaruga · Deserto' }, { rig: 'dromo', name: 'Seu Dromo', who: 'Dromedário · Deserto' },
+  { rig: 'tique', name: 'Tique', who: 'Suricato · Deserto' }, { rig: 'rabiola', name: 'Dona Rabiola', who: 'Cabra · Cidade' }, { rig: 'fole', name: 'Prefeito Fole', who: 'Sapo · Cidade' },
+  { rig: 'bri', name: 'Bri', who: 'Abelha · Cidade' }, { rig: 'cortina', name: 'Dona Cortina', who: 'Raposa · Teatro' }, { rig: 'ponto', name: 'Seu Ponto', who: 'Grilo · Teatro' },
+  { rig: 'lantejoula', name: 'Lantejoula', who: 'Pavoa · Teatro' }, { rig: 'coral', name: 'Capitã Coral', who: 'Sereia · Arquipélago' }, { rig: 'saveiro', name: 'Seu Saveiro', who: 'Lontra · Arquipélago' },
+  { rig: 'faroleiro', name: 'Vovó Luzia', who: 'Pelicano · Arquipélago' }, { rig: 'apito', name: 'Seu Apito', who: 'Camundongo · Ferrovia' }, { rig: 'prata', name: 'Dona Prata', who: 'Gata · Ferrovia' },
+  { rig: 'bitoca', name: 'Bitoca', who: 'Coelha · Ferrovia' }, { rig: 'iglu', name: 'Vovô Iglu', who: 'Urso-polar · Montanha' }, { rig: 'gelinha', name: 'Gelinha', who: 'Pinguim · Montanha' },
+  { rig: 'quartzo', name: 'Dona Quartzo', who: 'Ave de cristal · Montanha' }, { rig: 'folio', name: 'Fólio', who: 'Coruja · Arquivo' },
 ];
 
 async function artGallery(): Promise<void> {

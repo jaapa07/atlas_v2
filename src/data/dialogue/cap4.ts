@@ -94,7 +94,7 @@ export const CAP4: Record<string, Step[]> = {
     {
       if: 'item:roteiro_ponto>=1 && !roteiro_ok',
       then: [
-        { say: 'ponto', text: 'Meu roteiro! Com todas as falas que os atores esquecem! Sem ele eu sou só um rato numa caixa.', expr: 'happy' },
+        { say: 'ponto', text: 'Meu roteiro! Com todas as falas que os atores esquecem! Sem ele eu sou só um grilo numa caixa.', expr: 'happy' },
         { say: 'ponto', text: 'Olha, aqui na margem: uma fala que ninguém nunca disse. "Toda máscara tem um avesso." Leve isto, achei no fosso há anos.', expr: 'happy' },
         { take: 'roteiro_ponto' }, { set: 'roteiro_ok' }, { quest: 'roteiro', op: 'done' },
       ],

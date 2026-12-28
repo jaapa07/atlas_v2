@@ -6,7 +6,11 @@ import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 export const PPU = 160; // svg units per world unit
 
 interface PartEntry { file: string; x: number; y: number; w: number; h: number }
-interface AssetEntry { w: number; h: number; parts: Record<string, PartEntry> }
+interface AssetEntry {
+  w: number; h: number; parts: Record<string, PartEntry>;
+  /** Painted figures: the x they stand on, how far off the ground they are, and the centre and radius of the head. */
+  pe?: number; sobe?: number; cabeca?: [number, number, number];
+}
 interface Manifest { assets: Record<string, AssetEntry> }
 
 let manifest: Manifest = { assets: {} };

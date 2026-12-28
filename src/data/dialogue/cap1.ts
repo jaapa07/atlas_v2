@@ -268,5 +268,5 @@ export const CAP1: Record<string, Step[]> = {
 
   monumento: after('cap1_fim', [{ say: 'rosinha', text: 'Duas páginas no lugar: a Vila e o Bosque. Faltam *seis selos*. O Deserto dos Relógios é o próximo.', expr: 'happy' }], PROLOGO.monumento),
 
-  pipoca: after('cap1_fim', [{ say: 'pipoca', text: 'O Lume me ensinou a piscar! Olha! … Tá, eu não tenho cauda. Mas eu pisquei o olho.', expr: 'happy' }], PROLOGO.pipoca),
+  pipoca: after('cap1_fim', [{ say: 'pipoca', text: 'O Lume me ensinou a piscar! Olha! … Tá, a minha cauda não acende. Mas eu pisquei o olho.', expr: 'happy' }], PROLOGO.pipoca),
 };

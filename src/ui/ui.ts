@@ -1,11 +1,10 @@
 /** HTML/CSS interface layer: input-driven layers, menus, speech balloons, cards, toasts. No canvas. */
-import { localFile } from '../core/files';
 import { input } from '../core/input';
 import { audio, sfx } from '../core/audio';
 import { game } from '../core/state';
 import { icon } from './icons';
 import { tr } from '../core/i18n';
-import { part, hasAsset } from '../render/paper';
+import { portrait } from './retrato';
 import { RIGS } from '../data/rigs';
 import { TUTORIALS } from '../data/tutorials';
 
@@ -22,7 +21,7 @@ const esc = (s: string): string => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '
 
 /** *destaque* · ~tremido~ · ^recortado^ → spans. {a} etc → button labels. */
 export function markup(text: string): string {
-  return esc(btnLabels(tr(text)))
+  return keycaps(esc(btnLabels(tr(text))))
     .replace(/\*([^*]+)\*/g, '<b class="mk-stamp">$1</b>')
     .replace(/~([^~]+)~/g, '<span class="mk-shake">$1</span>')
     .replace(/\^([^^]+)\^/g, '<span class="mk-cut">$1</span>')
@@ -33,6 +32,18 @@ export function btnLabels(text: string): string {
   return text
     .replace(/\{dirs\}/g, input.lastDevice === 'keyboard' ? 'WASD / setas' : input.lastDevice === 'gamepad' ? 'o direcional' : 'o direcional na tela')
     .replace(/\{(a|b|x|y|start|run)\}/g, (_, b) => `[${input.label(b)}]`);
+}
+
+/** The names of buttons between brackets become keycaps. */
+export function keycaps(html: string): string {
+  return html.replace(/\[([^[\]<>]{1,12})\]/g, (all, t: string) => ((['a', 'b', 'x', 'y', 'start', 'run'] as const).some((b) => input.label(b) === t) ? `<kbd>${t}</kbd>` : all));
+}
+/** One button, or a text with buttons, ready to go into HTML. */
+export const btnHtml = (text: string): string => keycaps(btnLabels(text));
+/** A button on a round stamp: the longer its name, the smaller the letters. */
+export function stampKey(b: Parameters<typeof input.label>[0]): string {
+  const t = input.label(b);
+  return `<span class="tecla${t.length > 4 ? ' longa' : t.length > 2 ? ' media' : ''}">${t}</span>`;
 }
 
 // ------------------------------------------------------------------- layers
@@ -120,31 +131,7 @@ export function menu<T>(items: MenuItem<T>[], o: MenuOpts = {}): Promise<T | nul
   });
 }
 
-// ------------------------------------------------------------------- portraits
-
-/** Speaker portrait assembled from the puppet's own head + face part images. */
-export function portrait(rigId: string, expr = 'neutral'): HTMLElement {
-  const rig = RIGS[rigId];
-  const wrapEl = el('div', 'portrait');
-  if (!rig) return wrapEl;
-  const names = rig.parts.map((p) => p.name).filter((n) => n === 'head' || n === 'star' || n === 'disc' || n === 'glasses' || n === `face_${expr}`);
-  if (!names.some((n) => n.startsWith('face_'))) names.push('face_neutral');
-  const pieces = names.filter((n) => hasAsset(rig.asset, n)).map((n) => ({ n, p: part(rig.asset, n) }));
-  if (!pieces.length) return wrapEl;
-  const x0 = Math.min(...pieces.map((q) => q.p.x)), y0 = Math.min(...pieces.map((q) => q.p.y));
-  const x1 = Math.max(...pieces.map((q) => q.p.x + q.p.w)), y1 = Math.max(...pieces.map((q) => q.p.y + q.p.h));
-  const k = 92 / Math.max(x1 - x0, y1 - y0);
-  const inner = el('div', 'portrait-inner');
-  inner.style.width = `${(x1 - x0) * k}px`; inner.style.height = `${(y1 - y0) * k}px`;
-  for (const { p } of pieces) {
-    const img = el('img');
-    img.src = localFile(`./gen/${p.file}`); img.alt = '';
-    Object.assign(img.style, { left: `${(p.x - x0) * k}px`, top: `${(p.y - y0) * k}px`, width: `${p.w * k}px`, height: `${p.h * k}px` });
-    inner.appendChild(img);
-  }
-  wrapEl.appendChild(inner);
-  return wrapEl;
-}
+// ------------------------------------------------------------------- names
 
 export const NAMES: Record<string, string> = {
   tomo: 'Tomo', rosinha: 'Rosinha', gaspar: 'Seu Gaspar', capivara: 'Duquesa Capivara', biscoita: 'Dona Biscoita', jabuti: 'Mago Jabuti', tecla: 'Tecla', pipoca: 'Pipoca', brochura: 'Dona Brochura',
@@ -171,7 +158,8 @@ export function say(who: string, rigId: string | null, text: string, expr: strin
   return new Promise((resolve) => {
     const narr = who === 'narrador';
     const box = el('div', `balloon ${narr ? 'narr' : ''} ${text.includes('^') ? 'threat' : ''} ${text.includes('~') ? 'shaky' : ''}`);
-    if (!narr && rigId) box.appendChild(portrait(rigId, expr));
+    const pic = !narr && rigId ? portrait(rigId, expr) : null;
+    if (pic) box.appendChild(pic);
     const body = el('div', 'balloon-body');
     const name = tr(NAMES[who] ?? who);
     if (name) body.appendChild(el('div', 'balloon-name', name));
@@ -218,6 +206,7 @@ export function say(who: string, rigId: string | null, text: string, expr: strin
       blocking: true, el: box,
       update: (dt) => {
         place();
+        pic?.tick?.(dt, typing);
         if (typing) {
           acc += dt * cps;
           while (acc >= 1 && shown < chars.length) {
@@ -247,7 +236,7 @@ export function say(who: string, rigId: string | null, text: string, expr: strin
 
 export function card(title: string, sub?: string): Promise<void> {
   return new Promise((resolve) => {
-    const box = el('div', 'card-screen', `<div class="card-paper"><div class="card-title">${markup(title)}</div>${sub ? `<div class="card-sub">${markup(sub)}</div>` : ''}<div class="card-hint">${btnLabels('{a}')}</div></div>`);
+    const box = el('div', 'card-screen', `<div class="card-paper"><div class="card-title">${markup(title)}</div>${sub ? `<div class="card-sub">${markup(sub)}</div>` : ''}<div class="card-hint">${btnHtml('{a}')}</div></div>`);
     let t = 0;
     const layer: Layer = {
       blocking: true, el: box,
@@ -264,7 +253,7 @@ export function tutorial(id: string): Promise<void> {
   const t = TUTORIALS[id];
   if (!t) return Promise.resolve();
   return new Promise((resolve) => {
-    const box = el('div', 'tutorial', `<div class="tut-paper"><div class="tut-pin"></div><div class="tut-title">${markup(t.title)}</div>${t.lines.map((l) => `<p>${markup(l)}</p>`).join('')}<div class="tut-ok">${btnLabels('{a}')} ${tr('entendi')}</div></div>`);
+    const box = el('div', 'tutorial', `<div class="tut-paper"><div class="tut-pin"></div><div class="tut-title">${markup(t.title)}</div>${t.lines.map((l) => `<p>${markup(l)}</p>`).join('')}<div class="tut-ok">${btnHtml('{a}')} ${tr('entendi')}</div></div>`);
     let t0 = 0;
     const close = (): void => { ui.pop(layer); resolve(); };
     const layer: Layer = { blocking: true, el: box, update: (dt) => { t0 += dt; if (t0 > 0.4 && input.pressed('a')) { sfx('ui_ok'); close(); } } };

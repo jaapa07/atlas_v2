@@ -3,7 +3,9 @@ import { game } from '../core/state';
 import { costume, wearing } from '../core/costume';
 import * as THREE from 'three';
 import { unlockArt } from '../core/gallery';
-import { PPU, hasAsset, asset, paperSprite } from './paper';
+import { PPU, asset, paperSprite } from './paper';
+import { cell, faceFor, peca, posesOf, quadro, stillOf, vida, type Quadro } from './figura';
+import { contact } from './luz';
 import { RIGS, type RigDef } from '../data/rigs';
 import { CLIPS, type Clip, type Key } from '../data/anims';
 import { tw } from '../core/tween';
@@ -50,8 +52,9 @@ export class Puppet {
   facing = 1;
   private age = Math.random()*3.8;
   private dress():void {
-    if(this.id==='tomo')for(let i=1;i<=3;i++)this.showProp('pin'+i,game.state.flags.wearing===i);
-    if(this.id==='tomo') for(const name of costume) this.showProp(name,wearing(name,game.state.stats.nivel));
+    if(this.id!=='tomo')return;
+    for(let i=1;i<=3;i++)this.showProp('pin'+i,game.state.flags.wearing===i);
+    for(const name of costume) this.showProp(name,wearing(name,game.state.stats.nivel));
   }
   private talking = false;
   private talkT = 0;
@@ -70,7 +73,13 @@ export class Puppet {
   private model: ModelBody | null = null;
   private mLen = 0; private mLoop = true;
 
-  private frames = new Map<string,THREE.Group>();
+  // painted figures: one sheet per movement, all moved by the same breath of paper
+  private frames = new Map<string, Quadro>();
+  private pose = '';
+  private worn = new Set<string>(); private things = new Map<string, THREE.Mesh | null>();
+  private vida = vida();
+  private nod = 0; private bend = 0; private bendV = 0; private stride = 0; private pace = 0; private lastZ = 0;
+  private eyeT = 0.6 + Math.random() * 3; private mouthT = 0;
   constructor(readonly id: string) {
     const rig = RIGS[id];
     if (!rig) throw new Error(`rig ausente: ${id}`);
@@ -89,18 +98,19 @@ export class Puppet {
       this.play(rig.idle ?? 'idle');
       return;
     }
-    if (hasAsset('plates/'+id)) {
-      const poses=id==='tomo'?'idle blink tomo-act jump land run0 run1 run2 run3 wind hit hurt victory'.split(' '):hasAsset('plates/'+id+'-act')?[id,id+'-act']:[id];
-      for(const pose of poses){
-        const key='plates/'+pose;
-        const frame=paperSprite(key);
-        const scale=rig.height*PPU/asset(key).h;
-        frame.scale.set(scale*(rig.flip??1)*(/^(traca_rainha|guardiao|colosso|maestro|mascara_dupla|leviata|locomotiva|regente|encadernador|luna|vazia)$/.test(id)?-1:1),scale,1);
-        frame.visible=pose===poses[0];
-        if(id==='rosinha')frame.position.y=-.5;
-        this.frames.set(pose,frame);
-        this.body.add(frame);
+    if (stillOf(id)) {
+      const poses = posesOf(id), unit = rig.height / asset(`plates/${poses[0]}`).h;
+      for (const pose of poses) {
+        const q = quadro(pose, unit, this.vida);
+        q.g.visible = false;
+        if (id === 'rosinha') q.g.position.y = -0.5; // she is held by the middle, not by the feet
+        this.frames.set(pose, q);
+        this.body.add(q.g);
       }
+      this.show(poses[0]);
+      this.dress();
+      this.play(rig.idle ?? 'idle');
+      return;
     }
     // build joints in declaration order (parents first)
     for (const p of rig.parts) {
@@ -114,14 +124,12 @@ export class Puppet {
       const spr = paperSprite(rig.asset, p.name, { anchor: [px, py], back: p.back ?? true, shadow: p.shadow ?? true });
       // depth layering independent of hierarchy (all groups sit at z=0)
       spr.position.z = p.z * 0.006;
-      if(this.frames.size && !/^(prop_|pin)/.test(p.name))spr.visible=false;
       g.add(spr);
       this.joints.set(p.name, { name: p.name, group: g, base: new THREE.Vector2(px, py) });
       if (p.name.startsWith('face_')) this.faces.set(p.name.slice(5), g);
       if (p.name === 'mouth_talk') this.mouth = g;
       if (p.name.startsWith('prop_') || p.hidden) { this.props.set(p.name, g); g.visible = false; }
     }
-    this.dress();
     void a;
     this.turn.scale.x = rig.flip ?? 1;
     this.setExpression('neutral');
@@ -191,13 +199,22 @@ export class Puppet {
   }
 
   setExpression(e: string): void {
+    if (this.frames.size) { this.expression = e; return; }
     if (this.model) { this.expression = e; this.model.setEyes(e); return; }
     if (!this.faces.has(e)) e = this.faces.has('neutral') ? 'neutral' : [...this.faces.keys()][0];
     this.expression = e;
     for (const [k, f] of this.faces) f.visible = k === e;
   }
 
-  showProp(name: string, v: boolean): void { const p = this.props.get(name); if (p) p.visible = v; }
+  showProp(name: string, v: boolean): void {
+    if (this.frames.size) {
+      if (this.worn.has(name) === v) return;
+      if (v) this.worn.add(name); else this.worn.delete(name);
+      this.wear();
+      return;
+    }
+    const p = this.props.get(name); if (p) p.visible = v;
+  }
 
   talk(on: boolean): void { this.talking = on; if (!on && this.mouth) this.mouth.visible = false; }
 
@@ -211,14 +228,24 @@ export class Puppet {
       if (instant) g.rotation.y = to; else void tw.run(0.14, (k) => { g.rotation.y = from + (to - from) * k; });
       return;
     }
-    if (instant) { this.turn.scale.x = d * (this.rig.flip ?? 1); return; }
+    const target = d * (this.frames.size ? 1 : this.rig.flip ?? 1); // the paintings all look to the right
+    if (instant) { this.turn.scale.x = target; return; }
     this.turning = true;
-    const target = d * (this.rig.flip ?? 1);
     void tw.run(0.06, (k) => { this.turn.rotation.y = (Math.PI / 2) * k; }).then(() => {
       this.turn.scale.x = target;
       return tw.run(0.06, (k) => { this.turn.rotation.y = (Math.PI / 2) * (1 - k); });
     }).then(() => { this.turning = false; });
   }
+
+  /** How wide the shadow at the feet is, in world units. */
+  get stance(): number {
+    const still = stillOf(this.id);
+    if (!still) return Math.min(4.6, 0.8 + this.rig.height * 0.5);
+    const a = asset(`plates/${still}`);
+    return Math.min(a.w, a.h * 1.15) * (this.rig.height / a.h) * 0.92;
+  }
+  /** A soft shadow that goes along at the feet, for those who stay on the floor. */
+  grounded(): this { const m = contact(this.stance, this.stance * 0.42); m.position.z = 0.05; this.root.add(m); return this; }
 
   joint(name: string): THREE.Group | undefined { return this.joints.get(name)?.group; }
 
@@ -234,21 +261,6 @@ export class Puppet {
   }
 
   update(dt: number): void {
-    if(this.frames.size===2){
-      const active=/wind|rage|charge|dive|attack|swing|pounce|spin|throw|draw|mash|glide|victory|splash|point|jump/.test(this.clipName);
-      const stride=/run|walk/.test(this.clipName)&&Math.floor(this.age*7)%2===1;
-      const flash=this.id==='rosinha'&&this.age%4<.16;
-      const selected=this.id+((active||stride||flash)?'-act':'');
-      this.frames.forEach((frame,name)=>frame.visible=name===selected);
-    }else if(this.frames.size>2){
-      const c=this.clipName;
-      const pose=/walk|run/.test(c)?'run'+(Math.floor(this.age*(c==='run'?12:8))%4)
-        :/hurt|shake/.test(c)?'hurt':/victory|celebrate/.test(c)?'victory'
-        :c==='stamp_air'?'tomo-act':/jump|fall|air/.test(c)?'jump':/hit|strike|stomp/.test(c)?'hit'
-        :/wind|charge|ready/.test(c)?'wind':/land|defend/.test(c)?'land'
-        :c==='sleep'||this.age%3.8<.13?'blink':'idle';
-      this.frames.forEach((frame,name)=>frame.visible=name===pose);
-    }
     if (this.model) {
       this.model.update(dt);
       this.t += dt;
@@ -303,7 +315,7 @@ export class Puppet {
     this.sq = THREE.MathUtils.clamp(this.sq + this.sqV * Math.min(dt, 0.05), -0.25, 0.3);
     this.lean.scale.set(1 + this.sq * 0.55, 1 - this.sq, 1);
     this.age+=dt;
-    this.dress();
+    if (this.frames.size) { this.dress(); this.breathe(dt, vx); return; }
     if(this.faces.has('blink')) {
       const tired=this.id==='tomo' && game.state.stats.vigor<=game.state.stats.vigorMax/4;
       const pose=({hurt:'hurt',ko:'sad',victory:'proud',ready:tired?'tired':'focus',
@@ -316,20 +328,7 @@ export class Puppet {
       if(idle){
         const head=this.joints.get('head')?.group;
         if(head)head.rotation.z+=.038*Math.sin(this.age*1.85);
-        if(this.id==='tomo'&&this.age%9>7.2){
-          const arm=this.joints.get('arm_r')?.group;
-          if(arm)arm.rotation.z+=.42*Math.sin((this.age%9-7.2)*Math.PI/1.8);
-        }
       }
-      if(this.id==='tomo'){
-        const arm=this.joints.get('arm_r')?.group,scarf=this.joints.get('scarf_tail')?.group;
-        if(arm&&this.clipName==='victory')arm.rotation.z+=.35*Math.sin(this.age*13);
-        if(scarf&&this.clipName==='jump')scarf.rotation.z+=.33;
-        if(scarf&&this.clipName==='fall')scarf.rotation.z-=.46;
-        if(this.clipName==='run')this.lean.rotation.z-=this.facing*.065;
-      }
-      const cape=this.props.get('prop_manto');
-      if(cape) cape.rotation.z=Math.sin(this.age*4)*.045-Math.min(.28,Math.abs(vx)*.036);
     }
     if (this.talking) {
       this.headT += dt;
@@ -342,5 +341,83 @@ export class Puppet {
     }
   }
 
-  dispose(): void { this.root.removeFromParent(); }
+  // ---------------------------------------------------------------- painted figures
+
+  /** Puts another painting of the character on stage. */
+  private show(pose: string): void {
+    const q = this.frames.get(pose);
+    if (!q || pose === this.pose) return;
+    for (const f of this.frames.values()) f.g.visible = f === q;
+    this.pose = pose;
+    this.vida.uBox.value.copy(q.box);
+    this.wear();
+  }
+
+  /** What Tomo wears and holds, pinned to the painting on stage. */
+  private wear(): void {
+    const q = this.frames.get(this.pose);
+    if (!q || this.id !== 'tomo') return;
+    for (const name of this.worn) {
+      const key = `${name}@${this.pose}`;
+      if (this.things.has(key)) continue;
+      const m = peca(name, this.pose, this.vida, q.own);
+      if (m) q.g.add(m);
+      this.things.set(key, m);
+    }
+    for (const [key, m] of this.things) if (m) m.visible = this.worn.has(key.slice(0, key.indexOf('@')));
+  }
+
+  /** The painting for what the character is doing. */
+  private act(dt: number): string {
+    const c = this.clipName, still = this.frames.keys().next().value!;
+    if (/^(walk|run)$/.test(c)) this.stride += dt * THREE.MathUtils.clamp(this.pace * 2.2, c === 'run' ? 9 : 5.5, 13);
+    if (this.id === 'tomo') return /^(walk|run)$/.test(c) ? `run${Math.floor(this.stride) % 4}`
+      : /hurt|shake|ko/.test(c) ? 'hurt' : /victory|draw|pena_windup/.test(c) ? 'victory'
+      : /jump|fall|air/.test(c) ? 'jump' : /throw|pena_strike/.test(c) ? 'run1' : /hit|mash/.test(c) ? 'hit'
+      : /wind|ready/.test(c) ? 'wind' : /land|defend/.test(c) ? 'land' : still;
+    if (this.frames.size < 2) return still;
+    if (this.id === 'rosinha') return c === 'sleep' ? 'rosinha-act' : still; // her other painting has the eyes closed
+    const active = /wind|rage|charge|dive|attack|swing|pounce|spin|throw|draw|mash|glide|victory|splash|point|jump/.test(c);
+    const step = /^(walk|run)$/.test(c) && Math.floor(this.stride * 0.55) % 2 === 1;
+    return active || step ? `${this.id}-act` : still;
+  }
+
+  /** Paper life: breath, blinks, the mouth while talking, the head that follows and the sheet that bends. */
+  private breathe(dt: number, vx: number): void {
+    const z = this.root.position.z, vz = dt > 0 ? (z - this.lastZ) / dt : 0;
+    this.lastZ = z;
+    this.pace += (Math.min(9, Math.hypot(vx, vz)) - this.pace) * Math.min(1, dt * 10);
+    this.show(this.act(dt));
+    const c = this.clipName, q = this.frames.get(this.pose)!, moving = /^(walk|run)$/.test(c), still = /^(idle|talk|ready|sleep|read|happy)$/.test(c);
+    const tired = this.id === 'tomo' && game.state.stats.vigor <= game.state.stats.vigorMax / 4;
+    // the sheet lags behind when the figure sets off and swings past when it stops
+    const target = THREE.MathUtils.clamp(-vx * this.facing * 0.006, -0.035, 0.035), d = Math.min(dt, 0.05);
+    this.bendV += (90 * (target - this.bend) - 8 * this.bendV) * d;
+    this.bend = THREE.MathUtils.clamp(this.bend + this.bendV * d, -0.08, 0.08);
+    let nod = 0;
+    if (this.talking) { this.headT += dt; nod = Math.sin(this.headT * 7.5) * 0.028 + Math.sin(this.headT * 3.1) * 0.018; }
+    this.nod += (nod - this.nod) * Math.min(1, dt * 14);
+    const flies = /^(andorinha|veu)$/.test(this.id) || this.id === 'rosinha';
+    this.vida.uLife.value.set(this.age * (tired ? 1.5 : 1), still ? (tired ? 0.011 : 0.0065) : 0.002, moving ? 0.012 : 0.0055, flies ? (moving ? 0.02 : 0.009) : 0);
+    this.vida.uMove.value.set(this.nod, this.bend, this.talking ? Math.sin(this.headT * 15) * 0.006 : 0, 0);
+    // eyes
+    this.eyeT -= dt;
+    if (this.eyeT < -0.12) this.eyeT = Math.random() < 0.18 ? 0.16 : 1.7 + Math.random() * 3.6;
+    const mood = this.talking ? this.expression
+      : /hurt|ko|grounded/.test(c) ? 'hurt' : c === 'sleep' ? 'sleep' : c === 'surprise' ? 'shock' : /victory|happy/.test(c) ? 'happy' : tired && this.expression === 'neutral' ? 'tired' : this.expression;
+    let n = faceFor(mood);
+    if (mood === 'happy' && this.talking && this.age % 3.4 > 1.5) n = -1; // smiling eyes now and then, not all along the sentence
+    if (this.eyeT < 0 && n !== 1 && n !== 4) n = 0;
+    cell(q.face, n);
+    // mouth: a new shape about ten times a second
+    if (this.talking) {
+      this.mouthT -= dt;
+      if (this.mouthT <= 0) { this.mouthT = 0.075 + Math.random() * 0.05; const last = q.mouth?.visible ? 1 : 0; cell(q.mouth, last && Math.random() < 0.55 ? -1 : Math.random() < 0.55 ? 1 : 0); }
+    } else cell(q.mouth, -1);
+  }
+
+  dispose(): void {
+    this.root.removeFromParent();
+    for (const q of this.frames.values()) for (const m of q.own) m.dispose();
+  }
 }

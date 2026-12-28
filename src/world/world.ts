@@ -6,7 +6,7 @@ import { View, moodFor } from '../render/view';
 import { Puppet } from '../render/puppet';
 import { Vfx } from '../render/vfx';
 import { paperSprite, paperGround, paperDecal, asset, PPU } from '../render/paper';
-import { halo } from '../render/luz';
+import { contact, halo } from '../render/luz';
 import { ROOMS, type RoomDef, type ObjDef, type PropDef, type Rect, type EnemySpawn } from '../data/rooms';
 import { ENEMIES } from '../data/enemies';
 import { SCRIPTS } from '../data/scripts';
@@ -25,7 +25,7 @@ import { audio, sfx } from '../core/audio';
 import { game, flag, setFlag, effectiveQuality } from '../core/state';
 import { test } from '../core/cond';
 import { tw, wait, clamp, lerp } from '../core/tween';
-import { ui, say, card, tutorial, toast, fade, el, markup, btnLabels, menu } from '../ui/ui';
+import { ui, say, card, tutorial, toast, fade, el, markup, btnLabels, btnHtml, menu } from '../ui/ui';
 import { atelieMenu } from '../ui/menus';
 import { TOWER } from '../data/tower';
 import { CHALLENGES } from '../data/arena';
@@ -111,6 +111,7 @@ export class World {
   private coyote = 0; // a jump still counts for a moment after walking off a ledge
   rosinha: Puppet | null = null;
   private rosPos = new THREE.Vector3();
+  private rosShade: THREE.Mesh | null = null;
   buddy: Puppet | null = null;               // active partner following on the ground
   private buddyPos = new THREE.Vector3();
   private buddyBusy = false;
@@ -217,7 +218,7 @@ export class World {
     // npcs
     for (const n of room.npcs) {
       if (!test(n.cond) || n.id === game.state.guest) continue; // a guest walks with Tomo, not in their usual spot
-      const pup = new Puppet(n.rig);
+      const pup = new Puppet(n.rig).grounded();
       pup.root.position.set(n.x, 0, n.z);
       if (n.face) pup.face(n.face);
       for (const [part, cond] of Object.entries(n.props ?? {})) pup.showProp(part, test(cond));
@@ -236,7 +237,7 @@ export class World {
         e = { ...e, party: mixedParty(e, room) }; // the group that comes back is a new mix of the region's creatures
       }
       const lead = e.party[0];
-      const pup = new Puppet(ENEMIES[lead]?.rig ?? lead);
+      const pup = new Puppet(ENEMIES[lead]?.rig ?? lead).grounded();
       if (ENEMIES[lead]?.scale && ENEMIES[lead].scale !== 1) pup.root.scale.setScalar(ENEMIES[lead].scale!);
       pup.root.position.set(e.x, 0, e.z);
       pup.play('walk');
@@ -314,7 +315,7 @@ export class World {
       this.event = { kind: 'fonte', x, z, node: g, used: false };
       toast('Brotou uma *fonte de nanquim*! Toque nela.', 'nanquim');
     } else {
-      const pup = new Puppet('dromo');
+      const pup = new Puppet('dromo').grounded();
       pup.root.position.set(x, 0, z);
       pup.face(spawnX < x ? -1 : 1, true);
       this.roomGroup.add(pup.root);
@@ -624,7 +625,7 @@ export class World {
   spawnBuddy(): void {
     const p = partner();
     if (!p || this.buddy) return;
-    const pup = new Puppet(p.def.rig);
+    const pup = new Puppet(p.def.rig).grounded();
     for (const [lv, part] of Object.entries(p.def.levelPart ?? {})) pup.showProp(part, p.level >= Number(lv));
     pup.root.scale.setScalar(0.85);
     this.buddyPos.set(this.pos.x - this.player.facing * 1.2, this.pos.y, this.pos.z + 0.35);
@@ -837,7 +838,7 @@ export class World {
     return true;
   }
   private setVeiled(on: boolean): void {
-    for (const pup of [this.player, this.buddy]) pup?.root.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (m && 'opacity' in m) { m.transparent = true; m.opacity = on ? 0.55 : 1; } });
+    for (const pup of [this.player, this.buddy]) pup?.root.traverse((o) => { if (o.name === 'pe') return; const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (m && 'opacity' in m) { m.transparent = true; m.opacity = on ? 0.55 : 1; } });
   }
 
   private updateSpots(dt: number, ctl: boolean): void {
@@ -1068,6 +1069,7 @@ export class World {
     this.rosinha.root.scale.setScalar(0.72);
     this.rosPos.set(this.pos.x - 1, 1.7, this.pos.z - 0.2);
     this.rosinha.root.position.copy(this.rosPos);
+    this.rosShade = contact(0.95, 0.42); this.roomGroup.add(this.rosShade);
     this.roomGroup.add(this.rosinha.root);
     this.actors.set('rosinha', { id: 'rosinha', puppet: this.rosinha, rig: 'rosinha', x: this.rosPos.x, z: this.rosPos.z });
   }
@@ -1306,7 +1308,7 @@ export class World {
     }
     if (label) {
       const s = this.toScreen(this.pos.clone().setY(this.pos.y + 2.4));
-      this.prompt.innerHTML = `${icon(ic)}<span>${n ? btnLabels('{x}') + ' ' : ''}${markup(label)}</span>`;
+      this.prompt.innerHTML = `${icon(ic)}<span>${n ? btnHtml('{x}') + ' ' : ''}${markup(label)}</span>`;
       this.prompt.style.left = `${s.x}px`; this.prompt.style.top = `${s.y}px`;
       this.prompt.classList.add('on');
     } else this.prompt.classList.remove('on');
@@ -1881,6 +1883,8 @@ export class World {
     this.rosPos.y = lerp(this.rosPos.y, ty, Math.min(1, dt * 3.2));
     this.rosPos.z = lerp(this.rosPos.z, tz, Math.min(1, dt * 3.2));
     this.rosinha.root.position.copy(this.rosPos);
+    const under = this.groundAt(this.rosPos.x, this.rosPos.z);
+    if (this.rosShade) { this.rosShade.visible = this.room.walk.some((w) => this.inRect(w, this.rosPos.x, this.rosPos.z)); if (this.rosShade.visible) this.rosShade.position.set(this.rosPos.x, under + 0.02, this.rosPos.z + 0.05); }
     this.rosinha.face(this.player.facing);
   }
 
@@ -2028,6 +2032,7 @@ export class World {
     } else if ('goto' in s) { this.load(s.goto, s.spawn, s.face ?? 1); audio.play(this.room.music); this.enterPending = true;
     } else if ('spawn' in s) {
       const p = new Puppet(s.rig);
+      if (s.rig !== 'rosinha') p.grounded();
       p.root.position.set(s.at[0], 0, s.at[1]);
       if (s.face) p.face(s.face, true);
       this.roomGroup.add(p.root);

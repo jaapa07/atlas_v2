@@ -163,7 +163,7 @@ class Game {
     const sw = this.langSwitch();
     document.body.appendChild(sw);
     document.documentElement.style.setProperty('--village','url("'+localFile(new URL('vila.webp', document.baseURI).href)+'")');
-    const cover=el('div','cover-art',rigPortrait('tomo',310,false,5));
+    const cover=el('div','cover-art',rigPortrait('tomo',310,false,5,0,'victory'));
     ui.root.appendChild(cover);
     try {
     for (;;) {

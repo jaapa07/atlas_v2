@@ -26,7 +26,7 @@ export const PROLOGO: Record<string, Step[]> = {
     { anim: 'rosinha', clip: 'idle' },
     { say: 'rosinha', text: 'Ai, ai, ai… Norte? Sul? Quem foi que desenhou esse chão tão *duro*?', expr: 'worried' },
     { face: 'tomo', dir: 'rosinha' },
-    { say: 'rosinha', text: 'Ah! Você! Você tem cara de quem sabe ler mapa. Óculos redondos, cachecol listrado… é, é cara de cartógrafo.', expr: 'happy' },
+    { say: 'rosinha', text: 'Ah! Você! Você tem cara de quem sabe ler mapa. Óculos redondos, cachecol vermelho… é, é cara de cartógrafo.', expr: 'happy' },
     { say: 'rosinha', text: 'Eu sou a *Rosa-dos-Ventos* do Atlas do Mundo! Pode me chamar de *Rosinha*. Todo mundo chama. Quer dizer, chamaria, se eu tivesse conhecido alguém antes.' },
     {
       choice: ['“Prazer, Rosinha.”', '“Você caiu do céu?”'],

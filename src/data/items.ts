@@ -74,7 +74,7 @@ export const KEY_ITEMS: Record<string, { name: string; desc: string; icon: strin
   carta_odila2: { name: 'Bilhete da Mestra Odila', desc: '"Tomo: o Encadernador me levou para o Arquivo do Mundo. Não venha sozinho. — O."', icon: 'envelope' },
   pagina_ferrovia: { name: 'Página da Ferrovia', desc: 'A folha do Atlas com o mapa da Ferrovia de Cristal. Tem cheiro de fumaça e chá.', icon: 'pagina' },
   selo_ferrovia: { name: 'Selo da Ferrovia', desc: 'O sexto Selo do Atlas. Apita baixinho quando está perto de uma estação.', icon: 'selos' },
-  sombra_gelinha: { name: 'Sombra da Gelinha', desc: 'Uma sombra de papel carbono dobrada em quatro. Tem o formato exato de uma menina de cachecol.', icon: 'retalho' },
+  sombra_gelinha: { name: 'Sombra da Gelinha', desc: 'Uma sombra de papel carbono dobrada em quatro. Tem o formato exato de uma pinguim de gravata-borboleta.', icon: 'retalho' },
   lente_prisma: { name: 'Lente de Prisma', desc: 'Uma lente triangular que espalha arco-íris. A Dona Quartzo a procura há anos.', icon: 'selos' },
   pagina_espelhos: { name: 'Página dos Espelhos', desc: 'A folha do Atlas com o mapa da Montanha dos Espelhos. O desenho aparece ao contrário até você virar a folha.', icon: 'pagina' },
   selo_espelhos: { name: 'Selo dos Espelhos', desc: 'O sétimo Selo do Atlas. Mostra o seu reflexo… com um segundo de atraso.', icon: 'selos' },

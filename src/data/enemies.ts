@@ -19,6 +19,19 @@ export interface EnemyDef {
   beat?: boolean;      // stands on a platform that rises/falls each turn (high = treated as flying)    // stage clocks must be aligned (Tática → Acertar Relógio) to remove its defense
 }
 
+/** The line under a boss's name when it is announced. */
+export const BOSS_TITLES: Record<string, string> = {
+  traca_rainha: 'Soberana do Porão', clipao: 'Entortador de Eixos', luna: 'Guardiã da Cripta da Maré', solara: 'Guardiã do Farol Submerso',
+  mariposa_lampiao: 'Ladra de Luz', guilhotina: 'Agente do Encadernador', guardiao_casca: 'Guardião das Lanternas', lagartona: 'Barriga de Lampião',
+  cuco: 'A Hora Errada', guilhotina2: 'Medida Dupla', colosso: 'Vigia do Oásis Parado', x2_despertador: 'Ninguém Dorme Aqui',
+  gaivota: 'Cortadora de Linhas', tesourona: 'Soberana dos Varais', guilhotina3: 'Régua Final', maestro: 'Regente das Tempestades',
+  eco: 'Voz Emprestada', contrarregra: 'Fios por Trás do Pano', mascara_dupla: 'Estrela de Dois Rostos', x4_sinetao: 'A Última Badalada',
+  mata_borrao: 'Terror dos Sete Tinteiros', polvo: 'Oito Braços, Oito Vias', leviata: 'Fera do Fundo do Tinteiro', x5_madreperola: 'Dona de Toda Pérola',
+  fiscal: 'Sem Bilhete, Sem Conversa', cofre: 'Segredo com Dentes', locomotiva: 'Expresso sem Freio', x6_brasao: 'Coroa de Fuligem',
+  ieti: 'Dono da Nevasca', espelho_falante: 'A Última Palavra é Dele', regente: 'Senhor dos Reflexos', x7_imperador: 'Majestade da Geleira',
+  tesourao: 'Corte sem Volta', carimbo_mor: 'Carcereiro do Arquivo', encadernador: 'A Última Costura', x8_bibliofaga: 'Devoradora de Capítulos', x8_capa_vazia: 'Costura sem Dono',
+};
+
 export const ENEMIES: Record<string, EnemyDef> = {
   traca: {
     id: 'traca', name: 'Traça Grampeadora', rig: 'traca', hp: 3, atk: 1, def: 0, flying: true,

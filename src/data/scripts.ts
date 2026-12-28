@@ -25,5 +25,5 @@ for(const n of ['azul','ouro']){
  SCRIPTS['abre_'+n]=[{sfx:'portao'},{card:'O selo se desfez',sub:'A guardiã espera à direita. Use o Marcador à esquerda para salvar antes da luta.'}];
  SCRIPTS['luta_'+n]=[{card:name,sub:blue?'Minhas asas guardam as cartas que o mar nunca entregou.':'Se a luz apagar, quem vai guiar os barcos de volta?'},
  {battle:[blue?'luna':'solara'],boss:true,music:'chefe_prologo',noFlee:true},{set:'venci_'+n},{gain:blue?'vigorMax':'tintaMax',n:2},
- {card:'O voto de '+name,sub:(blue?'Vigor':'Tinta')+' máximo +2. Procure o baú à direita e volte pela esquerda.'}];
+ {card:'O voto de '+name,sub:(blue?'Vigor máximo':'Tinta máxima')+' +2. Procure o baú à direita e volte pela esquerda.'}];
 }

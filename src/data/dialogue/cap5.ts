@@ -31,7 +31,7 @@ export const CAP5: Record<string, Step[]> = {
     { music: 'arquipelago' },
     { card: 'Capítulo 5 — Arquipélago de Tinta', sub: 'Ilhas de papel aquarela num mar que era azul. Desde que o tinteiro da gruta rachou, o nanquim sobe um pouco a cada maré.' },
     { say: 'coral', text: 'Ahoy, gente seca! Desceram bem na hora: amanhã este cais já vai estar meio palmo debaixo de nanquim.', expr: 'neutral' },
-    { say: 'coral', text: 'Capitã Coral, balsa do arquipélago. Ou era, até a tinta grudar no meu casco. Agora só ando.', expr: 'neutral' },
+    { say: 'coral', text: 'Capitã Coral, balsa do arquipélago. Ou era, até a tinta grudar nas minhas escamas. Agora só fico no cais.', expr: 'neutral' },
     { say: 'rosinha', text: 'O mar está todo preto… é tinta de verdade?', expr: 'worried' },
     { say: 'coral', text: 'Nanquim puro. Vem da *Gruta do Tinteiro*, depois do recife. Dizem que tem uma serpente lá dentro bebendo e cuspindo tinta.', expr: 'neutral' },
     { say: 'coral', text: 'E na *Praia*, ali à direita, uma caranguejinha ficou presa debaixo de uma pedra de borrão. Se alguém atravessa esses canais, é ela.', expr: 'neutral' },

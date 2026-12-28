@@ -7,6 +7,7 @@
  * carry their own light, so they are drawn as they are: no lamps, no fog, no tone mapping.
  */
 import * as THREE from 'three';
+import { softSpot } from './luz';
 import { hasAsset, paperSprite, part, asset, PPU } from './paper';
 import type { Rect, RoomDef } from '../data/rooms';
 
@@ -119,13 +120,13 @@ interface Layer { m: THREE.Mesh; x: number; y: number; fx: number; fy: number; s
 export class Vista {
   readonly group = new THREE.Group();
   private layers: Layer[] = [];
-  private shade = new THREE.Mesh(new THREE.CircleGeometry(0.49, 24), new THREE.MeshBasicMaterial({ color: 0x2a1630, transparent: true, opacity: 0.32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  private shade = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.86), new THREE.MeshBasicMaterial({ color: 0x2a1630, alphaMap: softSpot(), transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
   private time = 0;
   private own: THREE.Texture[] = [];
 
   constructor(private room: RoomDef, private aspect: number, private lite: boolean) {
     this.group.name = 'vista';
-    this.shade.rotation.x = -Math.PI / 2; this.shade.scale.y = 0.64; this.shade.visible = false;
+    this.shade.rotation.x = -Math.PI / 2; this.shade.visible = false;
     this.group.add(this.shade);
     const look = lookOf(room);
     this.chasms();
@@ -308,7 +309,9 @@ export class Vista {
   update(dt: number, cam: THREE.Vector3, hero: THREE.Vector3, floor: number): void {
     this.shade.visible = Number.isFinite(floor) && Math.abs(floor - hero.y) < 3;
     this.shade.position.set(hero.x, floor + 0.024, hero.z);
-    this.shade.material.opacity = 0.3 / (1 + Math.max(0, hero.y - floor));
+    const air = Math.max(0, hero.y - floor);
+    this.shade.material.opacity = 0.5 / (1 + air);
+    this.shade.scale.setScalar(1 / (1 + air * 0.18));
     this.time += dt;
     const ts = Math.floor(this.time * 12) / 12, up = Math.max(0, cam.y - CAM.y);
     for (const l of this.layers) {
