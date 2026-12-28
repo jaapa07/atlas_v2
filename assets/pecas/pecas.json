@@ -2604,6 +2604,46 @@
   },
   "w": 360.0
  },
+ "scenery/arquipelago/tinteiro_gigante": {
+  "h": 600.0,
+  "parts": {
+   "cheio": {
+    "file": "scenery-arquipelago-tinteiro_gigante.cheio.webp",
+    "h": 267.69,
+    "w": 333.85,
+    "x": 93.85,
+    "y": 342.31
+   },
+   "main": {
+    "file": "scenery-arquipelago-tinteiro_gigante.main.webp",
+    "h": 489.23,
+    "w": 346.92,
+    "x": 86.92,
+    "y": 94.62
+   },
+   "tampa": {
+    "file": "scenery-arquipelago-tinteiro_gigante.tampa.webp",
+    "h": 90.77,
+    "w": 160.77,
+    "x": 360.0,
+    "y": 507.69
+   }
+  },
+  "w": 520.0
+ },
+ "scenery/arquivo/escada_paginas": {
+  "h": 900.0,
+  "parts": {
+   "main": {
+    "file": "scenery-arquivo-escada_paginas.webp",
+    "h": 914.55,
+    "w": 412.73,
+    "x": 53.64,
+    "y": 0.0
+   }
+  },
+  "w": 520.0
+ },
  "scenery/arquivo/estante": {
   "h": 640.0,
   "parts": {
@@ -2931,6 +2971,26 @@
   },
   "w": 520.0
  },
+ "scenery/deserto/inscricao": {
+  "h": 220.0,
+  "parts": {
+   "hidden": {
+    "file": "scenery-deserto-inscricao.hidden.webp",
+    "h": 177.5,
+    "w": 161.88,
+    "x": 28.12,
+    "y": 26.88
+   },
+   "shown": {
+    "file": "scenery-deserto-inscricao.shown.webp",
+    "h": 209.38,
+    "w": 209.38,
+    "x": 5.62,
+    "y": 5.62
+   }
+  },
+  "w": 220.0
+ },
  "scenery/deserto/laje": {
   "h": 400.0,
   "parts": {
@@ -3101,6 +3161,26 @@
   },
   "w": 300.0
  },
+ "scenery/ferrovia/parede_papelao": {
+  "h": 420.0,
+  "parts": {
+   "furada": {
+    "file": "scenery-ferrovia-parede_papelao.furada.webp",
+    "h": 395.71,
+    "w": 334.29,
+    "x": 2.86,
+    "y": 22.86
+   },
+   "inteira": {
+    "file": "scenery-ferrovia-parede_papelao.inteira.webp",
+    "h": 394.29,
+    "w": 334.29,
+    "x": 2.86,
+    "y": 22.86
+   }
+  },
+  "w": 340.0
+ },
  "scenery/ferrovia/relogio_estacao": {
   "h": 640.0,
   "parts": {
@@ -3127,6 +3207,426 @@
   },
   "w": 1480.0
  },
+ "scenery/objetos/alvo": {
+  "h": 220.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-alvo.webp",
+    "h": 220.0,
+    "w": 160.0,
+    "x": 0.45,
+    "y": 0.0
+   }
+  },
+  "w": 160.0
+ },
+ "scenery/objetos/balde": {
+  "h": 170.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-balde.webp",
+    "h": 169.55,
+    "w": 140.45,
+    "x": 10.0,
+    "y": -3.18
+   }
+  },
+  "w": 160.0
+ },
+ "scenery/objetos/bau": {
+  "h": 200.0,
+  "parts": {
+   "box": {
+    "file": "scenery-objetos-bau.box.webp",
+    "h": 115.91,
+    "w": 205.91,
+    "x": 7.27,
+    "y": 82.27
+   },
+   "lid": {
+    "file": "scenery-objetos-bau.lid.webp",
+    "h": 89.55,
+    "w": 210.0,
+    "x": 5.0,
+    "y": 13.18
+   }
+  },
+  "w": 220.0
+ },
+ "scenery/objetos/bule": {
+  "h": 150.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-bule.webp",
+    "h": 149.55,
+    "w": 160.91,
+    "x": 11.82,
+    "y": -1.82
+   }
+  },
+  "w": 170.0
+ },
+ "scenery/objetos/chave_latao": {
+  "h": 90.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-chave_latao.webp",
+    "h": 70.45,
+    "w": 180.0,
+    "x": 1.36,
+    "y": 10.0
+   }
+  },
+  "w": 180.0
+ },
+ "scenery/objetos/escada": {
+  "h": 360.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-escada.webp",
+    "h": 358.0,
+    "w": 415.33,
+    "x": 3.33,
+    "y": 13.33
+   }
+  },
+  "w": 420.0
+ },
+ "scenery/objetos/estrela": {
+  "h": 160.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-estrela.webp",
+    "h": 150.0,
+    "w": 156.82,
+    "x": 1.82,
+    "y": 3.64
+   }
+  },
+  "w": 160.0
+ },
+ "scenery/objetos/ficha": {
+  "h": 160.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-ficha.webp",
+    "h": 155.91,
+    "w": 155.91,
+    "x": 2.27,
+    "y": 2.27
+   }
+  },
+  "w": 160.0
+ },
+ "scenery/objetos/folha": {
+  "h": 120.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-folha.webp",
+    "h": 111.36,
+    "w": 101.82,
+    "x": 3.18,
+    "y": 10.0
+   }
+  },
+  "w": 120.0
+ },
+ "scenery/objetos/marcador": {
+  "h": 300.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-marcador.webp",
+    "h": 296.0,
+    "w": 152.5,
+    "x": 24.0,
+    "y": 5.5
+   }
+  },
+  "w": 200.0
+ },
+ "scenery/objetos/nanquim": {
+  "h": 160.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-nanquim.webp",
+    "h": 159.55,
+    "w": 120.45,
+    "x": 5.0,
+    "y": 0.0
+   }
+  },
+  "w": 130.0
+ },
+ "scenery/objetos/pagina": {
+  "h": 200.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-pagina.webp",
+    "h": 193.18,
+    "w": 147.73,
+    "x": 6.36,
+    "y": 3.18
+   }
+  },
+  "w": 160.0
+ },
+ "scenery/objetos/pipinha": {
+  "h": 200.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-pipinha.webp",
+    "h": 195.0,
+    "w": 106.82,
+    "x": 26.82,
+    "y": -1.36
+   }
+  },
+  "w": 160.0
+ },
+ "scenery/objetos/placa_pressao": {
+  "h": 220.0,
+  "parts": {
+   "arrow_e": {
+    "file": "scenery-objetos-placa_pressao.arrow_e.webp",
+    "h": 76.5,
+    "w": 112.5,
+    "x": 58.0,
+    "y": 72.0
+   },
+   "arrow_n": {
+    "file": "scenery-objetos-placa_pressao.arrow_n.webp",
+    "h": 112.5,
+    "w": 76.5,
+    "x": 72.0,
+    "y": 50.0
+   },
+   "arrow_s": {
+    "file": "scenery-objetos-placa_pressao.arrow_s.webp",
+    "h": 112.5,
+    "w": 76.5,
+    "x": 72.0,
+    "y": 58.0
+   },
+   "arrow_w": {
+    "file": "scenery-objetos-placa_pressao.arrow_w.webp",
+    "h": 76.5,
+    "w": 112.5,
+    "x": 50.0,
+    "y": 72.0
+   },
+   "base": {
+    "file": "scenery-objetos-placa_pressao.base.webp",
+    "h": 210.5,
+    "w": 210.5,
+    "x": 5.0,
+    "y": 5.0
+   },
+   "down": {
+    "file": "scenery-objetos-placa_pressao.down.webp",
+    "h": 164.5,
+    "w": 164.5,
+    "x": 28.0,
+    "y": 28.0
+   },
+   "up": {
+    "file": "scenery-objetos-placa_pressao.up.webp",
+    "h": 164.5,
+    "w": 164.5,
+    "x": 28.0,
+    "y": 28.0
+   }
+  },
+  "w": 220.0
+ },
+ "scenery/objetos/ponte": {
+  "h": 400.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-ponte.webp",
+    "h": 389.6,
+    "w": 652.0,
+    "x": -5.6,
+    "y": 5.6
+   }
+  },
+  "w": 640.0
+ },
+ "scenery/objetos/rasgo": {
+  "h": 400.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-rasgo.webp",
+    "h": 395.2,
+    "w": 624.8,
+    "x": 6.4,
+    "y": 1.6
+   }
+  },
+  "w": 640.0
+ },
+ "scenery/objetos/receita": {
+  "h": 140.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-receita.webp",
+    "h": 132.27,
+    "w": 172.27,
+    "x": 4.09,
+    "y": 4.09
+   }
+  },
+  "w": 180.0
+ },
+ "scenery/objetos/saida": {
+  "h": 320.0,
+  "parts": {
+   "fechada": {
+    "file": "scenery-objetos-saida.fechada.webp",
+    "h": 144.0,
+    "w": 203.5,
+    "x": 2.0,
+    "y": 54.0
+   },
+   "post": {
+    "file": "scenery-objetos-saida.post.webp",
+    "h": 320.0,
+    "w": 196.5,
+    "x": 14.0,
+    "y": 1.0
+   }
+  },
+  "w": 220.0
+ },
+ "scenery/objetos/seta_chao": {
+  "h": 140.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-seta_chao.webp",
+    "h": 125.0,
+    "w": 251.11,
+    "x": 5.56,
+    "y": 7.78
+   }
+  },
+  "w": 260.0
+ },
+ "scenery/objetos/x0_pa_moinho": {
+  "h": 220.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-x0_pa_moinho.webp",
+    "h": 220.0,
+    "w": 87.27,
+    "x": 17.73,
+    "y": 0.0
+   }
+  },
+  "w": 120.0
+ },
+ "scenery/objetos/x1_broto": {
+  "h": 170.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-x1_broto.webp",
+    "h": 171.36,
+    "w": 132.27,
+    "x": 4.09,
+    "y": -5.0
+   }
+  },
+  "w": 140.0
+ },
+ "scenery/objetos/x1_cogumelo": {
+  "h": 200.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-x1_cogumelo.webp",
+    "h": 194.55,
+    "w": 158.18,
+    "x": 1.36,
+    "y": 4.09
+   }
+  },
+  "w": 160.0
+ },
+ "scenery/objetos/x2_ponteiro": {
+  "h": 200.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-x2_ponteiro.webp",
+    "h": 199.09,
+    "w": 74.09,
+    "x": 43.18,
+    "y": 0.0
+   }
+  },
+  "w": 160.0
+ },
+ "scenery/objetos/x4_partitura": {
+  "h": 200.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-x4_partitura.webp",
+    "h": 195.91,
+    "w": 148.18,
+    "x": 8.18,
+    "y": 2.27
+   }
+  },
+  "w": 160.0
+ },
+ "scenery/objetos/x5_perola": {
+  "h": 160.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-x5_perola.webp",
+    "h": 159.55,
+    "w": 179.55,
+    "x": -0.45,
+    "y": -0.45
+   }
+  },
+  "w": 180.0
+ },
+ "scenery/objetos/x6_cristal_sinal": {
+  "h": 200.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-x6_cristal_sinal.webp",
+    "h": 190.0,
+    "w": 125.91,
+    "x": 5.45,
+    "y": 4.09
+   }
+  },
+  "w": 140.0
+ },
+ "scenery/objetos/x7_aurora": {
+  "h": 200.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-x7_aurora.webp",
+    "h": 205.91,
+    "w": 155.0,
+    "x": 3.18,
+    "y": -2.73
+   }
+  },
+  "w": 160.0
+ },
+ "scenery/objetos/x8_ficha": {
+  "h": 200.0,
+  "parts": {
+   "main": {
+    "file": "scenery-objetos-x8_ficha.webp",
+    "h": 189.55,
+    "w": 148.18,
+    "x": 8.18,
+    "y": 6.82
+   }
+  },
+  "w": 160.0
+ },
  "scenery/porao/arquivo": {
   "h": 420.0,
   "parts": {
@@ -3140,6 +3640,19 @@
   },
   "w": 260.0
  },
+ "scenery/porao/casulo": {
+  "h": 640.0,
+  "parts": {
+   "main": {
+    "file": "scenery-porao-casulo.webp",
+    "h": 625.38,
+    "w": 346.92,
+    "x": 86.92,
+    "y": -5.38
+   }
+  },
+  "w": 520.0
+ },
  "scenery/porao/estante": {
   "h": 560.0,
   "parts": {
@@ -3152,6 +3665,19 @@
    }
   },
   "w": 380.0
+ },
+ "scenery/porao/estante_caida": {
+  "h": 300.0,
+  "parts": {
+   "main": {
+    "file": "scenery-porao-estante_caida.webp",
+    "h": 298.46,
+    "w": 549.23,
+    "x": -3.85,
+    "y": 16.92
+   }
+  },
+  "w": 560.0
  },
  "scenery/porao/livros": {
   "h": 220.0,
@@ -3264,6 +3790,19 @@
   },
   "w": 400.0
  },
+ "scenery/teatro/lantejoula_item": {
+  "h": 120.0,
+  "parts": {
+   "main": {
+    "file": "scenery-teatro-lantejoula_item.webp",
+    "h": 120.91,
+    "w": 110.0,
+    "x": 5.45,
+    "y": 1.36
+   }
+  },
+  "w": 120.0
+ },
  "scenery/teatro/lua_cenario": {
   "h": 640.0,
   "parts": {
@@ -3276,6 +3815,19 @@
    }
   },
   "w": 420.0
+ },
+ "scenery/teatro/luz_holofote": {
+  "h": 400.0,
+  "parts": {
+   "main": {
+    "file": "scenery-teatro-luz_holofote.webp",
+    "h": 399.09,
+    "w": 399.09,
+    "x": 0.91,
+    "y": 0.91
+   }
+  },
+  "w": 400.0
  },
  "scenery/teatro/painel": {
   "h": 420.0,
@@ -3330,6 +3882,19 @@
   },
   "w": 260.0
  },
+ "scenery/teatro/x4_vao": {
+  "h": 960.0,
+  "parts": {
+   "main": {
+    "file": "scenery-teatro-x4_vao.webp",
+    "h": 956.36,
+    "w": 794.55,
+    "x": 2.73,
+    "y": 2.73
+   }
+  },
+  "w": 800.0
+ },
  "scenery/vila/arbusto": {
   "h": 150.0,
   "parts": {
@@ -3342,6 +3907,32 @@
    }
   },
   "w": 240.0
+ },
+ "scenery/vila/arco_azul": {
+  "h": 480.0,
+  "parts": {
+   "main": {
+    "file": "scenery-vila-arco_azul.webp",
+    "h": 473.53,
+    "w": 416.47,
+    "x": 11.76,
+    "y": 5.88
+   }
+  },
+  "w": 440.0
+ },
+ "scenery/vila/arco_ouro": {
+  "h": 480.0,
+  "parts": {
+   "main": {
+    "file": "scenery-vila-arco_ouro.webp",
+    "h": 473.53,
+    "w": 416.47,
+    "x": 11.76,
+    "y": 5.88
+   }
+  },
+  "w": 440.0
  },
  "scenery/vila/arvore_b": {
   "h": 470.0,
@@ -3408,6 +3999,19 @@
   },
   "w": 480.0
  },
+ "scenery/vila/escadaria": {
+  "h": 360.0,
+  "parts": {
+   "main": {
+    "file": "scenery-vila-escadaria.webp",
+    "h": 353.33,
+    "w": 479.33,
+    "x": 31.33,
+    "y": 15.33
+   }
+  },
+  "w": 520.0
+ },
  "scenery/vila/estaca": {
   "h": 160.0,
   "parts": {
@@ -3420,6 +4024,115 @@
    }
   },
   "w": 70.0
+ },
+ "scenery/vila/mapa_mundo": {
+  "h": 380.0,
+  "parts": {
+   "main": {
+    "file": "scenery-vila-mapa_mundo.webp",
+    "h": 382.5,
+    "w": 405.0,
+    "x": 7.5,
+    "y": 5.62
+   }
+  },
+  "w": 420.0
+ },
+ "scenery/vila/monumento": {
+  "h": 620.0,
+  "parts": {
+   "base": {
+    "file": "scenery-vila-monumento.base.webp",
+    "h": 301.33,
+    "w": 582.0,
+    "x": 45.33,
+    "y": 325.33
+   },
+   "page_arquipelago": {
+    "file": "scenery-vila-monumento.page_arquipelago.webp",
+    "h": 63.33,
+    "w": 100.0,
+    "x": 477.33,
+    "y": 137.33
+   },
+   "page_arquivo": {
+    "file": "scenery-vila-monumento.page_arquivo.webp",
+    "h": 264.67,
+    "w": 92.67,
+    "x": 284.0,
+    "y": 105.33
+   },
+   "page_bosque": {
+    "file": "scenery-vila-monumento.page_bosque.webp",
+    "h": 132.0,
+    "w": 154.0,
+    "x": 397.33,
+    "y": 187.33
+   },
+   "page_cidade": {
+    "file": "scenery-vila-monumento.page_cidade.webp",
+    "h": 49.33,
+    "w": 117.33,
+    "x": 466.67,
+    "y": 292.67
+   },
+   "page_deserto": {
+    "file": "scenery-vila-monumento.page_deserto.webp",
+    "h": 54.67,
+    "w": 118.0,
+    "x": 74.67,
+    "y": 289.33
+   },
+   "page_espelhos": {
+    "file": "scenery-vila-monumento.page_espelhos.webp",
+    "h": 90.0,
+    "w": 210.0,
+    "x": 363.33,
+    "y": 239.33
+   },
+   "page_ferrovia": {
+    "file": "scenery-vila-monumento.page_ferrovia.webp",
+    "h": 62.0,
+    "w": 219.33,
+    "x": 90.67,
+    "y": 267.33
+   },
+   "page_teatro": {
+    "file": "scenery-vila-monumento.page_teatro.webp",
+    "h": 56.67,
+    "w": 98.0,
+    "x": 87.33,
+    "y": 142.67
+   },
+   "page_vila": {
+    "file": "scenery-vila-monumento.page_vila.webp",
+    "h": 120.0,
+    "w": 128.0,
+    "x": 115.33,
+    "y": 183.33
+   },
+   "pages_torn": {
+    "file": "scenery-vila-monumento.pages_torn.webp",
+    "h": 273.33,
+    "w": 530.0,
+    "x": 65.33,
+    "y": 119.33
+   }
+  },
+  "w": 660.0
+ },
+ "scenery/vila/onda": {
+  "h": 150.0,
+  "parts": {
+   "main": {
+    "file": "scenery-vila-onda.webp",
+    "h": 136.8,
+    "w": 1200.0,
+    "x": 0.8,
+    "y": 20.8
+   }
+  },
+  "w": 1200.0
  },
  "scenery/vila/placa": {
   "h": 230.0,
