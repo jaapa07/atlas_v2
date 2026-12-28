@@ -9,8 +9,53 @@ const i=sharp(from),{width}=await i.metadata()
 await i.resize({width:Math.round(width*.75),kernel:'lanczos3'}).webp({quality:88,alphaQuality:90,effort:5}).toFile('public/gen/'+to)
 return to
 }
+// Some sheets were painted without a line around the figures, which then fade into light places: these get the ink line that the others have, around the painting (RIM drawing units, outside of its box).
+const RIM=5,LINE=2.6,INK=[58,36,40]
+/** How much of the outline has dark paint next to it: 1 for figures drawn with a line. */
+function lined(d,W,H){
+const lum=(i)=>d[i]*.299+d[i+1]*.587+d[i+2]*.114
+let edge=0,dark=0
+for(let y=4;y<H-4;y+=2)for(let x=4;x<W-4;x+=2){
+const i=(y*W+x)*4
+if(d[i+3]<128||(d[i-1]>=128&&d[i+7]>=128&&d[i-W*4+3]>=128&&d[i+W*4+3]>=128))continue
+edge++
+let lo=255
+for(let v=-4;v<=4;v++)for(let u=-4;u<=4;u++){const j=i+(v*W+u)*4;if(d[j+3]>=128)lo=Math.min(lo,lum(j))}
+if(lo<80)dark++
+}
+return dark/Math.max(1,edge)
+}
+async function figure(id,w,h){
+const from=FIG+id+'.webp',file='plate-'+id+'.webp',W=Math.round(w*1.5),H=Math.round(h*1.5),k=W/w,R=LINE*k,pad=Math.round(RIM*k)
+const big=await sharp(from).ensureAlpha().raw().toBuffer({resolveWithObject:true})
+if(lined(big.data,big.info.width,big.info.height)>.9)return{file:await smaller(from,file),x:0,y:0,w,h}
+const {data:d,info:{width:X,height:Y}}=await sharp(from).ensureAlpha().resize({width:W,height:H,fit:'fill',kernel:'lanczos3'}).extend({top:pad,bottom:pad,left:pad,right:pad,background:{r:INK[0],g:INK[1],b:INK[2],alpha:0}}).raw().toBuffer({resolveWithObject:true})
+// specks left by the cut-out do not get a line: they go
+const seen=new Uint8Array(X*Y)
+for(let q=0;q<X*Y;q++){
+if(seen[q]||d[q*4+3]<100)continue
+const bit=[q];seen[q]=1
+for(let n=0;n<bit.length;n++)for(const z of [1,-1,X,-X,X+1,X-1,1-X,-1-X]){const t=bit[n]+z;if(t>=0&&t<X*Y&&!seen[t]&&d[t*4+3]>=100){seen[t]=1;bit.push(t)}}
+if(bit.length<12)for(const t of bit)d[t*4+3]=0
+}
+const reach=Math.ceil(R)+1,near=[],out=Buffer.from(d)
+for(let v=-reach;v<=reach;v++)for(let u=-reach;u<=reach;u++)near.push([u,v,Math.hypot(u,v)])
+near.sort((a,b)=>a[2]-b[2])
+for(let y=0;y<Y;y++)for(let x=0;x<X;x++){
+const i=(y*X+x)*4,a=d[i+3]/255
+if(a>=.995)continue
+let far=99
+for(const [u,v,l] of near){const q=x+u,r=y+v;if(q>=0&&r>=0&&q<X&&r<Y&&d[(r*X+q)*4+3]>=128){far=l;break}}
+const ring=Math.max(0,Math.min(1,R+.5-far))*(1-a),all=a+ring
+if(!all)continue
+for(let c=0;c<3;c++)out[i+c]=Math.round((d[i+c]*a+INK[c]*ring)/all)
+out[i+3]=Math.round(all*255)
+}
+await sharp(out,{raw:{width:X,height:Y,channels:4}}).webp({quality:88,alphaQuality:90,effort:5}).toFile('public/gen/'+file)
+return{file,x:-pad/k,y:-pad/k,w:X/k,h:Y/k}
+}
 for(const [id,{w,h}] of Object.entries(figs)){
-const f=faces[id]??{},parts={main:{file:await smaller(FIG+id+'.webp','plate-'+id+'.webp'),x:0,y:0,w,h}}
+const f=faces[id]??{},parts={main:await figure(id,w,h)}
 for(const [k,end] of [['rosto',''],['boca','.boca']])if(f[k]){const [x,y,pw,ph]=f[k];parts[k]={file:await smaller(FACE+id+end+'.webp','plate-'+id+'-'+k+'.webp'),x,y,w:pw,h:ph}}
 m.assets['plates/'+id]={w,h,...(f.pe?{pe:f.pe}:{}),...(f.sobe?{sobe:f.sobe}:{}),...(f.cabeca?{cabeca:f.cabeca}:{}),...(f.busto?{busto:f.busto}:{}),parts}
 }

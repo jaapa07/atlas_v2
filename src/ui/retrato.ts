@@ -19,13 +19,13 @@ export const wearNow = (level: number, pin = 0): string[] => [...costume.filter(
 
 /** Layers of a painting in percentages of its box (`x0, y0, W, H`: what of it is seen). */
 function layers(pose: string, wear: string[], x0: number, y0: number, W: number, H: number): string {
-  const a = asset(`plates/${pose}`), hung = wear.filter((n) => PECAS[n] && CORPO[pose]?.[PECAS[n].em] && hasAsset(`traje/${n}`)).sort((p, q) => PECAS[p].z - PECAS[q].z);
+  const body = asset(`plates/${pose}`).parts.main, hung = wear.filter((n) => PECAS[n] && CORPO[pose]?.[PECAS[n].em] && hasAsset(`traje/${n}`)).sort((p, q) => PECAS[p].z - PECAS[q].z);
   const piece = (n: string): string => {
     const d = PECAS[n], p = asset(`traje/${n}`).parts.main, [x, y, turn, k = 1] = CORPO[pose][d.em], ox = d.pivo[0] - p.x, oy = d.pivo[1] - p.y;
     return `<img alt="" src="${texUrl(`traje/${n}`)}" style="${at(x - ox * k - x0, y - oy * k - y0, p.w * k, p.h * k, W, H)}transform-origin:${pc(ox / p.w)} ${pc(oy / p.h)};transform:rotate(${-turn}deg)">`;
   };
   return hung.filter((n) => PECAS[n].z < 0).map(piece).join('')
-    + `<img alt="" src="${texUrl(`plates/${pose}`)}" style="${at(-x0, -y0, a.w, a.h, W, H)}">`
+    + `<img alt="" src="${texUrl(`plates/${pose}`)}" style="${at(body.x - x0, body.y - y0, body.w, body.h, W, H)}">`
     + hung.filter((n) => PECAS[n].z > 0).map(piece).join('');
 }
 

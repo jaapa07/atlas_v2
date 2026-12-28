@@ -76,7 +76,7 @@ function pano(id: string, x: number, y: number, w: number, h: number, nx: number
 export function quadro(id: string, unit: number, u: Vida): Quadro {
   const key = `plates/${id}`, a = asset(key), p = part(key), g = new THREE.Group(), s = unit * PPU * (SIZE[id] ?? 1);
   const [hx, hy, hr] = a.cabeca ?? [a.w / 2, a.h * 0.25, a.h * 0.25], foot = a.pe ?? a.w / 2;
-  const geo = pano(id, 0, 0, a.w, a.h, 12, 16), own: Quadro['own'] = [];
+  const geo = pano(id, p.x, p.y, p.w, p.h, 12, 16), own: Quadro['own'] = [];
   const opts = { map: p.tex, alphaTest: 0.45, alphaToCoverage: true, metalness: 0 };
   const front = new THREE.Mesh(geo, alive(new THREE.MeshStandardMaterial({ ...opts, roughness: 0.92 }), u));
   front.castShadow = true;

@@ -36,6 +36,9 @@ const FALLBACK: Record<string, string[]> = {
   grounded: ['hurt'], hurt_ground: ['hurt'], flip: ['hurt'], flipped: ['hurt'], unflip: ['idle'], ready: ['idle'], victory: ['idle'], surprise: ['hurt', 'idle'],
 };
 
+/** Those whose two paintings make a stride: the others keep the second one for the fights. */
+const STEPS = new Set(['fennec', 'andorinha', 'prisma']);
+
 export class Puppet {
   readonly root = new THREE.Group();     // world placement
   readonly lean = new THREE.Group();     // secondary motion: lean into movement, squash & stretch (pivot at the feet)
@@ -78,7 +81,7 @@ export class Puppet {
   private pose = '';
   private worn = new Set<string>(); private things = new Map<string, THREE.Mesh | null>();
   private vida = vida();
-  private nod = 0; private bend = 0; private bendV = 0; private stride = 0; private pace = 0; private lastZ = 0;
+  private nod = 0; private bend = 0; private bendV = 0; private stride = 0; private pace = 0; private lastZ = 0; private rock = 0;
   private eyeT = 0.6 + Math.random() * 3; private mouthT = 0;
   constructor(readonly id: string) {
     const rig = RIGS[id];
@@ -380,7 +383,7 @@ export class Puppet {
     if (this.frames.size < 2) return still;
     if (this.id === 'rosinha') return c === 'sleep' ? 'rosinha-act' : still; // her other painting has the eyes closed
     const active = /wind|rage|charge|dive|attack|swing|pounce|spin|throw|draw|mash|glide|victory|splash|point|jump/.test(c);
-    const step = /^(walk|run)$/.test(c) && Math.floor(this.stride * 0.55) % 2 === 1;
+    const step = STEPS.has(this.id) && /^(walk|run)$/.test(c) && Math.floor(this.stride * 0.55) % 2 === 1;
     return active || step ? `${this.id}-act` : still;
   }
 
@@ -399,8 +402,13 @@ export class Puppet {
     let nod = 0;
     if (this.talking) { this.headT += dt; nod = Math.sin(this.headT * 7.5) * 0.028 + Math.sin(this.headT * 3.1) * 0.018; }
     this.nod += (nod - this.nod) * Math.min(1, dt * 14);
-    const flies = /^(andorinha|veu)$/.test(this.id) || this.id === 'rosinha';
-    this.vida.uLife.value.set(this.age * (tired ? 1.5 : 1), still ? (tired ? 0.011 : 0.0065) : 0.002, moving ? 0.012 : 0.0055, flies ? (moving ? 0.02 : 0.009) : 0);
+    const flies = /^(andorinha|veu|rosinha)$/.test(this.id);
+    this.vida.uLife.value.set(this.age * (tired ? 1.5 : 1), still ? (tired ? 0.011 : 0.0065) : 0.002, moving ? 0.012 : 0.0055, flies ? (moving ? 0.026 : 0.009) : 0);
+    // a figure with one painting walks like a paper doll: rocking from foot to foot, a small hop in each step
+    const rock = moving && !flies && this.id !== 'tomo' && !STEPS.has(this.id) ? Math.sin(this.stride * 1.25) : 0;
+    this.rock += (rock - this.rock) * Math.min(1, dt * 14);
+    this.lean.rotation.z = this.leanA + this.rock * 0.08;
+    this.lean.position.y = Math.abs(this.rock) * 0.035 * this.rig.height;
     this.vida.uMove.value.set(this.nod, this.bend, this.talking ? Math.sin(this.headT * 15) * 0.006 : 0, 0);
     // eyes
     this.eyeT -= dt;
