@@ -30,7 +30,7 @@ const replay = (game: Step, flagFirst: string, first: Step[], again: Step[], los
 
 const rooms: Record<string, RoomDef> = {
   x6_mina_1: {
-    id: 'x6_mina_1', name: 'Mina de Cristal — Galeria', region: 'ferrovia', music: 'vagao', stage: 'vagao', dark: true, platformMat: 'pedra',
+    id: 'x6_mina_1', name: 'Mina de Cristal — Galeria', region: 'ferrovia', music: 'vagao', stage: 'vagao', dark: true, platformMat: 'mina',
     ground: `${F}chao_tunel`, backdrop: tunnel,
     walk: [MAIN, { x0: -3.8, x1: -1.4, z0: -2.6, z1: -1 }, { x0: 4.4, x1: 12.4, z0: -3.2, z1: -0.6 }],
     platforms: ledges(4.4, 2.666),
@@ -67,7 +67,7 @@ const rooms: Record<string, RoomDef> = {
   },
 
   x6_mina_2: {
-    id: 'x6_mina_2', name: 'Mina de Cristal — Trilho dos Vagonetes', region: 'ferrovia', music: 'vagao', stage: 'vagao', dark: true, platformMat: 'pedra',
+    id: 'x6_mina_2', name: 'Mina de Cristal — Trilho dos Vagonetes', region: 'ferrovia', music: 'vagao', stage: 'vagao', dark: true, platformMat: 'mina',
     ground: `${F}chao_tunel`, backdrop: tunnel,
     walk: [MAIN, { x0: -12.4, x1: -4.4, z0: -3.2, z1: -0.6 }, { x0: 9.2, x1: 11.6, z0: -2.6, z1: -1 }],
     platforms: ledges(-4.4, -2.666),
@@ -128,7 +128,7 @@ const rooms: Record<string, RoomDef> = {
 
   x6_vagao_correio: {
     id: 'x6_vagao_correio', name: 'Vagão-Correio', region: 'ferrovia', music: 'vagao', stage: 'vagao', dark: true,
-    ground: 'scenery/casa/chao_madeira', backdrop: hidden,
+    ground: 'scenery/ferrovia/chao_vagao', backdrop: hidden,
     walk: [FLOOR],
     props: [
       { sprite: '', model: 'x6_correio_interior', x: 0, z: 0, pop: 0.02 },
@@ -280,7 +280,6 @@ const scripts: Record<string, Step[]> = {
 export const PACK: ExtraPack = {
   rooms,
   scripts,
-  models: ['x6_correio_interior'],
   patch(R) {
     // Túnel dos Cristais: a new cardboard wall (Turfa) and the way down to the mine
     R.tunel.walk.push({ x0: 2.6, x1: 5.0, z0: -2.6, z1: -1 });

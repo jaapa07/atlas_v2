@@ -43,8 +43,8 @@ img=sharp(await img.png().toBuffer()).trim({threshold:18})
 let {width,height}=await img.webp({quality:90}).toFile('public/gen/'+file)
 m.assets['plates/'+id]={w:width,h:height,parts:{main:{file,x:0,y:0,w:width,h:height}}}
 }}}
-// Ready-made pieces: the paintings enlarged by super-resolution (hd), cut-outs taken from them (kit), walls and the open book of the battles (palco).
-for(const dir of ['hd','kit','parede','palco']){
+// Ready-made pieces: the paintings enlarged by super-resolution (hd), cut-outs taken from them (kit), walls, the open book of the battles (palco) and the platforms (degrau).
+for(const dir of ['hd','kit','parede','palco','degrau']){
 const from='assets/plates/'+dir
 if(!fs.existsSync(from))continue
 for(const f of fs.readdirSync(from).sort()){
@@ -53,4 +53,11 @@ const id=f.slice(0,-5),file='plate-'+dir+'-'+id+'.webp',{width,height}=await sha
 fs.copyFileSync(from+'/'+f,'public/gen/'+file)
 m.assets['plates/'+dir+'/'+id]={w:width,h:height,parts:{main:{file,x:0,y:0,w:width,h:height}}}
 }}
+// Furniture and big set pieces (tools/moveis.py): measured in centimetres, 100 to a world unit (160 drawing units).
+const list='assets/moveis/moveis.json'
+if(fs.existsSync(list))for(const [id,e] of Object.entries(JSON.parse(fs.readFileSync(list)))){
+const file='movel-'+id+'.webp',k=1.6
+fs.copyFileSync('assets/moveis/'+id+'.webp','public/gen/'+file)
+m.assets['movel/'+id]={w:e.w*k,h:e.h*k,parts:{main:{file,x:e.x*k,y:e.y*k,w:e.pw*k,h:e.ph*k}}}
+}
 fs.writeFileSync(path,JSON.stringify(m))

@@ -7,7 +7,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { toon } from './models';
 
 export interface ModelSpec {
   file: string;                       // public/kaykit/esqueletos/<file>.glb
@@ -40,6 +39,17 @@ export function preloadModel(spec: ModelSpec): void {
 
 // ------------------------------------------------------------------ paper materials
 
+let ramp: THREE.DataTexture | null = null;
+/** Cel-shaded material with four bands of light. */
+function toon(color: string, map?: THREE.Texture, emissive = '#000000'): THREE.MeshToonMaterial {
+  if (!ramp) {
+    const levels = [96, 160, 215, 255], data = new Uint8Array(levels.length * 4);
+    levels.forEach((v, i) => data.set([v, v, v, 255], i * 4));
+    ramp = new THREE.DataTexture(data, levels.length, 1, THREE.RGBAFormat);
+    ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+  }
+  return new THREE.MeshToonMaterial({ color, map: map ?? null, gradientMap: ramp, emissive });
+}
 const INK = new THREE.Color('#2a2230');
 /** Ink outline that works on skinned meshes: the hull is pushed out along the normal before skinning. */
 function inkMaterial(width: number): THREE.MeshBasicMaterial {
@@ -57,7 +67,7 @@ function paperMat(src: THREE.Material, tint: string): THREE.Material {
   let m = mats.get(key);
   if (!m) {
     if (old.name === 'Glow') m = new THREE.MeshBasicMaterial({ color: old.emissive?.getHex() ? old.emissive : new THREE.Color('#8fe3ff'), map: old.map });
-    else m = toon(tint, old.map ?? undefined, { emissive: '#1c1914' });
+    else m = toon(tint, old.map ?? undefined, '#1c1914');
     mats.set(key, m);
   }
   return m;

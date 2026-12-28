@@ -45,7 +45,7 @@ const rooms: Record<string, RoomDef> = {
   // ------------------------------------------------------------------ área opcional: a Mapoteca
   x8_mapoteca: {
     id: 'x8_mapoteca', name: 'Mapoteca Desbotada', region: 'arquivo', music: 'arquivo', stage: 'arquivo', dark: true,
-    ground: `${R}chao_arquivo`, backdrop: stacks, platformMat: 'pedra',
+    ground: `${R}chao_arquivo`, backdrop: stacks, platformMat: 'livros',
     walk: [MAIN, { x0: -12.4, x1: -4.4, z0: -3.2, z1: -0.6 }],
     platforms: [
       { x0: -7.0, x1: -4.4, z0: -3.2, z1: -1.1, h: 0.9 },
@@ -149,7 +149,7 @@ const rooms: Record<string, RoomDef> = {
   // ------------------------------------------------------------------ casa: Oficina de Restauro
   x8_restauro: {
     id: 'x8_restauro', name: 'Oficina de Restauro', region: 'arquivo', music: 'arquivo', stage: 'arquivo',
-    ground: 'scenery/casa/chao_madeira', backdrop: stacks,
+    ground: 'scenery/arquivo/chao_arquivo', backdrop: stacks,
     walk: [FLOOR],
     props: [{ sprite: '', model: 'x8_restauro', x: 0, z: 0, pop: 0.02 }],
     npcs: [],
@@ -479,5 +479,4 @@ export const PACK: ExtraPack = {
 
   hunts: [{ id: 'x8_c_tracas', title: 'Traças de Tomo', chapter: 8, targets: ['x8_traca_tomo'], count: 10, where: 'Portal do Arquivo, Mapoteca Desbotada, Corredor das Erratas e Sala de Costura', marcos: 15 + 8 * 3, folhas: 12 + 8 * 6 }],
 
-  models: ['x8_fichario', 'x8_porta', 'x8_ninho', 'x8_restauro', 'x8_atelie'],
 };

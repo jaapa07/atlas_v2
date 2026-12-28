@@ -40,7 +40,7 @@ const rooms: Record<string, RoomDef> = {
   // ------------------------------------------------------------------ área opcional: a Geleira
   x7_geleira: {
     id: 'x7_geleira', name: 'Geleira das Facetas', region: 'espelhos', music: 'espelhos', stage: 'espelhos',
-    ground: `${E}chao_neve`, backdrop: sky, platformMat: 'pedra',
+    ground: `${E}chao_neve`, backdrop: sky, platformMat: 'gelo',
     walk: [MAIN, { x0: 3, x1: 12.4, z0: -3.2, z1: -0.6 }],
     platforms: [
       { x0: 3, x1: 5.6, z0: -3.2, z1: -1.1, h: 0.9 },
@@ -144,7 +144,7 @@ const rooms: Record<string, RoomDef> = {
   // ------------------------------------------------------------------ casas da Aldeia dos Reflexos
   x7_casa_iglu: {
     id: 'x7_casa_iglu', name: 'Iglu do Vovô Iglu', region: 'espelhos', music: 'espelhos', stage: 'espelhos',
-    ground: 'scenery/casa/chao_madeira', backdrop: hidden,
+    ground: 'scenery/casa/chao_gelo', backdrop: hidden,
     walk: [FLOOR],
     props: [{ sprite: '', model: 'x7_iglu_casa', x: 0, z: 0, pop: 0.02 }],
     npcs: [],
@@ -481,5 +481,4 @@ export const PACK: ExtraPack = {
 
   hunts: [{ id: 'x7_c_guarda', title: 'Guarda Real da Geleira', chapter: 7, targets: ['x7_pinguim_guarda', 'x7_lasca'], count: 8, where: 'Geleira das Facetas, Fenda do Vento Branco, Lago e Salão', marcos: 15 + 7 * 3, folhas: 12 + 7 * 6 }],
 
-  models: ['x7_luneta', 'x7_trono', 'x7_iglu_casa', 'x7_lapidacao'],
 };

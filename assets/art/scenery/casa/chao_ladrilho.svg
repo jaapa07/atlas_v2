@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4160 1600" data-atlas="border:0;grain:1;scale:0.5">
+<!-- Cozinha: ladrilhos creme e terracota com pastilhas azuis e um tapete oval. Pintado em assets/pisos (tools/pisos.py); aqui ficam só o tamanho e o recorte. -->
+<path id="outline" d="M0 20 L4160 20 L4160 1600 L0 1600 Z" fill="#e2b388"/>
+</svg>

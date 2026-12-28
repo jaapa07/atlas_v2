@@ -1090,6 +1090,49 @@ for nm, c in (('vermelha', RED), ('azul', '#3a78b8'), ('verde', '#2f8f6a'), ('am
     R[f'luminaria_{nm}'] = (120, 250, False, lambda t, c=c: lamp(t, c))
 
 
+@mv('lustre', 360, 320)
+def _(t):
+    a = np.linspace(0, 2 * np.pi, 90)
+    ring_ = lambda rx, ry, y: np.stack([np.cos(a) * rx, y + np.sin(a) * ry], 1)
+    t.ln([(0, -330), (0, -196)], 5, '#7a4f12', 3, 2)
+    for y in range(-326, -200, 16):
+        t.sh(ring(0, y + 6, 6, 9, 16), G3, 3, 1.6).sh(ring(0, y + 6, 3, 5.4, 12), '#7a4f12', 4, 0.4)
+    c = [(np.cos(u) * 138, -52 + np.sin(u) * 30, np.sin(u)) for u in np.arange(8) * np.pi / 4 + np.pi / 8]
+    back, front = [p for p in c if p[2] < 0], [p for p in c if p[2] >= 0]
+    for x, y, _ in back:
+        t.ln([(0, -190), (x * 0.5, -150), (x, y - 6)], 4, G4, 3, 1.4, True)
+    t.ln(ring_(138, 30, -52)[45:], 15, G4, 4, 4).ln(ring_(138, 30, -54)[45:], 9, G2, 5, 1)
+    for x, y, _ in back:
+        t.el(x, y - 12, 13, 5, G4, 4, 2.4).rc(x - 6, y - 44, x + 6, y - 12, '#fff3da', 5, 2, 2)
+        t.fire(x, y - 48, 0.44)
+    t.el(0, -196, 20, 16, G4, 4, 5).el(-1, -198, 17, 13, G1, 5, 1).el(0, -196, 8, 7, '#c22f45', 5, 1.6)
+    for x, y, _ in front:
+        t.ln([(0, -190), (x * 0.5, -146), (x, y - 6)], 5.4, G4, 3, 2, True).ln([(0, -191), (x * 0.5, -147), (x, y - 7)], 2.6, G1, 4, 0.5, True)
+    t.ln(ring_(138, 30, -52)[:46], 19, G4, 4, 5).ln(ring_(138, 30, -54)[:46], 13, G2, 5, 1.2).ln(ring_(138, 30, -57)[:46], 4, G0, 6, 0.4)
+    for i, u in enumerate(np.linspace(0.35, np.pi - 0.35, 9)):
+        x, y = np.cos(u) * 138, -46 + np.sin(u) * 30
+        t.sh([(x - 6, y), (x + 6, y), (x, y + 22)], tn(['#4fb8d8', '#c22f45', '#f2b632'][i % 3], 0.6), i, 3).sh([(x - 4, y + 1), (x + 4, y + 1), (x, y + 17)], ['#8fe0f2', '#e8566c', '#ffd96e'][i % 3], i, 0.6)
+    for x, y, _ in front:
+        t.el(x, y - 12, 15, 6, G4, 4, 3).el(x, y - 14, 13, 4.6, G1, 5, 0.6).rc(x - 7, y - 52, x + 7, y - 14, '#fff6e2', 5, 2, 2.4)
+        t.fire(x, y - 56, 0.54)
+
+
+@mv('porta', 100, 180)
+def _(t):
+    a = np.linspace(np.pi, 0, 22)
+    arch = lambda w, h: np.concatenate([[(-w, 0)], np.stack([np.cos(a) * w, -h + w - np.sin(a) * w * 0.9], 1), [(w, 0)]])
+    t.sh(arch(49, 178), '#5a3420', 3, 5, grain='madeira')
+    for i in range(5):
+        x0, x1 = -46 + i * 18.4, -46 + (i + 1) * 18.4
+        p = [q for q in arch(45.5, 174) if x0 <= q[0] <= x1]
+        top = lambda x: -174 + 45.5 - np.sqrt(max(0, 45.5 ** 2 - min(45.5, abs(x)) ** 2)) * 0.9
+        t.sh([(x0 + 0.6, -3), (x0 + 0.6, top(x0 + 0.6)), *[tuple(q) for q in p], (x1 - 0.6, top(x1 - 0.6)), (x1 - 0.6, -3)], ['#c48c4f', '#b67b42', '#cf9a5a', '#b8804a', '#c9945a'][i], i + 3, 1.8, grain='madeira', force=1.8)
+    for y in (-138, -34):
+        t.rc(-48, y - 7, 30, y + 7, '#3b4652', 4, 6, 3).rc(-46, y - 5, 28, y + 5, '#5a6878', 5, 5, 0.8).dots([(-38, y), (-14, y), (12, y)], 3, '#c9ced6', 1.2)
+    t.el(0, -112, 21, 21, '#6b3f22', 4, 3.4, grain='madeira').el(0, -112, 16.5, 16.5, '#5fa6c9', 5, 1).el(0, -112, 16.5, 16.5, '#ffe08a', 6, 0.5).ln([(0, -128), (0, -96)], 4, '#8b5630', 3, 1.4).ln([(-16, -112), (16, -112)], 4, '#8b5630', 3, 1.4)
+    t.el(33, -78, 7.4, 7.4, G4, 4, 3.4).el(32, -79, 5.4, 5.4, G1, 5, 0.8)
+
+
 def rug(t, r_, cols, star_=None):
     for i, (k, c) in enumerate(cols):
         t.el(0, 0, r_ * k, r_ * k, tn(c, 0.62), i + 3, 2.4 if i == 0 else 1).el(0, 0, r_ * k - 2.4, r_ * k - 2.4, c, i + 4, 0.8, force=1.8)

@@ -74,7 +74,7 @@ const rooms: Record<string, RoomDef> = {
   },
 
   x5_rochedo: {
-    id: 'x5_rochedo', name: 'Rochedo das Gaivotas', region: 'arquipelago', music: 'arquipelago', stage: 'arquipelago', sea: SEA, platformMat: 'rocha',
+    id: 'x5_rochedo', name: 'Rochedo das Gaivotas', region: 'arquipelago', music: 'arquipelago', stage: 'arquipelago', sea: SEA, platformMat: 'praia',
     ground: `${A}chao_ilhas_tinta`, backdrop: sky,
     walk: [...TWO, { x0: -12.4, x1: -4.4, z0: -3.2, z1: -0.6 }, { x0: 8.6, x1: 11, z0: -2.6, z1: -1 }],
     platforms: [
@@ -148,7 +148,7 @@ const rooms: Record<string, RoomDef> = {
 
   x5_farol_casa: {
     id: 'x5_farol_casa', name: 'Farol da Vovó Luzia', region: 'arquipelago', music: 'arquipelago', stage: 'arquipelago',
-    ground: 'scenery/casa/chao_madeira', backdrop: hidden,
+    ground: 'scenery/casa/chao_marmore', backdrop: hidden,
     walk: [FLOOR],
     props: [{ sprite: '', model: 'x5_farol_interior', x: 0, z: 0, pop: 0.02 }],
     npcs: [],
@@ -178,7 +178,7 @@ const rooms: Record<string, RoomDef> = {
 
   x5_palafita: {
     id: 'x5_palafita', name: 'Palafita da Capitã Coral', region: 'arquipelago', music: 'arquipelago', stage: 'arquipelago',
-    ground: 'scenery/casa/chao_madeira', backdrop: hidden,
+    ground: 'scenery/casa/chao_conves', backdrop: hidden,
     walk: [FLOOR],
     props: [
       { sprite: '', model: 'x5_palafita_interior', x: 0, z: 0, pop: 0.02 },
@@ -363,7 +363,6 @@ const scripts: Record<string, Step[]> = {
 export const PACK: ExtraPack = {
   rooms,
   scripts,
-  models: ['x5_farol_interior', 'x5_palafita_interior'],
   patch(R) {
     // Ilha do Farol: the way to the shoal (right) and the lighthouse door
     R.farol.exits.push({ x0: 12.4, x1: 14, z0: -1, z1: 4.5, to: 'x5_baixio', spawn: [-11.3, 2], face: 1 });

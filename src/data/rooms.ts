@@ -17,7 +17,7 @@ export interface Rect { x0: number; x1: number; z0: number; z1: number }
 
 export interface PropDef {
   sprite: string; x: number; z: number; s?: number; flip?: boolean; y?: number;
-  model?: string;                  // a 3D set piece (src/render/models.ts) instead of the sprite; sprite may then be ''
+  model?: string;                  // a scene of painted pieces (src/data/cenas.ts) instead of the sprite; sprite may then be ''
   block?: [number, number];       // footprint w×d centred on (x,z)
   pop?: number;                    // pop-up delay on room entry
   sway?: 'folha' | 'onda' | 'barco' | 'chama';
@@ -27,7 +27,7 @@ export interface PropDef {
   lie?: boolean;                   // lies flat on the ground
   blockIf?: Cond;                  // the footprint only blocks while this holds (gates)
   rot?: number;                    // spin around the facing axis (flat decals)
-  fireIf?: Cond;                   // 3D models: the fire (flames named 'fire' and its light) burns only while this holds
+  fireIf?: Cond;                   // scenes: the fire (pieces and lights named 'fire') burns only while this holds
   drive?: { x0: number; x1: number; speed: number; stop?: number; wait?: number }; // loops from x0 to x1 (trains), pausing `wait` s at `stop`
 }
 
@@ -77,7 +77,7 @@ export interface RoomDef {
   hints: { cond?: Cond; text: string }[];
   puzzle?: { order: string[]; solved: string; script: string };
   dark?: boolean;
-  platformMat?: 'pedra' | 'rocha';           // platforms drawn as stone blocks instead of cardboard boxes
+  platformMat?: 'relva' | 'musgo' | 'areia' | 'piramide' | 'raiz' | 'castelo' | 'mina' | 'praia' | 'gelo' | 'livros' | 'telhado'; // what the platforms are built of (default: crates), see render/props.ts
 }
 
 const S = 'scenery/';

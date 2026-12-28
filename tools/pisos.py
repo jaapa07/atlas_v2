@@ -319,6 +319,172 @@ def chao_madeira():
     return img
 
 
+# ------------------------------------------------------------------ casas: one floor for each kind of house
+def star5(img, cx, cy, R, col, seed=1, n=5, k=0.42, sq=0.72, thick=2.2):
+    a = -np.pi / 2 + np.arange(2 * n) * np.pi / n
+    r = np.where(np.arange(2 * n) % 2 == 0, R, R * k)
+    return paste(img, poly(np.stack([cx + np.cos(a) * r, cy + np.sin(a) * r * sq], 1)), rgb(col), seed, thick, 0.34, 0.6, 'pano')
+
+
+def chao_ladrilho():
+    """Kitchen tiles, cream and terracotta, with a small blue one at every other corner."""
+    n = 80
+    lab, par = grid(n, n, 2080 * S % n, 4)
+    cnt = np.maximum(np.bincount(lab.ravel()), 1)
+    img, _ = lay(lab, ['#f1dfb9', '#cf7350'], '#8d6a4c', 3, 5, 7, 1, 402, 'pedra', 0.035, hue=0.6, pick=lambda k, g: (np.bincount(lab.ravel(), par.ravel(), k) / cnt).round().astype(int))
+    x0 = 2080 * S % n
+    for i in range(-1, W // n + 2):
+        for j in range(H // n + 2):
+            if (i + j) % 2 == 0:
+                x, y = x0 + i * n, 4 + j * n
+                paste(img, poly([(x - 15, y), (x, y - 15), (x + 15, y), (x, y + 15)]), rgb(['#2f7f86', '#3b8f96', '#2a727a'][(i * 7 + j) % 3]), i + j + 9, 2, 0.34, 0.7, 'pedra')
+    rug(img, 2080 * S, 800 * S, 600 * S, 236 * S, ['#2f6f6a', '#f4e6c6', '#c9483e', '#f0c768', '#c9483e', '#f4e6c6', '#2f6f6a'], 7)
+    return img
+
+
+def chao_conves():
+    """The deck of a boat: washed boards, brass nails and a round mat of rope."""
+    img, _ = planks(411, ['#9fb6bd', '#8fa9b3', '#adc2c6', '#839fac', '#b7c6c4', '#96b0b8'], '#33505c', 38, 50, 420, 900, nails='#d0a45c', vary=0.05)
+    for k in range(13):
+        rope(img, 2080 * S, 820 * S, (400 - k * 27) * S, 17, ['#e2c184', '#d9b472', '#ebcf9a'][k % 3] if k not in (2, 7) else ['#3f78a8', '#c9483e'][k == 7], 5 + k, 1)
+    stitches(img, line(lambda x: 1420 + 26 * np.sin(x / 430), 160, 120, 4100), '#fff1cf', 5, 34, 24)
+    return img
+
+
+def chao_pinho():
+    """A workshop: pale pine, a sky-blue rug and scraps of coloured paper."""
+    img, _ = planks(421, ['#eed6aa', '#e6ca98', '#f3e0ba', '#dfc08d', '#ebd0a2'], '#a37f50', 40, 50, 380, 820, nails='#b08d5c', vary=0.04)
+    rug(img, 1500 * S, 900 * S, 500 * S, 236 * S, ['#2f6fa8', '#f4ecd8', '#5fa6d8', '#8cc4e8', '#f4ecd8', '#f0b83c'], 9)
+    star5(img, 1500 * S, 900 * S, 92 * S, '#d8483a', 4, 4, 0.36, 0.8)
+    r = np.random.default_rng(5)
+    for k in range(80):
+        x, y, a, s = r.uniform(700, 3460) * S, r.uniform(330, 1560) * S, r.uniform(0, 6.3), r.uniform(7, 14)
+        t = np.arange(3 + k % 2) * 2 * np.pi / (3 + k % 2) + a
+        paste(img, poly(np.stack([x + np.cos(t) * s, y + np.sin(t) * s * 0.66], 1)), rgb(['#d8483a', '#3f78b8', '#f0b83c', '#3f9a72', '#e88a5a', '#fff6e2'][k % 6]), k, 1.6, 0.36, 0.5)
+    return img
+
+
+def chao_marmore():
+    """Marble in diamonds, white and blue, with a compass rose inlaid in gold."""
+    w, h = 104, 82
+    u, v = np.floor(xx / w + yy / h).astype(int), np.floor(xx / w - yy / h).astype(int)
+    lab = (u - u.min()) * 400 + (v - v.min())
+    _, lab = np.unique(lab, return_inverse=True)
+    lab = lab.reshape(H, W)
+    par = (u + v) % 2
+    cnt = np.maximum(np.bincount(lab.ravel()), 1)
+    img, _ = lay(lab, ['#f3f4f7', '#a4bfdd'], '#7488a6', 3, 3, 7, 0.95, 432, 'pedra', 0.03, hue=0.5, pick=lambda k, g: (np.bincount(lab.ravel(), par.ravel(), k) / cnt).round().astype(int))
+    r = np.random.default_rng(6)
+    for k in range(70):                                                      # veins
+        p = [(r.uniform(0, W), r.uniform(0, H))]
+        a = r.uniform(-0.6, 0.6)
+        for _ in range(5):
+            a += r.normal(0, 0.4)
+            p.append((p[-1][0] + np.cos(a) * 34, p[-1][1] + np.sin(a) * 20))
+        mix(img, rgb('#8fa3bf'), blur(stroke(p, 2), 0.8) * 0.4)
+    rose(img, 2080 * S, 900 * S, 330 * S, 0.7)
+    return img
+
+
+def chao_laje():
+    """The mill: worn slabs under a dust of flour, with grains and the steps of the miller."""
+    lab, _ = courses(441, 66, 88, 96, 168)
+    img, m = lay(warp(lab, 9, 5), ['#d8c7a4', '#cbb890', '#e3d5b6', '#bfae8c', '#d3c3a6', '#c8b7a0'], '#7d6a4c', 5, 9, 9, 1, 442, 'pedra', 0.05)
+    f = np.clip(noise(445, 7, 5) * 0.55 + 1.05 - np.hypot((xx - 2080 * S) / (900 * S), (yy - 700 * S) / (420 * S)), 0, 1)
+    for c, a in ((0.25, 0.42), (0.55, 0.5), (0.8, 0.55)):
+        k = blur((f > c).astype(np.float32), 1.6)
+        mix(img, rgb('#fdf6e6'), k * a)
+        mix(img, (120, 96, 70), np.clip(shift(k, 1.6, 2.4) - k, 0, 1) * 0.35)
+    footprints(img, [((1560 + i * 96) * S, (960 + (i % 2) * 50 - i * 6) * S) for i in range(11)], '#c9b48c', r=9)
+    r = np.random.default_rng(7)
+    p = np.stack([r.normal(2080, 700, 420) * S, r.uniform(420, 1500, 420) * S], 1)
+    a = r.uniform(0, 6.3, 420)
+    leaves(img, p, r.uniform(6, 10, 420), a, r.uniform(3, 4.4, 420), np.array([rgb(c) for c in ('#e2a93c', '#d4962c', '#f0c05a')])[r.integers(0, 3, 420)], seed=3)
+    return img
+
+
+def chao_toco():
+    """The inside of a stump: its rings, cracked, with moss at the rim and a few small mushrooms."""
+    d = np.hypot(xx - 2080 * S, (yy - 760 * S) * 1.12) + noise(451, 6, 5) * 26 + noise(452, 22, 12) * 5
+    r = np.random.default_rng(453)
+    cuts = np.cumsum(np.r_[34, r.uniform(22, 58, 60)])
+    lab = np.digitize(d, cuts).astype(np.int32)
+    pal = ['#d9a96a', '#c8935a', '#e4bd84', '#bd8549', '#d3a066', '#ecca94']
+    img, _ = lay(lab, pal, '#7a4f2a', 3, 1, 9, 0.9, 454, 'madeira', 0.05, force=1.3)
+    for k in range(17):
+        a = k * 2 * np.pi / 17 + r.normal(0, 0.1)
+        d0, q = r.uniform(170, 420), []
+        for i in range(9):                                                   # from the middle outwards, a little crooked
+            a += r.normal(0, 0.035)
+            d0 += r.uniform(26, 58)
+            q.append((2080 * S + np.cos(a) * d0, 760 * S + np.sin(a) * d0 * 0.89))
+        c = stroke(q, r.uniform(2.6, 5))
+        mix(img, rgb('#5a3820'), c * 0.85)
+        mix(img, (255, 232, 190), np.clip(shift(c, -1.5, -1.8) - c, 0, 1) * 0.4)
+    rug(img, 2080 * S, 860 * S, 470 * S, 214 * S, ['#3a8255', '#f4e6c6', '#d8483a', '#f4e6c6', '#d8483a'], 8)
+    e = np.clip((np.abs(xx - 2080 * S) / S - 1050) / 330, 0, 1) * np.clip(0.55 + noise(456, 9) * 0.7, 0, 1)
+    tufts(img, e, 2600, ['#3f8442', '#57994a', '#74b152', '#98c85f', '#2f6f3a'], 5, (8, 18))
+    return img
+
+
+def herringbone(w, n, a=np.pi / 4):
+    """Label map of a herringbone of boards n times longer than wide."""
+    u, v = xx * np.cos(a) + yy * np.sin(a), -xx * np.sin(a) + yy * np.cos(a)
+    i, j = np.floor(u / w).astype(int), np.floor(v / w).astype(int)
+    k = np.mod(i - j, 2 * n)
+    m = np.mod(j - i - 1, 2 * n)
+    flat_ = k < n
+    key = np.where(flat_, (j + 4000) * 20000 + (i - k + 4000) * 2, (i + 4000) * 20000 + (j - m + 4000) * 2 + 1)
+    _, lab = np.unique(key, return_inverse=True)
+    return lab.reshape(H, W).astype(np.int32)
+
+
+def chao_parquet():
+    """Herringbone parquet with the face of a clock inlaid in brass."""
+    img, _ = lay(herringbone(33, 4), ['#c98f52', '#b87d45', '#d8a568', '#aa6e3a', '#cf9a5e', '#be8650'], '#6b4526', 3, 2, 5, 0.9, 462, 'madeira', 0.05, force=1.3)
+    cx, cy, R, q = 2080 * S, 880 * S, 330 * S, 0.74
+    E = lambda r: ellipse(cx, cy, r, r * q)
+    t = np.linspace(0, 2 * np.pi, 24 * 4, endpoint=False)
+    rr_ = np.where((np.arange(len(t)) // 2) % 2 == 0, R * 1.12, R * 0.99)
+    paste(img, poly(np.stack([cx + np.cos(t) * rr_, cy + np.sin(t) * rr_ * q], 1)), rgb('#b98a3c'), 3, 4, 0.45, 0.8)
+    paste(img, E(R * 0.93), rgb('#e9c25e'), 4, 2.4, 0.3, 0.7)
+    paste(img, E(R * 0.86), rgb('#fbf0d4'), 5, 2, 0.3, 0.4)
+    paste(img, np.clip(E(R * 0.60) - E(R * 0.57), 0, 1), rgb('#2f7f86'), 6, 1, 0.2, 0.4)
+    for k in range(60):
+        a = k * np.pi / 30
+        c, s = np.cos(a), np.sin(a) * q
+        r0 = 0.70 if k % 5 == 0 else 0.78
+        paste(img, stroke([(cx + c * R * r0, cy + s * R * r0), (cx + c * R * 0.82, cy + s * R * 0.82)], (9 if k % 15 == 0 else 7) if k % 5 == 0 else 2.4), rgb('#1f5a62' if k % 15 else '#c9483e'), k, 1.4 if k % 5 == 0 else 0.6, 0.24, 0.4)
+    for a, l, w in ((-2.35, 0.40, 13), (-0.62, 0.62, 9)):
+        paste(img, stroke([(cx - np.cos(a) * R * 0.08, cy - np.sin(a) * R * 0.08 * q), (cx + np.cos(a) * R * l, cy + np.sin(a) * R * l * q)], w), rgb('#3a2a4a'), 7, 2.4, 0.4, 0.6)
+    paste(img, E(R * 0.075), rgb('#e9c25e'), 9, 2.4, 0.4, 0.8)
+    return img
+
+
+def chao_mogno():
+    """The rehearsal room: dark mahogany boards and a wine-red rug with a star."""
+    img, _ = planks(471, ['#93503a', '#844533', '#a05c42', '#783c2d', '#8d4b38'], '#381a14', 40, 52, 460, 980, nails='#d0a45c', vary=0.05)
+    rug(img, 2080 * S, 860 * S, 640 * S, 262 * S, ['#e0b65e', '#7c1c3a', '#a3243a', '#b83048', '#e0b65e', '#8c2040', '#8c2040'], 9)
+    star5(img, 2080 * S, 860 * S, 150 * S, '#b98a3c', 4, 5, 0.42, 0.72, 2.6)
+    star5(img, 2080 * S, 860 * S, 134 * S, '#f2cc6a', 5, 5, 0.42, 0.72, 1.2)
+    return img
+
+
+def chao_gelo():
+    """The igloo: blocks of ice with snow in the joints, and a warm wool rug."""
+    lab, _ = courses(481, 70, 92, 112, 190)
+    img, m = lay(warp(lab, 6, 6), ['#d6e8f7', '#c2dcf3', '#e6f2fb', '#b4d3ef', '#cfe0f5', '#d9dcf6'], '#f6fbff', 7, 14, 13, 0.9, 482, 'neve', 0.03, hue=0.6)
+    r = np.random.default_rng(8)
+    for k in range(120):
+        x, y, l = r.uniform(0, W), r.uniform(0, H), r.uniform(12, 40)
+        mix(img, (255, 255, 255), stroke([(x, y), (x + l, y - l * 0.5)], r.uniform(1.6, 3.4)) * 0.6)
+    for x, y, rx, ry in ((560, 1330, 420, 120), (3560, 1380, 460, 130), (3300, 420, 380, 70), (800, 450, 360, 70)):
+        for k, c in ((1.0, '#dbe9f8'), (0.86, '#eef5fd'), (0.66, '#ffffff')):
+            paste(img, ellipse(x * S, y * S, rx * k * S, ry * k * S, 0.12, int(x + k * 10)), rgb(c), int(x) + int(k * 9), 2.6, 0.26, 0.4, 'neve')
+    rug(img, 2080 * S, 860 * S, 600 * S, 246 * S, ['#c9483e', '#f4e6c6', '#3f78b8', '#f4e6c6', '#e0963c', '#f4e6c6', '#c9483e'], 11)
+    return img
+
+
 # ------------------------------------------------------------------ vila
 def chao_rua():
     lab, _ = courses(121, 50, 70, 70, 150)
@@ -670,6 +836,92 @@ def logs(img, m, seed, cell=58):
     img *= 1 - (m * blur(1 - m, 8) * .5)[..., None]
 
 
+def lantern_sign(img, x, y):
+    """The lantern of the village, inlaid in the middle of the square inside a wreath of leaves."""
+    E = lambda r: ellipse(x, y, r * S, r * .64 * S)
+    paste(img, E(430), rgb('#6b4426'), 3, 5, .5, .7, 'madeira')
+    paste(img, E(412), rgb('#e0b65e'), 4, 2, .3, .8)
+    paste(img, E(392), rgb('#24523f'), 5, 2, .3, .4)
+    r = np.random.default_rng(8)
+    a = np.linspace(0, 2 * np.pi, 190, endpoint=False) + r.normal(0, .02, 190)
+    q = r.uniform(332, 380, 190)
+    P = np.stack([x + np.cos(a) * q * S, y + np.sin(a) * q * .64 * S], 1)
+    leaves(img, P, r.uniform(15, 24, 190), a + np.pi / 2 + r.normal(0, .5, 190), r.uniform(6, 9, 190), np.array([rgb(c) for c in ('#5f9a4a', '#7fb858', '#4a8442', '#a4c964')])[r.integers(0, 4, 190)], seed=5)
+    for k in range(12):
+        t = k * np.pi / 6 + .26
+        pebbles(img, [(x + np.cos(t) * 358 * S, y + np.sin(t) * 358 * .64 * S)], ['#e2483a', '#f2b92c'], k, (6, 7.5))
+    paste(img, E(308), rgb('#e0b65e'), 6, 2.4, .36, .8)
+    paste(img, E(292), rgb('#f6e7bf'), 7, 1.6, .25, .4)
+    for k in range(16):                                                      # rays
+        t = k * np.pi / 8
+        c, d = np.cos(t), np.sin(t) * .64
+        n = np.array([-np.sin(t), np.cos(t) * .64]) * 19 * S
+        paste(img, poly(np.array([(x + c * 150 * S + n[0], y + d * 150 * S + n[1]), (x + c * 278 * S, y + d * 278 * S), (x + c * 150 * S - n[0], y + d * 150 * S - n[1])])), rgb(['#f4c95c', '#efb24a'][k % 2]), k, 1.4, .26, .5)
+    T = lambda pts: poly(np.array([(x + u * S, y + v * .66 * S) for u, v in pts]))
+    dark, brass, hi = '#3f3428', '#b98a3c', '#f0cc6c'
+    paste(img, np.clip(ellipse(x, y - 236 * .66 * S, 40 * S, 38 * .66 * S) - ellipse(x, y - 236 * .66 * S, 24 * S, 22 * .66 * S), 0, 1), rgb(brass), 5, 2, .4, .7)
+    paste(img, T([(-150, -132), (-60, -206), (60, -206), (150, -132)]), rgb(dark), 6, 3.4, .5, .6)
+    paste(img, T([(-132, -138), (-54, -198), (54, -198), (132, -138)]), rgb('#3f8a62'), 7, 1.4, .2, .7)
+    paste(img, T([(-128, -132), (128, -132), (96, 158), (-96, 158)]), rgb(dark), 8, 3.4, .5, .6)
+    paste(img, T([(-110, -118), (110, -118), (82, 144), (-82, 144)]), rgb('#ffc94e'), 9, 1.4, .2, .4)
+    mix(img, (255, 246, 200), np.exp(-(((xx - x) / (80 * S)) ** 2 + ((yy - y - 10) / (76 * .66 * S)) ** 2)) * .8)
+    for u in (-44, 44):
+        paste(img, T([(u - 6, -124), (u + 6, -124), (u * .76 + 5, 150), (u * .76 - 5, 150)]), rgb(dark), 4, 1.6, .3, .5)
+    paste(img, T([(0, -62), (30, 14), (20, 62), (0, 78), (-20, 62), (-30, 14)]), rgb('#f0722e'), 5, 1.6, .3, .5)
+    paste(img, T([(0, -18), (16, 26), (10, 58), (0, 66), (-10, 58), (-16, 26)]), rgb('#fff0b0'), 6, 1, .1, .4)
+    paste(img, T([(-122, 150), (122, 150), (138, 190), (-138, 190)]), rgb(brass), 7, 3, .45, .7)
+    paste(img, T([(-112, 156), (112, 156), (120, 172), (-120, 172)]), rgb(hi), 8, 1, .1, .5)
+    return img
+
+
+def chao_eira():
+    """The threshing floor: rings of stone in the meadow, straw everywhere and a sheaf of wheat inlaid in the middle."""
+    img = verdure(216)
+    cx, cy, q = 2080 * S, 940 * S, .40
+    R = 1560 * S
+    d, a = np.hypot(xx - cx, (yy - cy) / q), np.arctan2((yy - cy) / q, xx - cx)
+    m = ellipse(cx, cy, R, R * q, .008, 4)
+    tufts(img, np.clip(1 - blur(m, 6) * 1.4, 0, 1) * np.clip(.42 + noise(41, 10), .04, 1), 3600, GRASS, 42, (10, 26))
+    step = 118 * S * 1.35
+    ring = np.floor(d / step).astype(int)
+    n = np.maximum(6, (ring * 6.4 + 6).astype(int))
+    seg = np.floor((a + np.pi + ring * .37) / (2 * np.pi) * n).astype(int) % n
+    key = ring * 400 + seg
+    _, lab = np.unique(key, return_inverse=True)
+    st_, _ = lay(warp(lab.reshape(H, W).astype(np.int32), 5, 3), ['#dcc79c', '#cfb888', '#e6d5b0', '#c4ab7c', '#d6c19a'], '#7d6440', 4, 6, 8, 1, 217, 'pedra', .05)
+    paste(img, m, st_, 5, 4, .45, .6)
+    t = np.linspace(0, 2 * np.pi, 130, endpoint=False)
+    rim = np.stack([cx + np.cos(t) * R * 1.004, cy + np.sin(t) * R * q * 1.01], 1)
+    pebbles(img, [tuple(p) for p in rim], ['#d6c6a4', '#bfae8e', '#a89b84', '#e4d8bc'], 5, (12, 17))
+    edge_tufts(img, rim + (0, 6), 380, 47, up=True, l=(9, 22))
+    E = lambda r: ellipse(cx, cy, r * S, r * .62 * S)
+    paste(img, E(400), rgb('#8a5a32'), 3, 4, .45, .7, 'madeira')
+    paste(img, E(378), rgb('#c9563c'), 4, 2, .3, .5)
+    paste(img, E(340), rgb('#f6e3b4'), 5, 2, .3, .4)
+    gold = np.array([rgb(c) for c in ('#e2a93c', '#f0c05a', '#d4962c')])
+    for k, u in enumerate(np.linspace(-1, 1, 9)):                            # the sheaf
+        top = np.array([cx + u * 190 * S, cy - (190 - abs(u) * 50) * .72 * S])
+        foot = np.array([cx - u * 80 * S, cy + 170 * .72 * S])
+        mid = np.array([cx + u * 14 * S, cy + 40 * .72 * S])
+        c = np.array([(1 - w) ** 2 * foot + 2 * w * (1 - w) * mid + w * w * top for w in np.linspace(0, 1, 16)])
+        paste(img, stroke(c, 5), gold[2], k, 1.4, .3, .5)
+        dirn = c[-1] - c[-4]
+        ang = np.arctan2(dirn[1], dirn[0])
+        pts = np.repeat(c[-7:], 2, 0)
+        leaves(img, pts, np.full(14, 17.0), ang + np.tile([-.55, .55], 7), np.full(14, 7.0), gold[np.arange(14) % 2], seed=k)
+    paste(img, poly(np.array([(cx - 46 * S, cy + 22 * S), (cx + 46 * S, cy + 22 * S), (cx + 40 * S, cy + 52 * S), (cx - 40 * S, cy + 52 * S)])), rgb('#c9483e'), 7, 2.6, .4, .6, 'pano')
+    r = np.random.default_rng(9)
+    k = 900
+    w = np.sqrt(r.uniform(.05, 1.1, k)) * R
+    b = r.uniform(0, 2 * np.pi, k)
+    P = np.stack([cx + np.cos(b) * w, cy + np.sin(b) * w * q], 1)
+    keep = np.hypot(P[:, 0] - cx, (P[:, 1] - cy) / .62) > 410 * S
+    P, b = P[keep], b[keep]
+    leaves(img, P, r.uniform(14, 34, len(P)), b + np.pi / 2 + r.normal(0, .6, len(P)), r.uniform(2, 3.4, len(P)), np.array([rgb(c) for c in ('#e9c767', '#d9b04a', '#f4dc92', '#c99b3c')])[r.integers(0, 4, len(P))], seed=11)
+    flowers(img, spots((blur(m, 6) < .02) & (noise(45, 8) > .1), 44, 6, 40), ['#fff7ea', '#ffe07a', '#f4b6cf', '#ff9d7a'], 7, (4.5, 7.5))
+    return img
+
+
 def chao_aldeia():
     img = verdure(211)
     cx, cy, rx, ry = 2080 * S, 980 * S, 1700 * S, 560 * S
@@ -680,16 +932,7 @@ def chao_aldeia():
     ring = np.stack([cx + np.cos(t) * rx * 1.004, cy + np.sin(t) * ry * 1.006], 1)
     pebbles(img, [tuple(p) for p in ring[::1]], ['#d6c6a4', '#bfae8e', '#a89b84', '#e4d8bc'], 5, (13, 18))
     edge_tufts(img, ring + (0, 6), 420, 47, up=True, l=(9, 22))
-    # the lantern, sign of the village
-    x, y = cx, cy + 14
-    T = lambda pts: poly(np.array([(x + a * S, y + b * .62 * S) for a, b in pts]))
-    paste(img, ellipse(x, y, 420 * S, 262 * S), rgb('#4e7a3e'), 3, 4, .45, .7)
-    paste(img, ellipse(x, y, 390 * S, 242 * S), rgb('#e9d6a6'), 4, 2, .25, .4)
-    mix(img, (255, 226, 130), np.exp(-(((xx - x) / 150) ** 2 + ((yy - y) / 95) ** 2)) * .55)
-    paste(img, T([(-150, -170), (150, -170), (120, 210), (-120, 210)]), rgb('#8a5a32'), 5, 3, .4, .6)
-    paste(img, T([(-122, -150), (-8, -150), (-8, 185), (-98, 185)]), rgb('#ffd45c'), 6, 1.6, .2, .4)
-    paste(img, T([(8, -150), (122, -150), (98, 185), (8, 185)]), rgb('#ffc53e'), 7, 1.6, .2, .4)
-    paste(img, T([(-200, -165), (0, -330), (200, -165)]), rgb('#5f8f49'), 8, 3, .4, .7)
+    lantern_sign(img, cx, cy + 10)
     flowers(img, spots((blur(m, 6) < .02) & (noise(45, 8) > .1), 50, 6, 40), ['#fff7ea', '#ffe07a', '#f4b6cf', '#c9b5f0'], 7, (4.5, 7.5))
     return img
 

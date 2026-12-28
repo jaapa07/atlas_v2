@@ -36,7 +36,7 @@ const replay = (game: Step, flag: string, first: Step[], again: Step[], lose: St
 const rooms: Record<string, RoomDef> = {
   x2_canion: {
     id: 'x2_canion', name: 'Cânion das Engrenagens', region: 'deserto', music: 'deserto', stage: 'deserto',
-    ground: `${D}chao_dunas`, backdrop: sky, platformMat: 'rocha',
+    ground: `${D}chao_dunas`, backdrop: sky, platformMat: 'areia',
     walk: [MAIN, { x0: 4.0, x1: 12.4, z0: -3.2, z1: -1.1 }, { x0: -5.8, x1: -3.2, z0: -2.6, z1: -1 }],
     platforms: [
       { x0: 4.0, x1: 6.6, z0: -3.2, z1: -1.1, h: 0.9 },
@@ -111,7 +111,7 @@ const rooms: Record<string, RoomDef> = {
 
   x2_relojoaria: {
     id: 'x2_relojoaria', name: 'Relojoaria do Seu Pêndulo', region: 'deserto', music: 'deserto', stage: 'deserto',
-    ground: 'scenery/casa/chao_madeira', backdrop: hidden,
+    ground: 'scenery/casa/chao_parquet', backdrop: hidden,
     walk: [FLOOR],
     props: [{ sprite: '', model: 'x2_relojoaria', x: 0, z: 0, pop: 0.02 }],
     npcs: [{ id: PENDULO, rig: 'folio', x: 1.6, z: -0.5, talk: 'x2_pendulo', face: -1 }],
@@ -292,7 +292,6 @@ const scripts: Record<string, Step[]> = {
 export const PACK: ExtraPack = {
   rooms,
   scripts,
-  models: ['x2_relojoaria'],
   keyItems: {
     x2_ponteiro: { name: 'Ponteiro Dourado', desc: 'Um ponteiro de latão dourado, do relógio-mestre do Seu Pêndulo. Ainda aponta pra algum lugar, teimoso.', icon: 'bussola' },
   },

@@ -8,7 +8,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'n
 import { join, relative } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
-const SKIP_FILES = /(model_ids|anims|vfx|music|rigs)\.ts$|\/render\/(paper|view|models|puppet)\.ts$|\/core\/(input|tween|cond)\.ts$/;
+const SKIP_FILES = /(cenas|anims|vfx|music|rigs)\.ts$|\/render\/(paper|view|props|puppet)\.ts$|\/core\/(input|tween|cond)\.ts$/;
 const files: string[] = [];
 const walk = (d: string): void => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (p.endsWith('.ts') && !SKIP_FILES.test(p)) files.push(p); } };
 walk(join(ROOT, 'src'));

@@ -109,7 +109,7 @@ const rooms: Record<string, RoomDef> = {
 
   x4_ensaio: {
     id: 'x4_ensaio', name: 'Sala de Ensaio', region: 'teatro', music: 'teatro', stage: 'teatro',
-    ground: 'scenery/casa/chao_madeira', backdrop: hidden,
+    ground: 'scenery/casa/chao_mogno', backdrop: hidden,
     walk: [FLOOR],
     props: [{ sprite: '', model: 'x4_ensaio', x: 0, z: 0, pop: 0.02 }],
     npcs: [{ id: BEMOL, rig: 'prata', x: 0.6, z: -0.3, talk: 'x4_bemol', face: 1 }],
@@ -274,7 +274,6 @@ const scripts: Record<string, Step[]> = {
 export const PACK: ExtraPack = {
   rooms,
   scripts,
-  models: ['x4_ensaio'],
   keyItems: {
     x4_partitura: { name: 'Folha de Partitura', desc: 'Uma folha da *Sinfonia das Cortinas*, do Maestro Bemol. As notas ainda tremem um pouquinho no papel.', icon: 'pagina' },
   },

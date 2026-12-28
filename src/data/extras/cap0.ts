@@ -68,7 +68,7 @@ const ROOMS: Record<string, RoomDef> = {
       { x0: -12.4, x1: -6.6, z0: -3.2, z1: -1.1, h: 2.7 },
       { x0: 7.6, x1: 12.4, z0: -3.2, z1: -1.1, h: 1.3 },
     ],
-    platformMat: 'rocha',
+    platformMat: 'relva',
     props: [
       { sprite: '', model: 'x0_moinho_fora', x: -6, z: -9, s: 0.55, pop: 0.02 },
       tree(-9.6, -4.4, 1.15), pine(-4.6, -4.2, 1), pine(1.6, -3.6, 1.15), tree(4.2, -3.8, 1.2, true), pine(12.2, -4.6, 1.05),
@@ -145,7 +145,7 @@ const ROOMS: Record<string, RoomDef> = {
 
   x0_eira: {
     id: 'x0_eira', name: 'Eira do Moinho', region: 'vila', music: 'vila', stage: 'vila',
-    ground: 'scenery/bosque/chao_aldeia', backdrop: sky,
+    ground: 'scenery/vila/chao_eira', backdrop: sky,
     walk: [{ x0: -9, x1: 9, z0: -1, z1: 4.4 }],
     props: [
       { sprite: '', model: 'x0_feno', x: -6.6, z: -2.2, pop: 0.1 },
@@ -171,7 +171,7 @@ const ROOMS: Record<string, RoomDef> = {
 
   x0_moinho: {
     id: 'x0_moinho', name: 'Moinho do Seu Fubá', region: 'vila', music: 'vila', stage: 'vila',
-    ground: 'scenery/casa/chao_madeira', backdrop: hidden,
+    ground: 'scenery/casa/chao_laje', backdrop: hidden,
     walk: [FLOOR],
     props: [{ sprite: '', model: 'x0_moinho_dentro', x: 0, z: -0.25, pop: 0.02 }],
     npcs: [{ id: FUBA, rig: 'saveiro', x: -2.6, z: 0.4, talk: 'x0_fuba', face: 1 }],
@@ -420,5 +420,4 @@ export const PACK: ExtraPack = {
 
   hunts: [{ id: 'x0_farinha', title: 'Farinha nas Asas', chapter: 0, targets: ['traca_farinha'], count: 6, where: 'Cais, Ladeira e Alto do Moinho', marcos: 15, folhas: 12 }],
 
-  models: ['x0_moinho_fora', 'x0_moinho_dentro', 'x0_feno', 'x0_barraca'],
 };

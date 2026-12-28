@@ -8,7 +8,7 @@ import { View, moodFor } from './view';
 import { Puppet } from './puppet';
 import { paperGround } from './paper';
 import { CAM, Vista, floorThickness } from './vista';
-import { propNode, animatedParts, animateParts } from './models';
+import { propNode, animatedParts, animateParts } from './props';
 import { ROOMS, type PropDef } from '../data/rooms';
 import { DRESSING } from '../data/dressing';
 import { tw, type EaseName } from '../core/tween';

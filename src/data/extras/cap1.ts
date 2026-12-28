@@ -94,7 +94,7 @@ const ROOMS: Record<string, RoomDef> = {
       { x0: -0.8, x1: 2, z0: -3.2, z1: -1.1, h: 2.7 },
       { x0: 7.6, x1: 12.4, z0: -3.2, z1: -1.1, h: 1.3 },
     ],
-    platformMat: 'rocha',
+    platformMat: 'musgo',
     props: [
       model('x1_cog_moita', -5.4, -3.0, 0.8, { y: 0.9 }),
       model('x1_cog_vermelho', -1.6, -3.4, 0.8, { y: 1.8 }),
@@ -159,7 +159,7 @@ const ROOMS: Record<string, RoomDef> = {
 
   x1_casa: {
     id: 'x1_casa', name: 'Casa do Seu Morel', region: 'bosque', music: 'bosque', stage: 'vila',
-    ground: 'scenery/casa/chao_madeira', backdrop: hidden,
+    ground: 'scenery/casa/chao_toco', backdrop: hidden,
     walk: [FLOOR],
     props: [{ sprite: '', model: 'x1_casa_dentro', x: 0, z: 0, pop: 0.02 }],
     npcs: [{ id: MOREL, rig: 'ponto', x: -3.4, z: 0.6, talk: 'x1_morel', face: 1 }],
@@ -415,5 +415,4 @@ export const PACK: ExtraPack = {
 
   hunts: [{ id: 'x1_esporos', title: 'Esporos Soltos', chapter: 1, targets: ['pirilampo', 'tatu_cogumelo'], count: 8, where: 'Vale dos Cogumelos, Chapéus Altos e Lagoa', marcos: 18, folhas: 18 }],
 
-  models: ['x1_cog_vermelho', 'x1_cog_amarelo', 'x1_cog_azul', 'x1_cog_branco', 'x1_cog_moita', 'x1_cog_gigante', 'x1_cog_luz', 'x1_casa_fora', 'x1_casa_dentro'],
 };

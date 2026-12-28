@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { View, moodFor } from '../render/view';
 import { Puppet } from '../render/puppet';
 import { Vfx } from '../render/vfx';
-import { paperSprite, paperGround, paperDecal, asset, PPU, part } from '../render/paper';
+import { paperSprite, paperGround, paperDecal, asset, PPU } from '../render/paper';
+import { halo } from '../render/luz';
 import { ROOMS, type RoomDef, type ObjDef, type PropDef, type Rect, type EnemySpawn } from '../data/rooms';
 import { ENEMIES } from '../data/enemies';
 import { SCRIPTS } from '../data/scripts';
@@ -13,7 +14,7 @@ import { DRESSING } from '../data/dressing';
 import { SEARCHABLE, EMPTY_LINES, lootFor, REGION_TIER, searchReach, SEARCH_RADIUS, searchKey, legacySearchKey } from '../data/search';
 import { STAR_HIDDEN, STAR_TOTAL, STAR_PICKUPS } from '../data/stars';
 import { tr, getLang } from '../core/i18n';
-import { propNode, animatedParts, animateParts, stoneBlock, rockBlock, toon, inked } from '../render/models';
+import { propNode, animatedParts, animateParts, platform } from '../render/props';
 import type { Exit } from '../data/rooms';
 import type { Step } from '../data/script';
 import { RIGS } from '../data/rigs';
@@ -208,26 +209,7 @@ export class World {
     for (const p of props) this.addProp(p);
     for (const p of props) if (p.block) this.blockers.push({ x0: p.x - p.block[0] / 2, x1: p.x + p.block[0] / 2, z0: p.z - p.block[1] / 2, z1: p.z + p.block[1] / 2, ...(p.blockIf ? { while: p.blockIf } : {}) } as Rect);
 
-    // platforms: cardboard boxes with plank tops
-    for (const pf of room.platforms ?? []) {
-      if (room.platformMat === 'rocha') { this.roomGroup.add(rockBlock(pf.x1 - pf.x0, pf.h, pf.z1 - pf.z0, (pf.x0 + pf.x1) / 2, pf.h / 2, (pf.z0 + pf.z1) / 2)); continue; }
-      if (room.platformMat === 'pedra') { this.roomGroup.add(stoneBlock(pf.x1 - pf.x0, pf.h, pf.z1 - pf.z0, (pf.x0 + pf.x1) / 2, pf.h / 2, (pf.z0 + pf.z1) / 2)); continue; }
-      const geo = new THREE.BoxGeometry(pf.x1 - pf.x0, pf.h, pf.z1 - pf.z0);
-      const top = part(room.ground);
-      const tex = top.tex.clone(); tex.needsUpdate = true;
-      tex.repeat.set((pf.x1 - pf.x0) / 26, (pf.z1 - pf.z0) / 10);
-      const mats = [new THREE.MeshStandardMaterial({ color: '#7a5a3c', roughness: 1 }), new THREE.MeshStandardMaterial({ color: '#7a5a3c' }),
-        new THREE.MeshStandardMaterial({ map: tex }), new THREE.MeshStandardMaterial({ color: '#5e4430' }),
-        new THREE.MeshStandardMaterial({ color: '#8d6b47' }), new THREE.MeshStandardMaterial({ color: '#5e4430' })];
-      const m = new THREE.Mesh(geo, mats);
-      m.position.set((pf.x0 + pf.x1) / 2, pf.h / 2, (pf.z0 + pf.z1) / 2);
-      m.castShadow = true; m.receiveShadow = true;
-      this.roomGroup.add(m);
-      // front edge trim in ink
-      const trim = new THREE.Mesh(new THREE.BoxGeometry(pf.x1 - pf.x0 + 0.02, 0.06, 0.06), new THREE.MeshBasicMaterial({ color: '#2a2230' }));
-      trim.position.set((pf.x0 + pf.x1) / 2, pf.h, pf.z1);
-      this.roomGroup.add(trim);
-    }
+    for (const pf of room.platforms ?? []) this.roomGroup.add(platform(room, pf));
 
     // objects
     for (const o of [...room.objects, ...(dress?.objects ?? []), ...(STAR_PICKUPS[room.id] ?? [])]) this.addObject(o);
@@ -421,6 +403,12 @@ export class World {
 
   /** Paper pop-up: pieces stand up from the page when a room opens. */
   private popIn(node: THREE.Object3D, delay: number): void {
+    if (node.userData.scene) { // furniture stands at many depths: it unfolds upwards from the floor instead of turning around one hinge
+      const sy = node.scale.y;
+      node.scale.y = 0.001;
+      void tw.wait(delay * 0.9 + 0.05).then(() => tw.run(0.42, (k) => { node.scale.y = Math.max(0.001, sy * k); }, 'outBack'));
+      return;
+    }
     const rx = node.rotation.x;
     node.rotation.x = rx - Math.PI / 2;
     node.visible = false;
@@ -1508,25 +1496,23 @@ export class World {
 
   /** A cardboard door swings open on its hinge and warm light spills out before the page turns. */
   private async swingDoor(d: Extract<ObjDef, { kind: 'door' }>): Promise<void> {
-    const w = (d.w ?? 1.2) * 0.8, h = Math.min(2.1, w * 1.8);
+    const w = (d.w ?? 1.2) * 0.8, h = w * 1.8;
     const g = new THREE.Group();
     g.position.set(d.x, this.groundAt(d.x, d.z + 0.2), d.z + 0.08);
-    const hole = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: '#24160e' }));
-    hole.position.y = h / 2;
-    const glowMat = new THREE.MeshBasicMaterial({ color: '#ffcf7a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
-    const glow = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.25, h * 0.9), glowMat);
-    glow.position.set(0, h * 0.45, 0.02); glow.rotation.x = -0.6;
+    const hole = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.9, h * 0.94), new THREE.MeshBasicMaterial({ color: '#24160e' }));
+    hole.position.y = h * 0.47;
+    const glow = halo('#ffcf7a', w * 1.1), glowMat = (glow.material as THREE.MeshBasicMaterial).clone();
+    glowMat.opacity = 0; glow.material = glowMat;
+    glow.position.set(0, h * 0.45, 0.04);
     const hinge = new THREE.Group();
     hinge.position.set(-w / 2, 0, 0.03);
-    const panel = inked(new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), toon('#9a6236')), 0.02);
-    panel.position.set(w / 2, h / 2, 0);
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), toon('#e8c15a'));
-    knob.position.set(w * 0.82, h * 0.48, 0.05);
-    hinge.add(panel, knob);
+    const panel = paperSprite('movel/porta', 'main', { anchor: [0, asset('movel/porta').h] });
+    panel.scale.setScalar(w);
+    hinge.add(panel);
     g.add(hole, glow, hinge);
     this.roomGroup.add(g);
     this.player.face(d.x - this.pos.x);
-    await tw.run(0.5, (k) => { hinge.rotation.y = -1.75 * k; glowMat.opacity = 0.75 * k; }, 'outBack');
+    await tw.run(0.5, (k) => { hinge.rotation.y = -1.75 * k; glowMat.opacity = Math.min(1, k); }, 'outBack');
     await wait(0.15);
   }
 

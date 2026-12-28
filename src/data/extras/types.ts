@@ -26,6 +26,4 @@ export interface ExtraPack {
   /** Badges here must be pure stat badges or reuse an existing effect: new effects need engine code. */
   badges?: Record<string, BadgeDef>;
   hunts?: HuntDef[];
-  /** Ids of 3D set pieces built in src/render/extras/capN.ts. */
-  models?: string[];
 }

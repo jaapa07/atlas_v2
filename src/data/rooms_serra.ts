@@ -18,7 +18,7 @@ export const ROOMS_SERRA: Record<string, RoomDef> = {
       { x0: 5, x1: 8, z0: -3.2, z1: -1.1, h: 1.8 },
       { x0: 8, x1: 12.4, z0: -3.2, z1: -1.1, h: 2.7 },
     ],
-    platformMat: 'rocha',
+    platformMat: 'relva',
     props: [
       { sprite: '', model: 'montanha', x: -4, z: -8.5, s: 1.1, pop: 0.02 },
       pine(-10.6, -2.2, 1.1), pine(-6.4, -2.6, 0.95), pine(0.2, -2.4, 1),
@@ -55,7 +55,7 @@ export const ROOMS_SERRA: Record<string, RoomDef> = {
       { x0: 7.5, x1: 9.8, z0: -3.2, z1: -1.1, h: 2.7 },
       { x0: 9.8, x1: 12.4, z0: -3.2, z1: -1.1, h: 3.6 },
     ],
-    platformMat: 'rocha',
+    platformMat: 'relva',
     props: [
       { sprite: '', model: 'montanha', x: -6, z: -8.6, s: 1.25, pop: 0.02 },
       { sprite: `${B}portao_galhos`, id: 'serra_portao', x: 3.2, z: -0.85, s: 0.9, pop: 0.2, parts: ['arch', 'bars'], partIf: { bars: '!serra_portao' }, block: [2.8, 0.4], blockIf: '!serra_portao' },
@@ -93,7 +93,7 @@ export const ROOMS_SERRA: Record<string, RoomDef> = {
     ground, backdrop: sky,
     walk: [MAIN, { x0: -11.4, x1: -7.8, z0: -3.2, z1: -0.6 }],
     platforms: [{ x0: -11.4, x1: -7.8, z0: -3.2, z1: -1.1, h: 0.9 }],
-    platformMat: 'rocha',
+    platformMat: 'relva',
     props: [
       { sprite: '', model: 'observatorio', x: 2.4, z: -4.6, s: 1, pop: 0.05 },
       pine(9.8, -2.2, 1.1), pine(12, -2.4, 0.9), pine(-4.6, -2.6, 0.9),

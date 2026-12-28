@@ -16,6 +16,8 @@ const TAN = Math.tan(THREE.MathUtils.degToRad(CAM.fov / 2));
 const FAR = -9;          // the painted view stands here
 const BACK = -5;         // the floors end here
 const PX = 92;           // pixels of a strip per world unit
+/** Floors that do not look like the land around them. */
+const PAVED = /chao_(praca|rua|largo|estacao|cidade)$/;
 
 type Drift = { id: string; n: number; w: [number, number]; y: [number, number]; z?: number; speed: number; bob?: number; near?: boolean };
 interface Look {
@@ -40,7 +42,7 @@ const BUSHES: [string, number, number][] = [['moita_1', 0.95, 0.05], ['moita_2',
 const FROST: [string, number, number][] = [['cristais_1', 1.35, 0.1], ['neve_1', 0.95, 0.1], ['cristais_2', 1.25, 0.1], ['neve_1', 0.7, 0.05]];
 const REGION: Record<string, Look> = {
   vila: { paint: 0, base: 0.545, zoom: 0.8, terrain: 'terra_vila', bank: 'banco_vila', by: -0.95, drift: CLOUDS, front: ['frente_vila', 'flor_1'] },
-  bosque: { paint: 1, base: 0.7, zoom: 0.86, terrain: 'terra_bosque', bank: 'banco_bosque', by: -0.62, second: 1.25, front: ['frente_bosque'], grow: BUSHES, every: 4.6 },
+  bosque: { paint: 1, base: 0.7, zoom: 0.86, terrain: 'terra_vila', bank: 'banco_bosque', by: -0.62, second: 1.25, front: ['frente_bosque'], grow: BUSHES, every: 4.6 },
   deserto: { paint: 2, base: 0.6, zoom: 0.98, terrain: 'terra_deserto', bank: 'banco_deserto', by: -0.72, drift: [{ id: 'nuvem_g', n: 2, w: [4.4, 6], y: [4.4, 5.4], speed: 0.1 }], grow: [['ruina_1', 1.9, 0.5], ['ruina_2', 1.6, 0.5]], every: 11 },
   cidade: {
     paint: 3, base: 0.6, zoom: 0.92, terrain: 'terra_nuvens', ty: -1.9, bank: 'banco_cidade', by: -2.2, second: 1.2, bz: -6, thick: 0.4,
@@ -50,13 +52,21 @@ const REGION: Record<string, Look> = {
   ferrovia: { paint: 6, base: 0.62, zoom: 0.82, terrain: 'terra_neve', bank: 'banco_neve', by: -0.75, drift: [{ id: 'nuvem_h', n: 2, w: [4, 5.4], y: [4.6, 5.4], speed: 0.2 }], front: ['frente_neve'], grow: FROST, every: 7 },
   espelhos: { paint: 7, base: 0.6, zoom: 0.8, terrain: 'terra_neve', bank: 'banco_neve', by: -0.75, drift: [{ id: 'nuvem_h', n: 1, w: [4, 5.2], y: [4.4, 5.2], speed: 0.09 }], front: ['frente_neve'], grow: FROST, every: 6 },
 };
+/** The mountains: snow far away, forest where one walks. */
+const SERRA: Partial<Look> & { region: string } = { region: 'espelhos', terrain: 'terra_vila', bank: 'banco_bosque', by: -0.62, front: ['frente_bosque'], grow: BUSHES, every: 5 };
 /** Rooms that look at another place than the rest of their region, or from another spot. */
 const ROOM: Record<string, Partial<Look> & { region?: string; pan?: number }> = {
   cais: { terrain: 'terra_mar', bank: undefined, sea: true, base: 0.62, pan: -0.16, thick: 0.34, drift: [{ id: 'veleiro_1', n: 2, w: [1.5, 1.9], y: [0.45, 0.45], speed: 0.14, bob: 0.05 }, { id: 'veleiro_2', n: 1, w: [1.1, 1.1], y: [0.5, 0.5], speed: -0.1, bob: 0.05 }, ...CLOUDS], front: [] },
-  serra_1: { region: 'espelhos', pan: 0.02 }, serra_2: { region: 'espelhos', pan: -0.1 }, serra_3: { region: 'espelhos', pan: 0.12 },
+  serra_1: { ...SERRA, pan: 0.02 }, serra_2: { ...SERRA, pan: -0.1 }, serra_3: { ...SERRA, pan: 0.12 },
 };
 /** Closed rooms: the wall behind the floor, what shows through its openings, or a painting that is the room itself. */
-interface Inside { wall?: string; paint?: number; base?: number; zoom?: number; pan?: number; ride?: number; tint?: string; water?: boolean }
+interface Inside { wall?: string; paint?: number; base?: number; zoom?: number; pan?: number; ride?: number; tint?: string; water?: boolean; house?: boolean; at?: number }
+/** Houses: one long painting folded into the back wall and the two sides. The halls of the castle: a painting centred on the room. */
+const HOUSE: Record<string, string> = {
+  casa_biscoita: 'biscoita', casa_gaspar: 'gaspar', atelie_rabiola: 'rabiola', prefeitura_fole: 'fole', casa_bri: 'bri', x0_moinho: 'moinho', x1_casa: 'cogumelo',
+  x2_relojoaria: 'relojoaria', x4_ensaio: 'ensaio', x5_farol_casa: 'farol', x5_palafita: 'palafita', x6_vagao_correio: 'correio', x7_casa_iglu: 'iglu', x7_lapidacao: 'lapidacao', x8_restauro: 'restauro',
+};
+const HALL: Record<string, Inside> = { castelo_salao: { wall: 'castelo_salao', at: -4.1 }, castelo_torre: { wall: 'castelo_torre', at: -4.1 } };
 const INSIDE: Record<string, (id: string) => Inside | null> = {
   'porao/parede': (id) => ({ wall: /azul/.test(id) ? 'azul' : /ouro/.test(id) ? 'ouro' : 'porao' }),
   'bosque/parede_raiz': () => ({ wall: 'raiz' }),
@@ -69,15 +79,17 @@ const INSIDE: Record<string, (id: string) => Inside | null> = {
   'teatro/fundo_teatro': (id) => /palco|plateia|urdimento|giratorio/.test(id) ? { paint: 4, base: 0.8, zoom: 1.02, pan: 0 } : { wall: 'bastidores' },
   'arquivo/fundo_arquivo': (id) => /trono|saguao|torre|portal|cela/.test(id) ? { paint: 8, base: 0.8, zoom: 1.06 } : { wall: 'estantes' },
 };
-const insideOf = (room: RoomDef): Inside | null => INSIDE[room.backdrop.id.replace('scenery/', '')]?.(room.id) ?? null;
+const insideOf = (room: RoomDef): Inside | null => HOUSE[room.id] ? { wall: `casa_${HOUSE[room.id]}`, house: true } : HALL[room.id] ?? INSIDE[room.backdrop.id.replace('scenery/', '')]?.(room.id) ?? null;
 const WALL = 105;        // pixels of a wall per world unit
+const SIDE = 990;        // pixels of a house's painting that are its side wall (the rest is the back one)
+const HOUSE_BACK = -3.3; // where the back wall of a house stands
 
 const lookOf = (room: RoomDef): (Partial<Look> & Pick<Look, 'paint' | 'base'> & { pan?: number }) | null => {
   const over = ROOM[room.id] ?? {}, look = REGION[over.region ?? room.region];
   return look && /ceu/.test(room.backdrop.id) ? { ...look, ...over } : null;
 };
 /** How thick the sheet of a room's floor is: a single sheet over the land, a real slab over water or clouds. */
-export const floorThickness = (room: RoomDef): number => lookOf(room)?.thick ?? (insideOf(room)?.water ? 0.34 : 0.07);
+export const floorThickness = (room: RoomDef): number => { const look = lookOf(room); return look ? look.thick ?? 0.004 : insideOf(room)?.water ? 0.34 : 0.004; };
 
 function rng(seed: string): () => number {
   let h = 2166136261;
@@ -133,23 +145,40 @@ export class Vista {
 
   private indoors(look: Inside | null): void {
     const room = this.room, tall = room.platforms?.length ? 1.3 : 1;
-    // the floor carries on in the dark past its edges (over water in the sea caves)
+    // the floor carries on past its edges and fades into the dark (in the sea caves there is water around it instead)
     const own = !look?.water, id = own ? room.ground : 'plates/kit/terra_mar', q = part(id), a = asset(id);
     q.tex.wrapS = q.tex.wrapT = THREE.MirroredRepeatWrapping;
-    const tw = own ? a.w / PPU : a.w / 77, th = own ? a.h / PPU : a.h / 77, g = new THREE.PlaneGeometry(78, 15), uv = g.attributes.uv as THREE.BufferAttribute;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 + (uv.getX(i) - 0.5) * 78 / tw, 1 - (1 - uv.getY(i)) * 15 / th);
-    const land = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: q.tex, color: own ? '#b2adb0' : '#8fb4be' }));
+    const tw = own ? a.w / PPU : a.w / 77, th = own ? a.h / PPU : a.h / 77, g = new THREE.PlaneGeometry(78, 15, 39, 15), uv = g.attributes.uv as THREE.BufferAttribute;
+    const at = g.attributes.position as THREE.BufferAttribute, shade = new Float32Array(at.count * 3);
+    for (let i = 0; i < uv.count; i++) {
+      uv.setXY(i, 0.5 + (uv.getX(i) - 0.5) * 78 / tw, 1 - (1 - uv.getY(i)) * 15 / th);
+      const past = Math.max(Math.abs(at.getX(i)) - 13, BACK + 7.5 - at.getY(i) - 5, 0);
+      shade.fill(own ? Math.max(0.42, 1 - past * 0.24) : 1, i * 3, i * 3 + 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(shade, 3));
+    const land = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: q.tex, color: own ? '#ffffff' : '#8fb4be', vertexColors: true }));
     land.rotation.x = -Math.PI / 2; land.receiveShadow = true;
-    this.add(land, 0, own ? -0.075 : -0.34, BACK + 7.5, 0, 0);
+    this.add(land, 0, own ? -0.006 : -0.34, BACK + 7.5, 0, 0);
     if (!look) return;
     if (look.paint !== undefined) this.view(look.paint, look.base ?? 0.6, look.zoom ?? 1, look.pan ?? (rng(room.id)() - 0.5) * 0.3, look.ride, look.tint);
     if (look.wall) {
-      const p = part(`plates/parede/${look.wall}`), w = p.w / WALL * tall, h = p.h / WALL * tall;
+      const p = part(`plates/parede/${look.wall}`), k = look.house || look.at !== undefined ? 1 : tall, w = p.w / WALL * k, h = p.h / WALL * k;
       p.tex.wrapS = THREE.MirroredRepeatWrapping;
       // the wall has its own painted lamps; the candles of the room still warm it
-      const m = new THREE.Mesh(strip(60, h, w, 0.5 - 60 / w / 2 + (rng(room.id)() < 0.5 ? 0 : 1)), new THREE.MeshLambertMaterial({ map: p.tex, color: '#8f8a86', emissive: '#ffffff', emissiveMap: p.tex, emissiveIntensity: 0.62, transparent: look.paint !== undefined, fog: false }));
-      m.renderOrder = -9;
-      this.add(m, 0, h / 2 - (look.water ? 0.42 : 0.09), BACK - 0.03, 0, 0);
+      const wall = (geo: THREE.PlaneGeometry, x: number, y: number, z: number, turn = 0, dim = 1): void => {
+        const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: p.tex, color: new THREE.Color('#8f8a86').multiplyScalar(dim), emissive: '#ffffff', emissiveMap: p.tex, emissiveIntensity: 0.62 * dim, transparent: look.paint !== undefined, fog: false }));
+        m.renderOrder = -9; m.rotation.y = turn; m.receiveShadow = !!look.house || look.at !== undefined;
+        this.add(m, x, y, z, 0, 0);
+      };
+      const y = h / 2 - 0.04;
+      if (look.house) {
+        const back = (p.w - SIDE) / WALL, side = SIDE / WALL, f = SIDE / p.w;
+        const cut = (len: number, u0: number, u1: number): THREE.PlaneGeometry => { const g = new THREE.PlaneGeometry(len, h), uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setX(i, u0 + uv.getX(i) * (u1 - u0)); return g; };
+        wall(cut(back, f, 1), 0, y, HOUSE_BACK);
+        wall(cut(side, 0, f), -back / 2, y, HOUSE_BACK + side / 2, Math.PI / 2, 0.86);
+        wall(cut(side, f, 0), back / 2, y, HOUSE_BACK + side / 2, -Math.PI / 2, 0.86);
+      } else if (look.at !== undefined) wall(strip(48, h, w, 0.5 - 48 / w / 2), 0, y, look.at);
+      else wall(strip(60, h, w, 0.5 - 60 / w / 2 + (rng(room.id)() < 0.5 ? 0 : 1)), 0, h / 2 - (look.water ? 0.42 : 0.09), BACK - 0.03);
     }
   }
 
@@ -165,7 +194,15 @@ export class Vista {
       for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 70 / tw + r(), uv.getY(i) * d / th);
       const land = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t.tex }));
       land.rotation.x = -Math.PI / 2; land.receiveShadow = true;
-      this.add(land, 0, look.ty ?? (look.thick ? -0.34 : -0.075), FAR + d / 2 - 0.3, 0, 0);
+      this.add(land, 0, look.ty ?? (look.thick ? -0.34 : -0.006), FAR + d / 2 - 0.3, 0, 0);
+      // where stones end in a meadow (or in the snow) a border grows over the straight cut
+      const edge = PAVED.test(this.room.ground) && !look.thick ? look.terrain === 'terra_neve' ? 'beira_neve' : 'beira_relva' : null;
+      if (edge) {
+        const e = part(`plates/degrau/${edge}`), eh = e.h / 130, ew = e.w / 130;
+        e.tex.wrapS = THREE.RepeatWrapping;
+        const m = new THREE.Mesh(strip(64, eh, ew, r()), new THREE.MeshLambertMaterial({ map: e.tex, alphaTest: 0.45, alphaToCoverage: true }));
+        this.add(m, 0, eh / 2 - 0.03, 5.02, 0, 0);
+      }
     }
     // --- the strip that joins floor and painting
     if (look.bank) {

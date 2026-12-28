@@ -155,7 +155,7 @@ export const ROOMS_DESERTO: Record<string, RoomDef> = {
     id: 'piramide_1', name: 'Pirâmide — Galeria das Ampulhetas', region: 'deserto', music: 'piramide', stage: 'deserto', dark: true,
     ground: `${D}chao_piramide`, backdrop: wall,
     walk: [MAIN, { x0: 7.6, x1: 12.4, z0: -3.2, z1: -1.1 }],
-    platforms: [{ x0: 7.6, x1: 12.4, z0: -3.2, z1: -1.1, h: 1.3 }],
+    platforms: [{ x0: 7.6, x1: 12.4, z0: -3.2, z1: -1.1, h: 1.3 }], platformMat: 'piramide',
     props: [
       { sprite: `${D}coluna`, x: -10, z: -3.4, s: 1.1, pop: 0.05 },
       { sprite: `${D}coluna`, x: -4, z: -3.4, s: 1.1, pop: 0.1 },

@@ -157,7 +157,7 @@ export const ROOMS_CIDADE: Record<string, RoomDef> = {
     id: 'torre_1', name: 'Torre dos Ventos — Escadaria', region: 'cidade', music: 'torre', stage: 'cidade',
     ground: `${C}chao_ilhas`, backdrop: sky,
     walk: [...ISLANDS, { x0: 7.6, x1: 12.4, z0: -3.2, z1: -1.1 }],
-    platforms: [{ x0: 7.6, x1: 12.4, z0: -3.2, z1: -1.1, h: 1.3 }],
+    platforms: [{ x0: 7.6, x1: 12.4, z0: -3.2, z1: -1.1, h: 1.3 }], platformMat: 'castelo',
     props: [
       { sprite: `${C}torre_vento`, x: -9, z: -3.8, s: 0.8, pop: 0.05 },
       { sprite: `${C}torre_vento`, x: 10, z: -4.2, s: 0.9, y: 1.3, pop: 0.1 },
@@ -230,6 +230,7 @@ export const ROOMS_CIDADE: Record<string, RoomDef> = {
     id: 'telhados', name: 'Telhados do Varal', region: 'cidade', music: 'cidade', stage: 'cidade',
     ground: `${C}chao_ilhas`, backdrop: sky,
     walk: [...ISLANDS, { x0: -12.4, x1: -4.4, z0: -3.2, z1: -0.6 }],
+    platformMat: 'telhado',
     platforms: [
       { x0: -7, x1: -4.4, z0: -3.2, z1: -1.1, h: 0.9 },
       { x0: -9.6, x1: -7, z0: -3.2, z1: -1.1, h: 1.8 },

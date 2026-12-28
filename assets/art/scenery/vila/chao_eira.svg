@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4160 1600" data-atlas="border:0;grain:1;scale:0.5">
+<!-- Eira do moinho: anéis de pedra no meio do gramado, palha e um feixe de trigo. Pintado em assets/pisos (tools/pisos.py); aqui ficam só o tamanho e o recorte. -->
+<path id="outline" d="M0 20 L4160 20 L4160 1600 L0 1600 Z" fill="#6ba94e"/>
+</svg>

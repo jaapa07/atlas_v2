@@ -226,6 +226,28 @@ def _(t):
         t.sh(np.concatenate([[(-10, -30)], np.stack([x, 22 - k + 7 * np.sin(x / 41 + k * 0.2) + 5 * np.sin(x / 17)], 1), [(810, -30)]]), c, 4 + k, 5 if k == 0 else 2, grain='areia')
 
 
+# ------------------------------------------------------------------ strips that stand on the front edge of a floor
+
+@dg('beira_relva', 800, 52, True)
+def _(t):
+    r = np.random.default_rng(7)
+    for k, (n, l, pal) in enumerate(((230, 34, ['#2f6f34', '#3a7d3a', '#2a6432']), (260, 27, ['#4f9a3f', '#5aa648', '#3f8436']), (240, 20, ['#6fb84e', '#8ac85a', '#a4d56a']))):
+        t.leaf(np.stack([r.uniform(-6, 806, n), np.full(n, 55.0)], 1), l + 0.0, -np.pi / 2 + r.normal(0, 0.42, n), 6.4 - k * 0.6, pal, 3 + k)
+    for i in range(11):
+        x, y = 36 + i * 74 + r.uniform(-20, 20), r.uniform(20, 30)
+        for a in np.arange(5) * 2 * np.pi / 5:
+            t.el(x + np.cos(a) * 4.4, y + np.sin(a) * 4.4, 3.4, 3.4, ['#fff7ea', '#ffe07a', '#f4b6cf', '#c9b5f0'][i % 4], i, 0.8)
+        t.el(x, y, 2.6, 2.6, '#f3b93f', 3, 0.6)
+
+
+@dg('beira_neve', 800, 46, True)
+def _(t):
+    x = np.linspace(-10, 810, 100)
+    for k, (h, c) in enumerate(((30, '#b9d2ee'), (23, '#dbe9f8'), (15, '#ffffff'))):
+        y = 48 - h - (7 - k) * np.sin(x / (47 - k * 9) + k * 2) - 4 * np.sin(x / 17 + k)
+        t.sh(np.concatenate([np.stack([x, y], 1), [(810, 60), (-10, 60)]]), c, 4 + k, 4 - k, grain='neve')
+
+
 # ------------------------------------------------------------------ upper sides
 
 @dg('topo_caixa', 480, 210)

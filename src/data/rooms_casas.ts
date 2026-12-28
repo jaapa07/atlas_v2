@@ -9,7 +9,7 @@ const hidden = { id: 'scenery/castelo/fundo_salao', z: -8, w: 44, y: -0.4 };
 export const ROOMS_CASAS: Record<string, RoomDef> = {
   casa_biscoita: {
     id: 'casa_biscoita', name: 'Casa da Dona Biscoita', region: 'vila', music: 'vila', stage: 'vila',
-    ground: 'scenery/casa/chao_madeira', backdrop: hidden,
+    ground: 'scenery/casa/chao_ladrilho', backdrop: hidden,
     walk: [FLOOR],
     props: [
       { sprite: '', model: 'casa_biscoita', id: 'casa_biscoita_set', x: 0, z: 0, pop: 0.02, fireIf: '!lareira_apagada || receita_ok' },
@@ -39,7 +39,7 @@ export const ROOMS_CASAS: Record<string, RoomDef> = {
 
   casa_gaspar: {
     id: 'casa_gaspar', name: 'Cabana do Seu Gaspar', region: 'vila', music: 'vila', stage: 'vila',
-    ground: 'scenery/casa/chao_madeira', backdrop: hidden,
+    ground: 'scenery/casa/chao_conves', backdrop: hidden,
     walk: [FLOOR],
     props: [
       { sprite: '', model: 'casa_gaspar', x: 0, z: 0, pop: 0.02 },
@@ -71,7 +71,7 @@ export const ROOMS_CASAS: Record<string, RoomDef> = {
 
   atelie_rabiola: {
     id: 'atelie_rabiola', name: 'Ateliê de Pipas da Rabiola', region: 'cidade', music: 'cidade', stage: 'cidade',
-    ground: 'scenery/casa/chao_madeira', backdrop: hidden,
+    ground: 'scenery/casa/chao_pinho', backdrop: hidden,
     walk: [FLOOR],
     props: [{ sprite: '', model: 'atelie_rabiola', x: 0, z: 0, pop: 0.02 }],
     npcs: [],
@@ -99,7 +99,7 @@ export const ROOMS_CASAS: Record<string, RoomDef> = {
 
   prefeitura_fole: {
     id: 'prefeitura_fole', name: 'Prefeitura dos Ventos', region: 'cidade', music: 'cidade', stage: 'cidade',
-    ground: 'scenery/casa/chao_madeira', backdrop: hidden,
+    ground: 'scenery/casa/chao_marmore', backdrop: hidden,
     walk: [FLOOR],
     props: [{ sprite: '', model: 'prefeitura_fole', x: 0, z: 0, pop: 0.02 }],
     npcs: [],

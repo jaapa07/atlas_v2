@@ -12,4 +12,3 @@ import { PACK as P8 } from './cap8';
 import { PACK as CONV } from './convidados';
 
 export const EXTRAS: ExtraPack[] = [P0, P1, P2, P3, P4, P5, P6, P7, P8, CONV];
-export const EXTRA_MODEL_IDS: string[] = EXTRAS.flatMap((p) => p.models ?? []);

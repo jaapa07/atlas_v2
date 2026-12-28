@@ -88,7 +88,7 @@ export const ROOMS_CASTELO: Record<string, RoomDef> = {
     ground: `${C}chao_castelo`, backdrop: { id: `${C}fundo_torre`, z: -5, w: 44, y: -0.4 },
     walk: [MAIN, { x0: 7.6, x1: 12.4, z0: -3.2, z1: -1.1 }],
     platforms: [{ x0: 7.6, x1: 12.4, z0: -3.2, z1: -1.1, h: 1.3 }],
-    platformMat: 'pedra',
+    platformMat: 'castelo',
     props: [
       { sprite: '', model: 'torre_castelo', x: 0, z: 0, pop: 0.02 },
       { sprite: `${C}armadura`, x: -10.6, z: -2.2, s: 1.05, block: [0.9, 0.6], pop: 0.1 },

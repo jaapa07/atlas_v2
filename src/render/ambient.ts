@@ -34,8 +34,8 @@ export const AMBIENT: Record<string, Preset> = {
 /** Which paper bits float in a room, from its ground texture. */
 export function ambientFor(ground: string): string | null {
   const g = ground.split('/').pop() ?? '';
-  if (/chao_(cais|praca|rua|largo)$/.test(g)) return 'petalas';
-  if (/chao_(porao|camara|madeira|castelo|piramide)$/.test(g)) return 'poeira';
+  if (/chao_(cais|praca|rua|largo|eira)$/.test(g)) return 'petalas';
+  if (/chao_(porao|camara|madeira|castelo|piramide|ladrilho|conves|pinho|marmore|laje|toco|parquet|mogno)$/.test(g)) return 'poeira';
   if (/chao_(trilha|aldeia|lagoa)$/.test(g)) return 'folhas';
   if (/chao_raiz$/.test(g)) return 'esporos';
   if (/chao_(dunas|oasis)$/.test(g)) return 'areia';
@@ -45,7 +45,7 @@ export function ambientFor(ground: string): string | null {
   if (/chao_gruta$/.test(g)) return 'bolhas';
   if (/chao_(estacao|tunel|vagao)$/.test(g)) return 'fuligem';
   if (/chao_neve$/.test(g)) return 'neve';
-  if (/chao_salao$/.test(g)) return 'cristal';
+  if (/chao_(salao|gelo)$/.test(g)) return 'cristal';
   if (/chao_arquivo/.test(g)) return 'papel';
   return null;
 }

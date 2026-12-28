@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOMS } from '../src/data/rooms';
-import { hasModelId } from '../src/data/model_ids';
+import { CENAS } from '../src/data/cenas';
 import { RIGS } from '../src/data/rigs';
 import { CLIPS } from '../src/data/anims';
 import { SCRIPTS } from '../src/data/scripts';
@@ -92,7 +92,7 @@ for (const [id, room] of Object.entries(ROOMS)) {
   if (!MUSIC.has(room.music)) err(`${w}: música ${room.music} ausente`);
   const groundSvg = join(ROOT, 'assets/art', `${room.ground}.svg`);
   if (!existsSync(groundSvg) || !readFileSync(groundSvg, 'utf8').includes('id="outline"')) err(`${w}: chão sem #outline`);
-  for (const p of room.props) { if (p.model) { if (!hasModelId(p.model)) err(`${w}: modelo ${p.model} não existe`); continue; } for (const part of p.parts ?? ['main']) need(p.sprite, part, `${w} prop`); }
+  for (const p of room.props) { if (p.model) { const c = CENAS[p.model]; if (!c) err(`${w}: cena ${p.model} não existe`); for (const q of c?.p ?? []) need(`movel/${q.id}`, 'main', `cena ${p.model}`); continue; } for (const part of p.parts ?? ['main']) need(p.sprite, part, `${w} prop`); }
   const actors = new Map<string, string>();
   for (const n of room.npcs) { if (!RIGS[n.rig]) err(`${w}: rig ${n.rig}`); actors.set(n.id, n.rig); referenced.add(n.talk); }
   for (const e of room.enemies) for (const p of e.party) if (!ENEMIES[p]) err(`${w}: inimigo ${p}`);
