@@ -237,6 +237,8 @@ export class Puppet {
     }).then(() => { this.turning = false; });
   }
 
+  /** How high the figure reaches above its root, in world units. */
+  get tall(): number { return this.rig.height * this.root.scale.y; }
   /** How wide the shadow at the feet is, in world units. */
   get stance(): number {
     const still = stillOf(this.id);

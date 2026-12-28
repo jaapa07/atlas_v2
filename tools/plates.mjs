@@ -62,8 +62,8 @@ for(const [id,{w,h,m:edge}] of Object.entries(read('assets/plates/traje/trajes.j
 fs.copyFileSync('assets/plates/traje/'+id+'.webp','public/gen/plate-traje-'+id+'.webp')
 m.assets['traje/'+id]={w,h,parts:{main:{file:'plate-traje-'+id+'.webp',x:-edge,y:-edge,w,h}}}
 }
-// Ready-made pieces: the paintings enlarged by super-resolution (hd), cut-outs taken from them (kit), walls, the open book of the battles (palco) and the platforms (degrau).
-for(const dir of ['hd','kit','parede','palco','degrau']){
+// Ready-made pieces: the paintings enlarged by super-resolution (hd), cut-outs taken from them (kit), walls, the open book of the battles (palco), the platforms (degrau), the frames of the menus (ui) and the photos of the places (postal).
+for(const dir of ['hd','kit','parede','palco','degrau','ui','postal']){
 const from='assets/plates/'+dir
 if(!fs.existsSync(from))continue
 for(const f of fs.readdirSync(from).sort()){

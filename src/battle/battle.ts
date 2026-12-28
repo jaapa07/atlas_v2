@@ -1,5 +1,6 @@
 /** Turn-based battle staged on the open Atlas: pop-up backdrop, marginalia audience, action commands. */
 import {rigPortrait} from '../ui/gallery';
+import { portrait } from '../ui/retrato';
 import {ROOMS} from '../data/rooms';
 import * as THREE from 'three';
 import { RIGS } from '../data/rigs';
@@ -233,7 +234,7 @@ export class Battle {
 
   private refreshTag(f: Foe): void {
     const known = game.state.bestiary.includes(f.def.id) || this.examined.has(f.def.id);
-    const pips = known ? `<span class="hp">${f.hp}/${f.maxHp}</span><span class="hpbar"><i style="width:${(f.hp / f.maxHp) * 100}%"></i></span>` : '<span class="hp">?</span>';
+    const pips = known ? `<span class="hpbar"><i style="width:${(f.hp / f.maxHp) * 100}%"></i><b>${f.hp}/${f.maxHp}</b></span>` : '<span class="hpbar nada"><b>?</b></span>';
     const st = [f.inked ? 'Manchado' : '', f.crumpled ? 'Amassado' : '', f.flipped ? 'Virado' : '', f.grounded && f.def.flying ? 'No chão' : '', f.armor ? `Armadura ${f.armor}` : '', f.def.id === 'guardiao_casca' ? (f.open ? 'Casca aberta!' : 'Casca 3') : '', f.charged ? 'Aceso' : '', f.measured ? 'Medindo' : '', f.cracked ? 'Vidro trincado' : '', f.blind ? 'Cego' : '', f.defDown ? `Defesa −${f.defDown}` : '', f.def.clocks ? (f.open ? 'Sem defesa!' : `Relógios ${f.clocks}/3`) : '', f.def.beat ? (f.high ? 'Plataforma alta' : 'Plataforma baixa') : '', f.face === 'riso' ? 'Riso: espinhos' : f.face === 'pranto' ? 'Pranto: lágrimas' : '', f.def.id === 'leviata' ? (this.tide === 'boss' ? 'Submerso: sem defesa' : 'Fora d\'água') : '', f.def.id === 'mata_borrao' ? 'Bebe tinta' : '', f.def.id === 'cofre' ? (f.armor ? `Trancado ${3 - f.armor}/3` : 'Porta aberta!') : '', f.phases ? `Vagões ${f.phases}` : '', f.def.id === 'ieti' ? (f.armor ? 'Casaco de neve 2' : 'Sem casaco!') : '', f.def.id === 'espelho_falante' ? 'Devolve a Pena' : '', f.def.id === 'encadernador' ? ['', f.armor ? `Capa ${f.armor}` : 'Sem capa', 'Costura', 'Página em branco'][this.binderPhase] : ''].filter(Boolean).join(' · ');
     const elite = f.elite ? `<span class="el"><b>Elite</b> · <b>${ELITE_INFO[f.elite].name}</b> · <i>${ELITE_INFO[f.elite].desc}</i></span>` : '';
     f.tag.innerHTML = `${this.intentHtml(f)}<span class="nm">${f.def.name}</span>${elite}${pips}${st ? `<span class="st">${st}</span>` : ''}`;
@@ -389,6 +390,7 @@ export class Battle {
     }
     c.lookAt(this.lookCur.lerp(this.camGoal.look, Math.min(1, dt * 3)));
     // name tags under the foes, never one over another
+    const floor = this.cards ? this.cards.offsetTop - 12 : Infinity;   // nor behind the cards
     const placed: { x: number; y: number; w: number; h: number }[] = [], foot = this.low() ? at(0, -0.1, 0.2) : at(0, -0.25, 0.6);
     for (const f of [...this.foes].sort((a, b) => a.p.root.position.z - b.p.root.position.z)) {
       const on = f.alive && f.p.root.visible;
@@ -396,6 +398,7 @@ export class Battle {
       if (!on) continue;
       const s = this.screen(f.p.root.position.clone().add(foot)), w = f.tag.offsetWidth, h = f.tag.offsetHeight;
       for (const q of placed) if (Math.abs(q.x - s.x) < (q.w + w) / 2 + 4 && s.y < q.y + q.h && s.y + h > q.y) s.y = q.y + q.h + 3;
+      s.y = Math.min(s.y, floor - h);
       placed.push({ ...s, w, h });
       f.tag.style.left = `${s.x}px`; f.tag.style.top = `${s.y}px`;
     }
@@ -656,7 +659,7 @@ export class Battle {
     if (key === 'tecnicas') {
       const list: MenuItem<string>[] = [
         ...techs.map((id) => { const t = TECHNIQUES[id]; return { label: t.name, value: id, icon: t.icon, right: `${techVigor() || techCost(t.cost)}`, rightIcon: techVigor() ? 'vigor' : 'tinta', desc: t.desc, disabled: st.tinta < techCost(t.cost) || (techVigor() > 0 && st.vigor <= techVigor()) }; }),
-        ...atlas.map((t) => ({ label: t.name, value: `atlas:${t.id}`, icon: 'selos', right: 'Margem', desc: t.desc, disabled: this.meter < 100 })),
+        ...atlas.map((t) => ({ label: t.name, value: `atlas:${t.id}`, icon: 'atlas', right: 'Margem', desc: t.desc, disabled: this.meter < 100 })),
       ];
       const id = await menu(list, { title: 'Técnicas', cls: 'menu-battle' });
       if (!id) return null;
@@ -687,10 +690,11 @@ export class Battle {
     return null;
   }
 
-  /** Folded cards fanned around Tomo. */
+  private cards: HTMLElement | null = null;
+  /** The hand of command cards. */
   private radial(cards: { label: string; ic: string; desc: string; tail?: string; off: boolean }[]): Promise<number | null> {
     return new Promise((resolve) => {
-      const box = el('div', 'radial');
+      const box = this.cards = el('div', 'radial');
       const desc = el('div', 'radial-desc');
       const els = cards.map((c, i) => {
         const b = el('button', `rcard ${c.off ? 'off' : ''}`, `${icon(c.ic)}<span>${c.label}</span>`);
@@ -704,7 +708,7 @@ export class Battle {
       box.appendChild(desc);
       let idx = Math.max(0, cards.findIndex((c) => !c.off));
       const render = (): void => { els.forEach((b, i) => b.classList.toggle('on', i === idx)); desc.innerHTML = markup(cards[idx].desc) + (cards[idx].tail ? ` ${markup(cards[idx].tail!)}` : ''); };
-      const choose = (): void => { if (cards[idx].off) { sfx('erro'); return; } sfx('ui_ok'); ui.pop(layer); resolve(idx); };
+      const choose = (): void => { if (cards[idx].off) { sfx('erro'); return; } sfx('ui_ok'); this.cards = null; ui.pop(layer); resolve(idx); };
       const layer: Layer = {
         blocking: true, el: box,
         update: () => {
@@ -722,14 +726,15 @@ export class Battle {
   private target(list: Foe[], why: string): Promise<Foe | null> {
     if (!list.length) return Promise.resolve(null);
     return new Promise((resolve) => {
-      const arrow = el('div', 'target-pin', `${icon('alvo')}<span></span>`);
+      const arrow = el('div', 'target-pin', '<span></span><svg viewBox="0 0 44 54" aria-hidden="true"><path class="s" d="M14 5H30V25H41L22 50L3 25H14Z"/><path class="c" d="M14 5H30V25H41L22 50L3 25H14Z"/><path class="l" d="M18.5 9V29H12.5"/></svg>');
       const lbl = arrow.querySelector('span') as HTMLElement;
       let idx = 0;
       const sorted = [...list].sort((a, b) => a.home.x - b.home.x);
       const render = (): void => {
         const f = sorted[idx];
-        const s = this.screen(f.p.root.position.clone().add(new THREE.Vector3(0, (f.def.flying && !f.grounded ? 0.4 : 0) + (f.def.boss ? 2.6 : 1.4), 0)));
-        arrow.style.left = `${s.x}px`; arrow.style.top = `${s.y}px`;
+        const s = this.screen(f.p.root.position.clone().add(new THREE.Vector3(0, f.p.tall + 0.12, 0)));
+        arrow.style.left = `${s.x}px`; arrow.style.top = `${Math.max(96, s.y)}px`;
+        for (const x of this.foes) x.tag.classList.toggle('alvo', x === f);
         lbl.textContent = f.def.name;
       };
       const layer: Layer = {
@@ -737,12 +742,13 @@ export class Battle {
         update: () => {
           if (input.pressed('left') || input.pressed('up')) { idx = (idx - 1 + sorted.length) % sorted.length; sfx('ui_move'); }
           else if (input.pressed('right') || input.pressed('down')) { idx = (idx + 1) % sorted.length; sfx('ui_move'); }
-          else if (input.pressed('a')) { sfx('ui_ok'); ui.pop(layer); resolve(sorted[idx]); return; }
-          else if (input.pressed('b')) { sfx('ui_back'); ui.pop(layer); resolve(null); return; }
+          else if (input.pressed('a')) { sfx('ui_ok'); done(sorted[idx]); return; }
+          else if (input.pressed('b')) { sfx('ui_back'); done(null); return; }
           render();
         },
       };
-      arrow.addEventListener('click', () => { ui.pop(layer); resolve(sorted[idx]); });
+      const done = (f: Foe | null): void => { ui.pop(layer); for (const x of this.foes) x.tag.classList.remove('alvo'); resolve(f); };
+      arrow.addEventListener('click', () => done(sorted[idx]));
       void why;
       ui.push(layer);
       input.consume();
@@ -756,6 +762,7 @@ export class Battle {
     this.examined.add(f.def.id);
     this.foes.forEach((x) => this.refreshTag(x));
     const box = el('div', 'catalog-card', `<div class="cc-title">${f.def.name}</div><div class="cc-stats"><span>${icon('vigor')} ${f.maxHp}</span><span>Ataque ${f.def.atk}</span><span>Defesa ${f.def.def}</span></div><p>${markup(f.def.card)}</p>`);
+    const photo = el('div', 'cc-foto'); photo.appendChild(portrait(f.def.rig)); box.prepend(photo);
     this.layer.appendChild(box);
     sfx('ui_page');
     await say('rosinha', 'rosinha', f.def.examine, 'neutral', this.above(this.ros.root, 0.9), (on) => this.ros.talk(on));
@@ -1171,12 +1178,25 @@ export class Battle {
 
   // ================================================================== damage
 
+  /** What is being said over each one, newest last: a new slip pushes the older ones up. */
+  private slips = new Map<THREE.Object3D, HTMLElement[]>();
+  /** Until when the big stamp of a perfect blow is over someone, and how high it reaches: slips go above it. */
+  private stamped = new Map<THREE.Object3D, { until: number; top: number }>();
+  /** Figures jump out beside the body (healing over the head); words come as slips of paper, one above the other. */
   private numberAt(o: THREE.Object3D, text: string, cls: string): void {
-    const s = this.screen(o.position.clone().add(new THREE.Vector3(0, 1.8, 0)));
-    const n = el('div', `dmg ${cls}`, text);
-    n.style.left = `${s.x}px`; n.style.top = `${s.y}px`;
+    const foe = this.foes.find((f) => f.p.root === o), tall = foe ? foe.p.tall : 1.75, figure = /^[+−-]?\d+$/.test(text), beside = figure && cls !== 'heal' && cls !== 'ink';
+    const at = beside ? new THREE.Vector3((foe ? 1 : -1) * Math.min(0.95, 0.42 + tall * 0.2), Math.min(1.75, tall * 0.72), 0) : new THREE.Vector3(0, tall + (foe ? 0.25 : 0.35), 0);
+    const st = this.stamped.get(o);
+    if (!beside && st && performance.now() < st.until) at.y = Math.max(at.y, st.top);
+    const s = this.screen(o.position.clone().add(at)), n = el('div', `dmg ${figure ? 'num' : 'dito'} ${cls}`, text);
+    n.style.left = `${Math.max(70, Math.min(ui.root.clientWidth - 70, s.x))}px`; n.style.top = `${Math.max(84, s.y)}px`;
     this.layer.appendChild(n);
-    setTimeout(() => n.remove(), 1200);
+    if (!beside) {
+      const all = (this.slips.get(o) ?? []).filter((e) => e.isConnected);
+      all.push(n); this.slips.set(o, all);
+      all.forEach((e, i) => e.style.setProperty('--l', String(all.length - 1 - i)));
+    }
+    setTimeout(() => n.remove(), figure ? 1200 : 1500);
   }
   private number(f: Foe, text: string, cls = ''): void { this.numberAt(f.p.root, text, cls); }
 
@@ -1229,7 +1249,7 @@ export class Battle {
       this.numberAt(this.tomo.root,'Dupla!','ink');
     }
     const dmg = rules.damageToFoe(base, baseDef + extraDef, f.armor, { pierce: o.noDef, flipped: !!f.flipped });
-    if (grade === 'exato') { this.vfx.spawn('exato', at.clone().add(new THREE.Vector3(0, 0.8, 0))); this.vfx.spawn('dourados', at); sfx('exato'); if (!o.noMeter) this.addMeter(rules.meterGain.exato); }
+    if (grade === 'exato') { this.stamped.set(f.p.root, { until: performance.now() + 900, top: at.y - f.p.root.position.y + 1.5 }); this.vfx.spawn('exato', at.clone().add(new THREE.Vector3(0, 0.8, 0))); this.vfx.spawn('dourados', at); sfx('exato'); if (!o.noMeter) this.addMeter(rules.meterGain.exato); }
     else if (grade === 'ok') { if (!o.noMeter) this.addMeter(rules.meterGain.ok); }
     this.vfx.spawn('acerto', at);
     if (dmg > 0) this.vfx.spawn('pof', at.clone().add(new THREE.Vector3(0.3, 0.6, 0)), { scale: 0.8 });
@@ -2267,7 +2287,8 @@ export class Battle {
     if (!game.state.bestiary.includes(f.def.id)) game.state.bestiary.push(f.def.id);
     unlockBeast(f.def.id);
     this.refreshTag(f);
-    const title = el('div', 'boss-title', `<div class="bt-paper"><span>${f.def.name}</span><small>${BOSS_TITLES[f.def.id] ?? ''}</small></div>`);
+    const title = el('div', 'boss-title', `<div class="bt-faixa"><i class="bt-ponta"></i><i class="bt-ponta dir"></i><div class="bt-corpo"><div class="bt-texto"><span>${f.def.name}</span><small>${BOSS_TITLES[f.def.id] ?? ''}</small></div></div></div>`);
+    title.querySelector('.bt-corpo')!.prepend(portrait(f.def.rig));
     this.layer.appendChild(title);
     sfx('chefe_titulo');
     this.cheer();
@@ -2319,7 +2340,7 @@ export class Battle {
 
   private cutIn(id:string,name:string):void {
     if(game.options.reduceShake)return;
-    const plate=el('div','cut-in',rigPortrait(id,117,false,game.state.stats.nivel,game.state.flags.wearing,'hit')+'<b>'+name+'</b>');
+    const plate=el('div','cut-in',rigPortrait(id,216,false,game.state.stats.nivel,game.state.flags.wearing,id==='tomo'?'hit':id+'-act')+'<b>'+name+'</b>');
     this.layer.append(plate);setTimeout(()=>plate.remove(),760);
   }
 
@@ -2351,7 +2372,7 @@ export class Battle {
     const hunt = recordKills(this.foes.map((f) => f.def.id));
     for (const d of drops) game.state.items[d] = (game.state.items[d] ?? 0) + 1;
     hud.refresh();
-    const box = el('div', 'victory-card', `<div class="vc-title">Vitória!</div>
+    const box = el('div', 'victory-card', `<div class="vc-faixa"><i class="bt-ponta"></i><i class="bt-ponta dir"></i><div class="vc-title">Vitória!</div></div><div class="vc-corpo">
       <div class="battle-tally"><span>${this.turn} ${this.turn===1?'turno':'turnos'}</span><span>${this.totalDamage} de dano</span><span>${this.hitsExact} ${this.hitsExact===1?'exato':'exatos'}</span><span>${this.combos} ${this.combos===1?'dupla':'duplas'}</span></div>
       <div class="vc-row">${icon('marcos')} <b>+${marcos}</b> Marcos${marcos === 0 ? ' <small>(fácil demais para você)</small>' : ''}</div>
       <div class="vc-row">${icon('folhas')} <b>+${folhas}</b> Folhas</div>
@@ -2359,7 +2380,7 @@ export class Battle {
       ${hunt.moved.map((h) => hunt.done.includes(h)
         ? `<div class="vc-row vc-hunt done">${icon('diario')} ${markup(`Caçada concluída: *${h.title}*`)} <b>+${h.marcos}</b> ${icon('marcos')} <b>+${h.folhas}</b> ${icon('folhas')}</div>`
         : `<div class="vc-row vc-hunt">${icon('diario')} ${markup(`Caçada *${h.title}*`)} <b>${huntCount(h)}/${h.count}</b></div>`).join('')}
-      <div class="vc-hint">${btnHtml('{a}')}</div>`);
+      </div><div class="vc-hint">${btnHtml('{a}')}</div>`);
     this.layer.appendChild(box);
     await wait(0.6);
     await new Promise<void>((res) => {

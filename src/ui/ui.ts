@@ -5,6 +5,7 @@ import { game } from '../core/state';
 import { icon } from './icons';
 import { tr } from '../core/i18n';
 import { portrait } from './retrato';
+import { hasAsset, texUrl } from '../render/paper';
 import { RIGS } from '../data/rigs';
 import { TUTORIALS } from '../data/tutorials';
 
@@ -68,35 +69,50 @@ export const ui = new UIStack();
 
 // ------------------------------------------------------------------- menus
 
-export interface MenuItem<T> { label: string; value: T; icon?: string; desc?: string; disabled?: boolean; right?: string; rightIcon?: string /** icon after `right` (icon HTML inside `right` would be escaped as text) */; note?: string; html?: string /** trusted markup (galleries) shown above the description */; foot?: string /** a second line under the description (own markup and translation) */ }
+export const gaugeHtml = (k: number): string => `<span class="nivel" style="--k:${k}"><i></i>${Math.round(k * 100)}</span>`;
+export interface MenuItem<T> { label: string; value: T; icon?: string; desc?: string; disabled?: boolean; right?: string; rightIcon?: string /** icon after `right` (icon HTML inside `right` would be escaped as text) */; note?: string; html?: string /** trusted markup (galleries) shown above the description */; thumb?: string /** trusted markup in place of the icon: a face, the photo of a place */; gauge?: number /** a level from 0 to 1, drawn at the right */; extra?: string /** trusted markup under everything, in a wide menu */; act?: string /** what choosing it does, on the button of a wide menu ('' for no button) */; foot?: string /** a second line under the description (own markup and translation) */ }
 
 export interface MenuOpts {
   title?: string; cls?: string; cancel?: boolean; horizontal?: boolean; start?: number;
   onFocus?: (i: number) => void; anchor?: { x: number; y: number }; descBox?: boolean;
+  /** The list on the left and, on the right, a page about the chosen thing; `side` (trusted markup) stays above it. */
+  wide?: boolean; side?: string; act?: string;
+}
+
+/** A long list fades where it goes on. */
+export function fading(list: HTMLElement): () => void {
+  const more = (): void => { list.classList.toggle('mais', list.scrollHeight - list.scrollTop - list.clientHeight > 10); list.classList.toggle('antes', list.scrollTop > 10); };
+  list.addEventListener('scroll', more, { passive: true });
+  return more;
 }
 
 /** A paper list menu navigable by keys/pad/touch. Resolves with the chosen value or null on cancel. */
 export function menu<T>(items: MenuItem<T>[], o: MenuOpts = {}): Promise<T | null> {
   return new Promise((resolve) => {
-    const box = el('div', `menu ${o.cls ?? ''} ${o.horizontal ? 'menu-h' : ''}`);
+    const box = el('div', `menu ${o.cls ?? ''} ${o.horizontal ? 'menu-h' : ''} ${o.wide ? 'larga' : ''}`);
     if (o.title) box.appendChild(el('div', 'menu-title', markup(o.title)));
     const list = el('div', 'menu-list');
-    box.appendChild(list);
-    const desc = o.descBox !== false && items.some((i) => i.desc || i.html) ? el('div', 'menu-desc') : null;
-    if (desc) box.appendChild(desc);
-    let idx = Math.min(o.start ?? 0, items.length - 1);
+    const desc = o.descBox !== false && (o.wide || items.some((i) => i.desc || i.html)) ? el('div', 'menu-desc') : null;
+    if (o.wide) {
+      const body = el('div', 'menu-corpo'), aside = el('div', 'menu-lado', o.side ?? '');
+      aside.appendChild(desc!);
+      body.append(list, aside);
+      box.appendChild(body);
+    } else { box.appendChild(list); if (desc) box.appendChild(desc); }
+    let idx = Math.min(o.start ?? 0, items.length - 1), fresh = false;
     const rows = items.map((it, i) => {
-      const r = el('button', `menu-item ${it.disabled ? 'off' : ''}`, `${it.icon ? icon(it.icon) : ''}<span class="mi-label">${markup(it.label)}</span>${it.right || it.rightIcon ? `<span class="mi-right">${it.right ? markup(it.right) : ''}${it.rightIcon ? ` ${icon(it.rightIcon)}` : ''}</span>` : ''}${it.note ? `<span class="mi-note">${markup(it.note)}</span>` : ''}`);
+      const r = el('button', `menu-item ${it.disabled ? 'off' : ''}`, `${it.thumb ?? (it.icon ? icon(it.icon) : '')}<span class="mi-label">${markup(it.label)}</span>${it.gauge !== undefined ? gaugeHtml(it.gauge) : ''}${it.right || it.rightIcon ? `<span class="mi-right">${it.right ? markup(it.right) : ''}${it.rightIcon ? ` ${icon(it.rightIcon)}` : ''}</span>` : ''}${it.note ? `<span class="mi-note">${markup(it.note)}</span>` : ''}`);
       r.type = 'button';
-      r.addEventListener('pointerenter', () => { idx = i; render(); });
-      r.addEventListener('click', (e) => { e.preventDefault(); idx = i; choose(); });
+      // a finger has no hover: in a wide menu the first tap opens the page about it, the second one (or the button there) chooses
+      r.addEventListener('pointerenter', (e) => { fresh = !!o.wide && e.pointerType === 'touch' && idx !== i; idx = i; render(); });
+      r.addEventListener('click', (e) => { e.preventDefault(); idx = i; if (fresh) { fresh = false; sfx('ui_move'); return; } choose(); });
       list.appendChild(r);
       return r;
     });
     if (o.cancel !== false) {
       // a tap target for "back": on phones the touch B button can sit under the menu
       const x = el('button', 'menu-x', '✕');
-      x.type = 'button'; x.setAttribute('aria-label', 'Voltar');
+      x.type = 'button'; x.setAttribute('aria-label', tr('Voltar'));
       x.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); sfx('ui_back'); done(null); });
       box.appendChild(x);
     }
@@ -104,9 +120,13 @@ export function menu<T>(items: MenuItem<T>[], o: MenuOpts = {}): Promise<T | nul
     const render = (): void => {
       rows.forEach((r, i) => r.classList.toggle('on', i === idx));
       rows[idx]?.scrollIntoView({ block: 'nearest' });
-      if (desc) desc.innerHTML = (items[idx]?.html ?? '') + markup(items[idx]?.desc ?? '') + (items[idx]?.foot ? `<br><i>${markup(items[idx]!.foot!)}</i>` : '');
+      const it = items[idx];
+      if (desc && it) desc.innerHTML = o.wide ? `${it.html ?? ''}<div><h4>${markup(it.label)}</h4>${it.desc ? `<p>${markup(it.desc)}</p>` : ''}${it.foot ? `<small>${markup(it.foot)}</small>` : ''}</div>${it.extra ?? ''}${it.act ?? o.act ? `<button type="button" class="bf-btn bf-act"${it.disabled ? ' disabled' : ''}><span>${btnHtml('{a}')} ${markup((it.act ?? o.act)!)}</span></button>` : ''}`
+        : (it.html ?? '') + markup(it.desc ?? '') + (it.foot ? `<br><i>${markup(it.foot)}</i>` : '');
       o.onFocus?.(idx);
     };
+    desc?.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('.bf-act')) { e.preventDefault(); choose(); } });
+    const more = fading(list);
     const done = (v: T | null): void => { ui.pop(layer); resolve(v); };
     const choose = (): void => {
       const it = items[idx];
@@ -127,7 +147,7 @@ export function menu<T>(items: MenuItem<T>[], o: MenuOpts = {}): Promise<T | nul
     };
     ui.push(layer);
     input.consume();
-    render();
+    render(); more();
   });
 }
 
@@ -193,8 +213,9 @@ export function say(who: string, rigId: string | null, text: string, expr: strin
       if (!a || narr) { box.style.left = `${(vw - bw) / 2}px`; box.style.top = `${vh - bh - 28}px`; tail.style.display = 'none'; return; }
       let x = a.x - bw / 2, y = a.y - bh - 26;
       x = Math.max(12, Math.min(vw - bw - 12, x));
+      // over the speaker, up to the top of the screen; under their feet only when it would cover the face and there is room
       let below = false;
-      if (y < 60) { y = a.y + 30; below = true; }
+      if (y < 8) { const feet = a.y + vh * 0.24; below = y < -bh * 0.4 && feet + bh < vh - 12; y = below ? feet : 8; }
       y = Math.min(vh - bh - 12, y);
       box.style.left = `${x}px`; box.style.top = `${y}px`;
       tail.style.display = '';
@@ -234,9 +255,27 @@ export function say(who: string, rigId: string | null, text: string, expr: strin
 
 // ------------------------------------------------------------------- cards, tutorials, toasts
 
+/** What a card shows, found in its words: the photo of a place, or (after a colon) one big icon. */
+const CARD_ART: [string, string][] = [
+  ['Fim — Atlas das Dobras', 'praca'], ['Vila do Compasso', 'praca'], ['Bosque das Lanternas', 'aldeia'], ['Deserto dos Relógios', 'oasis'], ['Cidade Suspensa', 'praca_ceu'], ['Teatro dos Ecos', 'palco'],
+  ['Arquipélago de Tinta', 'praia'], ['Ferrovia de Cristal', 'plataforma'], ['Montanha dos Espelhos', 'aldeia_espelho'], ['Arquivo do Mundo', 'saguao_arquivo'], ['Serra das Dobras', 'serra_1'],
+  ['Técnica de Atlas:', ':atlas'], ['Selo do Atlas obtido', ':selos'], ['Desafio vencido', ':emblemas'], [': prêmio', ':folhas'], ['Descanso', ':cha'], ['Oficina de Cartografia', ':pena'], ['Torre das 50 Páginas', 'torre_paginas'],
+];
+function cardArt(...texts: string[]): string {
+  for (const t of texts) {
+    const hit = CARD_ART.map(([words, art]) => ({ art, at: t.indexOf(words) })).filter((h) => h.at >= 0).sort((a, b) => a.at - b.at)[0];
+    if (!hit) continue;
+    if (hit.art[0] === ':') return `<span class="disco grande">${icon(hit.art.slice(1))}</span>`;
+    const photo = `plates/postal/${hit.art}`;
+    return hasAsset(photo) ? `<figure class="foto" style="--fita:var(--ui-fita_ouro)"><div class="foto-dentro" style="background-image:url('${texUrl(photo)}')"></div></figure>` : '';
+  }
+  return '';
+}
+
 export function card(title: string, sub?: string): Promise<void> {
   return new Promise((resolve) => {
-    const box = el('div', 'card-screen', `<div class="card-paper"><div class="card-title">${markup(title)}</div>${sub ? `<div class="card-sub">${markup(sub)}</div>` : ''}<div class="card-hint">${btnHtml('{a}')}</div></div>`);
+    const art = cardArt(title, sub ?? ''), [over, name] = markup(title).split(' — ');
+    const box = el('div', 'card-screen', `<div class="card-paper ${art.startsWith('<figure') ? 'com-foto' : ''}">${art}<div><div class="card-title">${name ? `<small>${over}</small>${name}` : over}</div>${sub ? `<div class="card-sub">${markup(sub)}</div>` : ''}<div class="card-hint">${btnHtml('{a}')}</div></div></div>`);
     let t = 0;
     const layer: Layer = {
       blocking: true, el: box,
@@ -249,11 +288,17 @@ export function card(title: string, sub?: string): Promise<void> {
   });
 }
 
+/** Who (or what) each lesson is about. */
+const LESSON: Record<string, string> = {
+  mover: 'pulo', pena: 'pena', carimbo: 'carimbo', salvar: 'salvar', sanfona: 'sanfona', rumo: 'tatica',
+  parceiro: '@ferrolho', empurrar: '@ferrolho', revelar: '@fennec', planar: '@andorinha', ocultar: '@veu', navegar: '@pinca', perfurar: '@turfa', inverter: '@prisma',
+};
 export function tutorial(id: string): Promise<void> {
   const t = TUTORIALS[id];
   if (!t) return Promise.resolve();
   return new Promise((resolve) => {
-    const box = el('div', 'tutorial', `<div class="tut-paper"><div class="tut-pin"></div><div class="tut-title">${markup(t.title)}</div>${t.lines.map((l) => `<p>${markup(l)}</p>`).join('')}<div class="tut-ok">${btnHtml('{a}')} ${tr('entendi')}</div></div>`);
+    const about = LESSON[id] ?? 'diario', pic = about[0] === '@' ? `<span class="rosto">${portrait(about.slice(1), 'happy').outerHTML}</span>` : `<span class="disco grande">${icon(about)}</span>`;
+    const box = el('div', 'tutorial', `<div class="tut-paper">${pic}<div><div class="tut-title">${markup(t.title)}</div>${t.lines.map((l) => `<p>${markup(l)}</p>`).join('')}<div class="tut-ok">${btnHtml('{a}')} ${tr('entendi')}</div></div></div>`);
     let t0 = 0;
     const close = (): void => { ui.pop(layer); resolve(); };
     const layer: Layer = { blocking: true, el: box, update: (dt) => { t0 += dt; if (t0 > 0.4 && input.pressed('a')) { sfx('ui_ok'); close(); } } };

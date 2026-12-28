@@ -1,9 +1,7 @@
 /** Pause binder (fichário), options with key remapping, save slots, touch controls. */
-import {journal,tripMenu,directions} from './travel';
+import { tripMenu, directions } from './travel';
 import {backups} from './backup';
-import { rigPortrait } from './gallery';
-import { LEVEL_MARCOS } from '../battle/rules';
-import { ACHIEVEMENTS } from '../core/achievements';
+import { HOME, bar, bigIcon, chips, head, headOf, knownRegions, pageHtml, photo, printOf } from './paginas';
 import { input, RUN_PUSH, BUTTONS, keyName, DEFAULT_KEYS, type Btn } from '../core/input';
 import { audio, sfx } from '../core/audio';
 import { game, saveOptions, readSlot, writeSlot, SLOTS, effectiveQuality, type GameState } from '../core/state';
@@ -39,8 +37,6 @@ export async function toggleFullscreen(): Promise<void> {
 }
 import { ROOMS } from '../data/rooms';
 import { ITEMS, KEY_ITEMS } from '../data/items';
-import { TECHNIQUES, ATLAS_TECHNIQUES } from '../data/techniques';
-import { ENEMIES } from '../data/enemies';
 import { test } from '../core/cond';
 import { ui, el, menu, markup, toast, type Layer, type MenuItem, confirm, btnHtml, NAMES } from './ui';
 import { icon } from './icons';
@@ -48,8 +44,6 @@ import { hud } from './hud';
 import { BADGES } from '../data/badges';
 import { SHOPS } from '../data/shops';
 import { QUESTS } from '../data/quests';
-import type { HuntDef } from '../data/hunts';
-import { huntsOpen, huntDone, huntCount } from '../core/hunts';
 import { PARTNERS } from '../data/partners';
 import { toggleBadge, selosUsed, partner, setPartnerHp } from '../core/party';
 import { RECIPES, type Recipe } from '../data/recipes';
@@ -57,13 +51,19 @@ import { RECIPES, type Recipe } from '../data/recipes';
 const fmtTime = (s: number): string => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return `${h}h${String(m).padStart(2, '0')}`; };
 
 export function slotLabel(s: GameState | null): string {
-  if (!s) return '<i>— página em branco —</i>';
+  if (!s) return '— página em branco —';
   return `${ROOMS[s.room]?.name ?? s.room} · Nível ${s.stats.nivel} · ${fmtTime(s.playTime)}${s.mode === 'dificil' ? ` · ${tr('Difícil')}` : ''}${s.ngplus ? ` · NG+${s.ngplus > 1 ? s.ngplus : ''}` : ''}`;
+}
+
+/** A notebook in a list, with the photo of the place where it was closed. */
+export function slotItem(n: number): MenuItem<number> {
+  const s = readSlot(n);
+  return { label: `Caderno ${n}`, value: n, thumb: photo(s?.room), note: slotLabel(s) };
 }
 
 /** Choose a slot to write. Resolves true if saved. */
 export async function saveSlots(): Promise<boolean> {
-  const items: MenuItem<number>[] = SLOTS.map((n) => ({ label: `Caderno ${n}`, value: n, icon: 'salvar', note: slotLabel(readSlot(n)) }));
+  const items: MenuItem<number>[] = SLOTS.map((n) => slotItem(n));
   const n = await menu(items, { title: 'Salvar em qual caderno?', cls: 'menu-slots', start: game.slot - 1 });
   if (n === null) return false;
   if (readSlot(n) && n !== game.slot && !(await confirm('Escrever por cima deste caderno?'))) return false;
@@ -74,37 +74,13 @@ export async function saveSlots(): Promise<boolean> {
   return true;
 }
 
-// ------------------------------------------------------------------ objectives
-
-export function objective(): string {
-  const f = game.state.flags;
-  if (!f.intro) return 'Conhecer a Vila do Compasso.';
-  if (!f.pena) return 'Buscar a *Pena de Cartógrafo* na Oficina da Mestra Odila, na Rua da Oficina.';
-  if (!f.ponte_rua) return 'Redesenhar o *rasgo* da Rua da Oficina com a Pena.';
-  if (!f.porao_liberado) return 'Falar com *Dona Brochura* no Largo da Biblioteca.';
-  if (!f.portao_aberto) return 'Atravessar o Porão da Biblioteca e abrir o *portão* dos arquivos.';
-  if (!f.chefe_prologo) return 'Enfrentar quem se esconde na *Câmara do Casulo*.';
-  if (!f.prologo_fim) return 'Devolver a *Página da Vila* ao monumento da Praça.';
-  return 'Prólogo concluído! O caminho para o *Bosque das Lanternas* abre no Capítulo 1.';
-}
-
-/** Diário: the Caçadas list, open ones first, with progress and reward. */
-function huntsHtml(): string {
-  const list = huntsOpen().sort((a, b) => Number(huntDone(a)) - Number(huntDone(b)) || b.chapter - a.chapter);
-  if (!list.length) return '';
-  const names = (h: HuntDef): string => h.targets.map((id) => tr(ENEMIES[id]?.name ?? id)).join(', ');
-  return `<h3>Caçadas</h3>${list.map((h) => huntDone(h)
-    ? `<p>✔ <b>${h.title}</b></p>`
-    : `<p>• <b>${h.title}</b> <b class="hunt-n">${huntCount(h)}/${h.count}</b><br><small>${markup(`Derrote: ${names(h)}`)}<br>${markup(`Onde: ${h.where}`)}<br>${markup(`Recompensa: ${h.marcos} Marcos e ${h.folhas} Folhas`)}</small></p>`).join('')}`;
-}
-
 // ------------------------------------------------------------------ pause binder
 
 export function pauseMenu(onTitle: () => void): Promise<void> {
   return new Promise((resolve) => {
     const tabs = [
       { id: 'equipe', label: 'Equipe', ic: 'equipe' },
-      { id: 'viagem', label:'Viagem', ic:'pena' },
+      { id: 'viagem', label: 'Viagem', ic: 'pena' },
       { id: 'itens', label: 'Itens', ic: 'itens' },
       ...(game.state.badges.length ? [{ id: 'emblemas', label: 'Emblemas', ic: 'emblemas' }] : []),
       { id: 'atlas', label: 'Atlas', ic: 'atlas' },
@@ -112,70 +88,91 @@ export function pauseMenu(onTitle: () => void): Promise<void> {
       { id: 'conquistas', label: 'Conquistas', ic: 'selos' },
       { id: 'opcoes', label: 'Opções', ic: 'opcoes' },
     ];
-    let tab = 0;
+    let tab = 0, shown = -1, region = ROOMS[game.state.room].region;
     const box = el('div', 'binder');
     const tabBar = el('div', 'binder-tabs');
+    // the open Atlas: leather and brass around two pages
+    const book = el('div', 'binder-livro');
     const page = el('div', 'binder-page');
+    const down = el('button', 'binder-mais');
+    down.type = 'button'; down.tabIndex = -1; down.setAttribute('aria-label', tr('Rolar'));
+    down.addEventListener('click', () => page.scrollBy({ top: page.clientHeight * 0.75, behavior: 'smooth' }));
+    book.append(page, el('div', 'binder-cantos'), down);
+    const more = (): void => { book.classList.toggle('mais', page.scrollHeight - page.scrollTop - page.clientHeight > 12); };
+    page.addEventListener('scroll', more, { passive: true });
     // footer: tappable buttons (the touch A/B pad is covered by the binder), plus the key hint on keyboards
     const foot = el('div', 'binder-foot');
-    const keyHint = el('span', 'bf-keys', `${btnHtml('{left}')}/${btnHtml('{right}')} trocar aba · `.replace('{left}', '←').replace('{right}', '→'));
-    const actBtn = el('button', 'bf-btn bf-act', '');
-    const closeBtn = el('button', 'bf-btn', '');
-    actBtn.type = 'button'; closeBtn.type = 'button';
-    foot.append(keyHint, actBtn, closeBtn);
+    const keyHint = el('span', 'bf-keys', '<span><kbd class="seta">←</kbd><kbd class="seta">→</kbd> trocar aba</span><span><kbd class="seta">↑</kbd><kbd class="seta">↓</kbd> rolar</span>');
+    const actBtn = el('button', 'bf-btn bf-act', ''), nextBtn = el('button', 'bf-btn', ''), closeBtn = el('button', 'bf-btn', '');
+    for (const b of [actBtn, nextBtn, closeBtn]) b.type = 'button';
+    foot.append(keyHint, actBtn, nextBtn, closeBtn);
     const xBtn = el('button', 'binder-x', '✕');
-    xBtn.type = 'button'; xBtn.setAttribute('aria-label', 'Fechar');
-    const ACTION: Record<string, string> = { viagem:'Atividades',atlas:'Traçar rota', itens: 'Usar item', emblemas: 'Equipar emblemas', opcoes: 'Abrir opções' };
+    xBtn.type = 'button'; xBtn.setAttribute('aria-label', tr('Fechar'));
+    const ACTION: Record<string, string> = { viagem: 'Atividades', atlas: 'Traçar rota', itens: 'Usar item', emblemas: 'Equipar emblemas', opcoes: 'Abrir opções' };
+    const action = (): string => (tabs[tab].id === 'equipe' && game.state.partners.length > 1 ? 'Trocar parceiro' : ACTION[tabs[tab].id] ?? '');
     tabs.forEach((t, i) => {
       const b = el('button', 'tab', `${icon(t.ic)}<span>${t.label}</span>`);
-      b.type = 'button';
-      b.addEventListener('click', () => { tab = i; render(); });
+      b.type = 'button'; b.dataset.aba = t.id;
+      b.addEventListener('click', () => { if (busy || tab === i) return; tab = i; sfx('ui_page'); render(); });
       tabBar.appendChild(b);
     });
-    box.append(tabBar, page, foot, xBtn);
+    box.append(tabBar, book, foot, xBtn);
     const render = (): void => {
+      const id = tabs[tab].id, turned = shown !== tab, top = page.scrollTop, act = action();
       [...tabBar.children].forEach((c, i) => c.classList.toggle('on', i === tab));
-      page.scrollTop=0;
-      tabBar.children[tab].scrollIntoView({block:'nearest',inline:'nearest'});
-      if(!game.options.reduceShake)page.animate([{opacity:.55,transform:'perspective(900px) rotateY(-6deg)'},{opacity:1,transform:'none'}],{duration:230});
-      page.innerHTML = renderTab(tabs[tab].id);
-      const id = tabs[tab].id;
-      const act = id === 'equipe' && game.state.partners.length > 1 ? 'Trocar parceiro' : ACTION[id];
+      tabBar.children[tab].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (turned && !game.options.reduceShake) page.animate([{ opacity: 0.55, transform: 'perspective(900px) rotateY(-6deg)' }, { opacity: 1, transform: 'none' }], { duration: 230 });
+      page.innerHTML = pageHtml(id, { region, time: fmtTime(game.state.playTime), options: id === 'opcoes' ? optionItems(true) : [] });
+      page.dataset.aba = id;
+      shown = tab;
+      page.scrollTop = turned ? 0 : top;
+      if (turned && id === 'atlas') page.querySelector('.postal.aqui')?.scrollIntoView({ block: 'center', inline: 'center' });
+      more();
       actBtn.innerHTML = act ? `<span>${btnHtml('{a}')} ${act}</span>` : '';
       actBtn.style.display = act ? '' : 'none';
+      nextBtn.innerHTML = `<span>${btnHtml('{x}')} Outra região</span>`;
+      nextBtn.style.display = id === 'atlas' && knownRegions(game.state).length > 1 ? '' : 'none';
       closeBtn.innerHTML = `<span>${btnHtml('{b}')} Fechar</span>`;
     };
     let busy = false;
-    const open = async (): Promise<void> => {
+    /** What the page does; `on` is what was tapped on it, if anything. */
+    const open = async (on?: HTMLElement): Promise<void> => {
+      const id = tabs[tab].id, s = game.state;
       busy = true;
-      const id = tabs[tab].id;
-      if(id==='viagem')await tripMenu();
-      else if(id==='atlas')await directions();
-      else if (id === 'itens') await useFieldItem();
-      else if (id === 'equipe' && game.state.partners.length > 1) await switchPartner();
-      else if (id === 'emblemas') await badgeMenu();
-      else if (id === 'opcoes') { const r = await optionsMenu(true); if (r === 'titulo') { close(); onTitle(); return; } }
+      if (id === 'viagem') await tripMenu(on?.closest('.arvore') ? 'skills' : on?.closest('.broches') ? 'forge' : undefined);
+      else if (id === 'atlas') await directions(on?.closest<HTMLElement>('.postal')?.dataset.lugar);
+      else if (id === 'itens') await useFieldItem(on?.closest<HTMLElement>('.supply')?.dataset.item);
+      else if (id === 'equipe' && s.partners.length > 1) await switchPartner(on?.closest<HTMLElement>('[data-parceiro]')?.dataset.parceiro);
+      else if (id === 'emblemas') { const b = on?.closest<HTMLElement>('.badge')?.dataset.emblema; if (b) wearBadge(b); else await badgeMenu(); }
+      else if (id === 'opcoes') { const r = await optionsMenu(true, on?.closest<HTMLElement>('[data-opcao]')?.dataset.opcao); if (r === 'titulo') { close(); onTitle(); return; } }
       render();
       busy = false;
     };
+    const go = (r: string): void => { region = r as typeof region; sfx('ui_page'); render(); };
+    const nextRegion = (): void => { const all = knownRegions(game.state); if (all.length > 1) go(all[(all.indexOf(region) + 1) % all.length]); };
     const close = (): void => { ui.pop(layer); audio.setDuck(1); resolve(); };
     const layer: Layer = {
       blocking: true, el: box,
-      update: () => {
+      update: (dt) => {
         if (busy) return;
         if (input.pressed('left')) { tab = (tab - 1 + tabs.length) % tabs.length; sfx('ui_page'); render(); }
         else if (input.pressed('right')) { tab = (tab + 1) % tabs.length; sfx('ui_page'); render(); }
-        else if (input.pressed('a')) void open();
+        else if (input.pressed('a')) { if (action()) void open(); }
+        else if (input.pressed('x') && tabs[tab].id === 'atlas') nextRegion();
         else if (input.pressed('b') || input.pressed('start')) { sfx('ui_back'); close(); }
+        else if (input.held('down') || input.held('up')) page.scrollTop += (input.held('down') ? 1 : -1) * Math.max(2, 640 * dt);
       },
     };
     page.addEventListener('click', (e) => {
+      const on = e.target as HTMLElement, id = tabs[tab].id, r = on.closest<HTMLElement>('[data-regiao]')?.dataset.regiao;
       if (busy) return;
-      // Itens: only the Bolsa page (left) opens the use menu; the key items page (right) is just for reading
-      if (tabs[tab].id === 'itens') { const card = (e.target as HTMLElement).closest('.bp-card'); if (!card || card !== page.querySelector('.bp-card')) return; }
-      void open();
+      if (r) { go(r); return; }
+      // each page answers only where it has something to do: what is tapped is what opens
+      const live: Record<string, string> = { equipe: '.dupla > section:last-child', viagem: '.arvore, .broches, .fish-list', itens: '.bolsa', emblemas: '.badge', atlas: '.postal:not(.vazio)', opcoes: '[data-opcao]' };
+      if (live[id] && action() && on.closest(live[id])) { sfx('ui_ok'); void open(on); }
     });
     actBtn.addEventListener('click', (e) => { e.stopPropagation(); if (!busy) { sfx('ui_ok'); void open(); } });
+    nextBtn.addEventListener('click', (e) => { e.stopPropagation(); if (!busy) nextRegion(); });
     const tapClose = (e: Event): void => { e.stopPropagation(); if (!busy) { sfx('ui_back'); close(); } };
     closeBtn.addEventListener('click', tapClose); xBtn.addEventListener('click', tapClose);
     audio.setDuck(0.5);
@@ -186,59 +183,9 @@ export function pauseMenu(onTitle: () => void): Promise<void> {
   });
 }
 
-function partnerCard(): string {
-  const p = partner();
-  if (!p) return '';
-  const moves = p.def.moves.filter((m) => m.minLevel <= p.level);
-  return `<div class="bp-card"><div class="hero-stamp">${rigPortrait(p.def.rig,93,false,p.level)}</div><h3>${p.def.name}</h3><p class="sub">Parceiro · Nível ${p.level}/3 · ${icon('vigor')} ${p.hp}/${p.max}</p>
-    <p><b>${p.def.verb}</b> (${btnHtml('{y}')}): ${markup(p.def.verbDesc)}</p>
-    ${moves.map((m) => `<p><b>${m.name}</b> <small>${m.cost ? `${m.cost} Tinta` : 'grátis'}</small><br>${markup(m.desc)}</p>`).join('')}
-    <p class="hint">${tr('Retalhos Raros')}: ${game.state.items.retalho_raro ?? 0}. ${tr('Use na Oficina para subir de nível.')}${game.state.partners.length > 1 ? ` ${btnHtml('{a}')} ${tr('trocar parceiro.')}` : ''}</p></div>`;
-}
-
-function renderTab(id: string): string {
-  const s = game.state, st = s.stats;
-  if (id === 'equipe') {
-    const techs = s.techniques.map((t) => TECHNIQUES[t]).filter(Boolean);
-    const atlas = Object.values(ATLAS_TECHNIQUES).filter((t) => s.flags[t.flag]);
-    return `<div class="bp-cols"><div class="bp-card"><div class="hero-stamp">${rigPortrait('tomo',98,false,st.nivel,s.flags.wearing)}<div>${[1,2,3,4,5].map(v=>v<=st.nivel?'◆':'◇').join('')}</div></div><h3>Tomo Ruma</h3><p class="sub">Cartógrafo aprendiz · Nível ${st.nivel}</p>
-      <ul class="stats"><li>${icon('vigor')} Vigor <b>${st.vigor}/${st.vigorMax}</b></li><li>${icon('tinta')} Tinta <b>${st.tinta}/${st.tintaMax}</b></li>
-      <li>${icon('selos')} Selos <b>${st.selos}</b></li><li>${icon('marcos')} Marcos <b>${st.marcos}/${LEVEL_MARCOS}</b></li><li>${icon('folhas')} Folhas <b>${st.folhas}</b></li><li>${icon('nanquim')} Nanquim <b>${s.nanquim}/${s.nanquimMax}</b></li></ul></div>
-      <div class="bp-card"><h3>Técnicas</h3>${techs.map((t) => `<p><b>${t.name}</b> <small>${t.cost} Tinta</small><br>${markup(t.desc)}</p>`).join('') || '<p>Nenhuma ainda.</p>'}
-      ${atlas.length ? `<h3>Técnicas de Atlas</h3>${atlas.map((t) => `<p><b>${t.name}</b><br>${markup(t.desc)}</p>`).join('')}` : ''}
-      ${s.flags.rosinha ? '<h3>Rosinha</h3><p>Bússola do Atlas. Lê fichas de inimigos (<b>Examinar</b>) e dá dicas com o botão de dica.</p>' : ''}</div>
-      ${partnerCard()}</div>`;
-  }
-  if(id==='viagem')return journal();
-  if (id === 'itens') {
-    const its = Object.entries(s.items).filter(([k, n]) => ITEMS[k] && n > 0);
-    const keys = Object.entries(s.items).filter(([k, n]) => KEY_ITEMS[k] && n > 0);
-    its.sort(([a],[b])=>Number(ITEMS[b].field)-Number(ITEMS[a].field) || ITEMS[a].name.localeCompare(ITEMS[b].name));
-    return `<div class="bp-cols bag"><div class="bp-card"><h3>Bolsa <small>×${its.reduce((sum,[,n])=>sum+n,0)}</small></h3>${its.map(([k, n]) => `<p class="supply ${ITEMS[k].kind}"><span class="qty">×${n}</span>${icon(ITEMS[k].icon)} <b>${ITEMS[k].name}</b><br><small>${markup(ITEMS[k].desc)}</small></p>`).join('') || '<p>Vazia.</p>'}<p class="hint">${btnHtml('{a}')} usar um item de cura</p></div>
-      <div class="bp-card"><h3>Objetos importantes</h3>${keys.map(([k]) => `<p>${icon(KEY_ITEMS[k].icon)} <b>${KEY_ITEMS[k].name}</b><br><small>${markup(KEY_ITEMS[k].desc)}</small></p>`).join('') || '<p>Nenhum.</p>'}</div></div>`;
-  }
-  if (id === 'emblemas') {
-    return `<div class="bp-card wide"><h3>Emblemas</h3><p class="sub">Selos usados: <b>${selosUsed()}/${st.selos}</b></p>
-      <div class="badge-grid">${s.badges.map((b) => { const d = BADGES[b]; return `<div class="badge ${s.equipped.includes(b) ? 'eq' : ''}"><span class="bdg" style="--c:${d.color}">${icon('emblemas')}</span><b>${d.name}</b><small>${d.cost} selo${d.cost > 1 ? 's' : ''}</small><span>${markup(d.desc)}</span></div>`; }).join('')}</div>
-      <p class="hint">${btnHtml('{a}')} ${tr('equipar / tirar')}</p></div>`;
-  }
-  if (id === 'atlas') return atlasMap(s);
-  if (id === 'diario') {
-    const best = s.bestiary.map((b) => ENEMIES[b]).filter(Boolean);
-    return `<div class="bp-cols"><div class="bp-card"><h3>Objetivo</h3><p class="goal">${markup(objective())}</p><h3>Pedidos</h3>${Object.entries(s.quests).map(([q, st2]) => `<p>${st2 === 'feita' ? '✔' : '•'} <b>${QUESTS[q]?.title ?? q}</b>${st2 === 'feita' ? '' : `<br><small>${markup(QUESTS[q]?.desc ?? '')}</small>`}</p>`).join('') || '<p>Nenhum pedido aceito. Veja o Quadro de Pedidos na Praça.</p>'}${huntsHtml()}<h3>Tempo de jogo</h3><p>${fmtTime(s.playTime)}</p></div>
-      <div class="bp-card"><h3>Bestiário</h3>${best.map((e) => `<p><b>${e.name}</b> <small>Vigor ${e.hp} · Ataque ${e.atk} · Defesa ${e.def}</small><br>${markup(e.card)}</p>`).join('') || '<p>Examine inimigos com a Rosinha para preencher.</p>'}</div></div>`;
-  }
-  if (id === 'conquistas') {
-    const got = ACHIEVEMENTS.filter((a) => s.flags[`conq_${a.id}`]).length;
-    return `<div class="bp-card wide"><h3>Conquistas</h3><p class="sub">Carimbos: <b>${got}/${ACHIEVEMENTS.length}</b>${s.mode === 'dificil' ? ` · <b>${tr('Difícil')}</b>` : ''}${s.ngplus ? ` · <b>${tr('Novo Jogo+')} ${s.ngplus}</b>` : ''}</p>
-      <div class="badge-grid stamps">${ACHIEVEMENTS.map((a) => { const on = !!s.flags[`conq_${a.id}`]; return `<div class="badge stamp ${on ? 'eq' : 'off'}"><span class="bdg" style="--c:${on ? a.color : '#b9ad9a'}">${icon('selos')}</span><b>${on ? a.name : '???'}</b><span>${markup(a.desc)}</span></div>`; }).join('')}</div></div>`;
-  }
-  return `<div class="bp-card wide"><h3>Opções</h3><p>${btnHtml('{a}')} para abrir áudio, texto, acessibilidade e controles.</p></div>`;
-}
-
-async function switchPartner(): Promise<void> {
+async function switchPartner(tapped?: string): Promise<void> {
   if (game.state.guest) { toast(`*${PARTNERS[game.state.guest].name}* está acompanhando você nesta missão. Termine a missão para trocar.`, 'equipe'); sfx('erro'); return; }
-  const id = await menu(game.state.partners.map((p) => ({ label: PARTNERS[p].name, value: p, icon: 'equipe', right: p === game.state.activePartner ? 'Ativo' : '', desc: PARTNERS[p].verbDesc })), { title: 'Parceiro ativo' });
+  const id = tapped ?? await menu(game.state.partners.map((p) => ({ label: PARTNERS[p].name, value: p, thumb: head(PARTNERS[p].rig), right: p === game.state.activePartner ? 'Ativo' : '', html: printOf(p, HOME[p]), desc: PARTNERS[p].verbDesc, foot: PARTNERS[p].verb })), { title: 'Parceiro ativo', wide: true, act: 'Chamar', start: Math.max(0, game.state.partners.indexOf(game.state.activePartner ?? '')) });
   if (!id || id === game.state.activePartner) return;
   game.state.activePartner = id;
   sfx('ui_ok');
@@ -267,21 +214,28 @@ async function loadoutMenu(i: number): Promise<void> {
   else if (v === 'save') { game.state.loadouts[i] = [...game.state.equipped]; sfx('carimbo_ui'); toast(`Conjunto ${i + 1} guardado.`, 'emblemas'); }
 }
 
+function wearBadge(id: string): void {
+  if (toggleBadge(id)) { sfx('carimbo_ui'); hud.refresh(); }
+  else { sfx('erro'); toast('Selos insuficientes. Tire outro emblema ou suba de nível.'); }
+}
+
 async function badgeMenu(): Promise<void> {
   let start = 0;
   game.state.loadouts ??= [[], [], []];
   for (;;) {
     const st = game.state.stats;
     const sets: MenuItem<string>[] = [0, 1, 2].map((i) => ({ label: `Conjunto ${i + 1}`, value: `set:${i}`, icon: 'salvar', right: `${game.state.loadouts[i]?.length ?? 0}`, desc: (game.state.loadouts[i] ?? []).map((b) => BADGES[b]?.name).join(', ') || 'Vazio: guarde aqui os emblemas que estão equipados.' }));
-    const items: MenuItem<string>[] = [...sets, ...game.state.badges.map((b) => ({ label: BADGES[b].name, value: b, icon: 'emblemas', right: `${game.state.equipped.includes(b) ? '✔ ' : ''}${BADGES[b].cost}`, desc: BADGES[b].desc }))];
-    const v = await menu(items, { title: `Emblemas · Selos ${selosUsed()}/${st.selos}`, start });
+    const items: MenuItem<string>[] = [...sets.map((i) => ({ ...i, html: bigIcon('salvar'), act: 'Abrir' })), ...game.state.badges.map((b) => ({ label: BADGES[b].name, value: b, thumb: `<span class="bdg" style="--c:${BADGES[b].color}">${icon('emblemas')}</span>`, right: `${game.state.equipped.includes(b) ? '✔ ' : ''}${BADGES[b].cost}`, rightIcon: 'selos', html: bigIcon('emblemas', BADGES[b].color), desc: BADGES[b].desc, act: game.state.equipped.includes(b) ? 'Tirar' : 'Equipar' }))];
+    const v = await menu(items, { title: `Emblemas · Selos ${selosUsed()}/${st.selos}`, wide: true, start });
     if (!v) return;
     start = items.findIndex((i) => i.value === v);
     if (v.startsWith('set:')) { await loadoutMenu(+v.slice(4)); continue; }
-    if (toggleBadge(v)) { sfx('carimbo_ui'); hud.refresh(); }
-    else { sfx('erro'); toast('Selos insuficientes. Tire outro emblema ou suba de nível.'); }
+    wearBadge(v);
   }
 }
+
+/** Whoever is behind the counter: their print and what they say. */
+export const keeper = (id: string, line: string): string => `<div class="balcao">${printOf(id, game.state.room, 'fita_rubi')}<p>${markup(line)}</p></div>`;
 
 /** Shop: buy items and badges with Folhas. */
 export async function shopMenu(id: string): Promise<void> {
@@ -290,10 +244,10 @@ export async function shopMenu(id: string): Promise<void> {
   for (;;) {
     const f = game.state.stats.folhas;
     const items: MenuItem<string>[] = [
-      ...sh.items.map((i) => ({ label: ITEMS[i].name, value: `i:${i}`, icon: ITEMS[i].icon, right: `${ITEMS[i].price}`, rightIcon: 'folhas', desc: `${tr(ITEMS[i].desc)} <i>(${tr('tem')} ${game.state.items[i] ?? 0})</i>`, disabled: f < ITEMS[i].price })),
-      ...sh.badges.filter((b) => !game.state.badges.includes(b)).map((b) => ({ label: `Emblema: ${BADGES[b].name}`, value: `b:${b}`, icon: 'emblemas', right: `${BADGES[b].price}`, rightIcon: 'folhas', desc: `${BADGES[b].desc} · custa ${BADGES[b].cost} selo(s)`, disabled: f < BADGES[b].price })),
+      ...sh.items.map((i) => ({ label: ITEMS[i].name, value: `i:${i}`, icon: ITEMS[i].icon, right: `${ITEMS[i].price}`, rightIcon: 'folhas', html: bigIcon(ITEMS[i].icon), desc: ITEMS[i].desc, foot: `Você tem ${game.state.items[i] ?? 0}.`, disabled: f < ITEMS[i].price })),
+      ...sh.badges.filter((b) => !game.state.badges.includes(b)).map((b) => ({ label: `Emblema: ${BADGES[b].name}`, value: `b:${b}`, thumb: `<span class="bdg" style="--c:${BADGES[b].color}">${icon('emblemas')}</span>`, right: `${BADGES[b].price}`, rightIcon: 'folhas', html: bigIcon('emblemas', BADGES[b].color), desc: BADGES[b].desc, foot: `Usa ${BADGES[b].cost} selo(s).`, disabled: f < BADGES[b].price })),
     ];
-    const v = await menu(items, { title: `${sh.name} · [[ic:folhas]] ${f}`, cls: 'menu-shop', start });
+    const v = await menu(items, { title: `${sh.name} · [[ic:folhas]] ${f}`, wide: true, act: 'Comprar', side: keeper(sh.owner, sh.greet), start });
     if (!v) return;
     start = items.findIndex((i) => i.value === v);
     const [kind, key] = v.split(':');
@@ -304,67 +258,11 @@ export async function shopMenu(id: string): Promise<void> {
   }
 }
 
-// ------------------------------------------------------------------ Atlas map
-
-const REGION_NAMES: Record<string, string> = {
-  vila: 'Vila do Compasso', porao: 'Porão da Biblioteca', bosque: 'Bosque das Lanternas', deserto: 'Deserto dos Relógios', cidade: 'Cidade Suspensa',
-  teatro: 'Teatro dos Ecos', arquipelago: 'Arquipélago de Tinta', ferrovia: 'Ferrovia de Cristal', espelhos: 'Montanha dos Espelhos', arquivo: 'Arquivo do Mundo',
-};
-
-/** The current region drawn from the rooms themselves: side exits make the rows, back/front paths and doors hang off each room. */
-function atlasMap(s: GameState): string {
-  const here = ROOMS[s.room];
-  const R = here.region;
-  const inR = Object.values(ROOMS).filter((r) => r.region === R);
-  const left = (e: { x1: number }): boolean => e.x1 <= -12.3;
-  const right = (e: { x0: number }): boolean => e.x0 >= 12.3;
-  const nextRight = (id: string): string | undefined => ROOMS[id].exits.find((e) => right(e) && ROOMS[e.to]?.region === R)?.to;
-  const hasLeftIn = (id: string): boolean => ROOMS[id].exits.some((e) => left(e) && ROOMS[e.to]?.region === R);
-  // rows: chains of rooms joined left ↔ right
-  const placed = new Set<string>();
-  const rows: string[][] = [];
-  const chain = (start: string): void => {
-    const row: string[] = [];
-    for (let id: string | undefined = start; id && !placed.has(id); id = nextRight(id)) { placed.add(id); row.push(id); }
-    if (row.length) rows.push(row);
-  };
-  for (const r of inR) if (!hasLeftIn(r.id)) chain(r.id);
-  for (const r of inR) chain(r.id); // loops, if any
-  rows.sort((a, b) => Number(b.includes(s.room)) - Number(a.includes(s.room)) || b.length - a.length);
-  // saves from before room tracking: a region whose chapter is over counts as explored
-  const REGION_DONE: Record<string, string> = { vila: 'prologo_fim', porao: 'prologo_fim', bosque: 'cap1_fim', deserto: 'cap2_fim', cidade: 'cap3_fim', teatro: 'cap4_fim', arquipelago: 'cap5_fim', ferrovia: 'cap6_fim', espelhos: 'cap7_fim', arquivo: 'cap8_fim' };
-  const seen = (id: string): boolean => s.seen.includes(id) || id === s.room || !!s.flags[REGION_DONE[ROOMS[id].region] ?? ''];
-  // a place next to one you've been to shows its name (you can see the way there); farther ones stay unexplored
-  const links = (id: string): string[] => [...ROOMS[id].exits.map((e) => e.to), ...ROOMS[id].objects.flatMap((o) => ((o.kind === 'door' || o.kind === 'gate') && o.to ? [o.to] : []))].filter((t) => ROOMS[t]);
-  const near = new Set(Object.keys(ROOMS).filter(seen).flatMap(links));
-  const name = (id: string): string => (seen(id) || near.has(id) ? tr(ROOMS[id].name) : '???');
-  const branches = (id: string): string => {
-    const r = ROOMS[id];
-    const out: string[] = [];
-    for (const e of r.exits) {
-      if (left(e) || right(e) || !ROOMS[e.to]) continue;
-      out.push(`<span class="map-branch">${e.z1 <= -2 ? '↑ ' + tr('fundo') : '↓ ' + tr('frente')}: ${name(e.to)}</span>`);
-    }
-    for (const o of r.objects) {
-      if ((o.kind === 'door' || o.kind === 'gate') && o.to && ROOMS[o.to]) out.push(`<span class="map-branch">${icon('seta')} ${tr('porta')}: ${name(o.to)}</span>`);
-    }
-    return out.join('');
-  };
-  const cell = (id: string): string => `<div class="map-cell"><div class="map-room ${id === s.room ? 'here' : ''} ${seen(id) ? '' : 'unseen'}">${name(id)}${id === s.room ? `<span class="you">${icon('tatica')}</span>` : ''}</div>${branches(id)}</div>`;
-  const edge = (id: string, side: 'L' | 'R'): string => {
-    const e = ROOMS[id].exits.find((x) => (side === 'L' ? left(x) : right(x)) && ROOMS[x.to] && ROOMS[x.to].region !== R);
-    if (!e) return '';
-    const reg = REGION_NAMES[ROOMS[e.to].region] ?? '';
-    return `<span class="map-edge">${side === 'L' ? '← ' : ''}${tr(reg)}${side === 'R' ? ' →' : ''}</span>`;
-  };
-  const rowHtml = (row: string[]): string => `<div class="map-row">${edge(row[0], 'L')}${row.map(cell).join('<span class="map-link">—</span>')}${edge(row[row.length - 1], 'R')}</div>`;
-  const pages = ['prologo_fim', 'cap1_fim', 'cap2_fim', 'cap3_fim', 'cap4_fim', 'cap5_fim', 'cap6_fim', 'cap7_fim', 'cap8_fim'].filter((f) => s.flags[f]).length;
-  const known = inR.filter((r) => seen(r.id)).length;
-  return `<div class="bp-card wide"><h3>${tr(REGION_NAMES[R] ?? R)}</h3>
-    <p class="sub">${tr('Você está em')} <b>${tr(here.name)}</b> · ${tr('lugares explorados')}: <b>${known}/${inR.length}</b></p>
-    <div class="map-rows">${rows.map(rowHtml).join('')}</div>
-    <p class="sub">${tr('Páginas do Atlas restauradas')}: <b>${pages}/9</b></p></div>`;
-}
+const prize = (r: (typeof QUESTS)[string]['reward']): Parameters<typeof chips>[1] => [
+  ...(r.folhas ? [{ icon: 'folhas', label: String(r.folhas) }] : []),
+  ...Object.entries(r.items ?? {}).map(([k, n]) => ({ icon: ITEMS[k]?.icon ?? KEY_ITEMS[k]?.icon ?? 'itens', label: `${tr(ITEMS[k]?.name ?? KEY_ITEMS[k]?.name ?? k)}${n > 1 ? ` ×${n}` : ''}` })),
+  ...(r.badge && BADGES[r.badge] ? [{ icon: 'emblemas', label: tr(BADGES[r.badge].name), color: BADGES[r.badge].color }] : []),
+];
 
 /** Quadro de Pedidos: read and accept side missions. */
 export async function questBoard(): Promise<void> {
@@ -374,9 +272,9 @@ export async function questBoard(): Promise<void> {
   for (;;) {
     const items: MenuItem<string>[] = avail.map((q) => {
       const st = game.state.quests[q.id];
-      return { label: q.title, value: q.id, icon: 'diario', right: st === 'feita' ? 'Feito ✔' : st === 'ativa' ? 'Aceito' : 'Novo', desc: q.desc, foot: `Pedido de ${PARTNER_NAMES[q.giver] ?? q.giver}.` };
+      return { label: q.title, value: q.id, thumb: headOf(q.giver) || icon('diario'), html: printOf(q.giver), right: st === 'feita' ? 'Feito ✔' : st === 'ativa' ? 'Aceito' : 'Novo', desc: q.desc, foot: `Pedido de ${PARTNER_NAMES[q.giver] ?? q.giver}.`, extra: chips('Recompensa', prize(q.reward)), act: st ? '' : 'Aceitar' };
     });
-    const v = await menu(items, { title: 'Quadro de Pedidos', cls: 'menu-board', start });
+    const v = await menu(items, { title: 'Quadro de Pedidos', wide: true, start });
     if (!v) return;
     start = items.findIndex((i) => i.value === v);
     if (!game.state.quests[v]) { game.state.quests[v] = 'ativa'; sfx('carimbo_ui'); toast(`Pedido aceito: *${QUESTS[v].title}*`, 'diario'); }
@@ -385,10 +283,17 @@ export async function questBoard(): Promise<void> {
 
 const PARTNER_NAMES: Record<string, string> = { ...NAMES, tecla: 'Tecla', brochura: 'Dona Brochura', lume: 'Lume', gaspar: 'Seu Gaspar', ...Object.fromEntries(Object.values(PARTNERS).map((p) => [p.id, p.name])) };
 
-async function useFieldItem(): Promise<void> {
+/** How Tomo and the partner are, above the bag. */
+function gauges(): string {
+  const s = game.state.stats, p = partner();
+  return `<div class="estado">${head('tomo')}<div>${bar('vigor', 'vigor', tr('Vigor'), s.vigor, s.vigorMax)}${bar('tinta', 'tinta', tr('Tinta'), s.tinta, s.tintaMax)}</div>${p ? `${head(p.def.rig)}<div>${bar('vigor', 'vigor', tr('Vigor'), p.hp, p.max)}</div>` : ''}</div>`;
+}
+
+async function useFieldItem(tapped?: string): Promise<void> {
   const its = Object.entries(game.state.items).filter(([k, n]) => ITEMS[k]?.field && n > 0);
+  if (tapped && !ITEMS[tapped]?.field) { sfx('erro'); toast(`*${ITEMS[tapped]?.name ?? ''}* só serve em batalha.`, ITEMS[tapped]?.icon); return; }
   if (!its.length) { sfx('erro'); return; }
-  const id = await menu(its.map(([k, n]) => ({ label: ITEMS[k].name, value: k, icon: ITEMS[k].icon, right: `×${n}`, desc: ITEMS[k].desc })), { title: 'Usar item' });
+  const id = await menu(its.map(([k, n]) => ({ label: ITEMS[k].name, value: k, icon: ITEMS[k].icon, right: `×${n}`, html: bigIcon(ITEMS[k].icon), desc: ITEMS[k].desc })), { title: 'Usar item', wide: true, act: 'Usar', side: gauges(), start: Math.max(0, its.findIndex(([k]) => k === tapped)) });
   if (!id) return;
   const it = ITEMS[id], st = game.state.stats;
   const pt = partner();
@@ -407,30 +312,34 @@ async function useFieldItem(): Promise<void> {
 
 // ------------------------------------------------------------------ options
 
-const pct = (v: number): string => `${'▮'.repeat(Math.round(v * 10))}${'▯'.repeat(10 - Math.round(v * 10))}`;
 
-export async function optionsMenu(inGame: boolean): Promise<string | null> {
+function optionItems(inGame: boolean): MenuItem<string>[] {
   const o = game.options;
-  let start = 0;
+  return [
+    { label: 'Música', value: 'music', icon: 'musica', gauge: o.music, desc: '← → ajusta. Ou toque na barra.' },
+    { label: 'Efeitos', value: 'sfx', icon: 'alvo', gauge: o.sfx, desc: '← → ajusta. Ou toque na barra.' },
+    { label: 'Vozes de lápis', value: 'voice', icon: 'pena', gauge: o.voice, desc: 'Os "blips" de fala de cada personagem.' },
+    {label:'Cópias de segurança',value:'backup', icon: 'salvar', act: 'Abrir', desc:'Exporte cadernos aqui. Importe ou recupere pelo menu inicial em Opções.'},
+    {label:'Clima e horário',value:'weather', icon: 'folhas',right:['Dinâmico','Dia','Pôr do sol','Noite','Chuva','Tempestade','Névoa'][o.weather??0]},
+    { label: 'Janela de precisão', value: 'precision', icon: 'bussola', right: { normal: 'Normal', ampla: 'Ampla', assistida: 'Assistida' }[o.precision], desc: '*Ampla* alarga as janelas de tempo. *Assistida* acerta todos os comandos automaticamente. Também deixa os holofotes do mapa menos atentos.' },
+    { label: 'Tamanho do texto', value: 'text', icon: 'diario', right: { normal: 'Normal', grande: 'Grande', enorme: 'Enorme' }[o.textSize] },
+    { label: 'Velocidade do texto', value: 'speed', icon: 'fugir', right: o.textSpeed >= 2 ? 'Rápida' : o.textSpeed <= 0.6 ? 'Lenta' : 'Normal' },
+    { label: 'Alto contraste', value: 'contrast', icon: 'tatica', right: o.contrast ? 'Ligado' : 'Desligado' },
+    { label: 'Reduzir tremor de câmera', value: 'shake', icon: 'defender', right: o.reduceShake ? 'Ligado' : 'Desligado' },
+    { label: 'Qualidade gráfica', value: 'quality', icon: 'oculos', right: { auto: `Automática (${effectiveQuality('auto') === 'leve' ? 'leve' : 'alta'})`, alta: 'Alta', leve: 'Leve' }[o.quality], desc: '*Leve* desenha em resolução menor (até 1,5×) e sem sombras: mais fluido em celulares. As sombras mudam ao recarregar a página.' },
+    ...(canFullscreen() ? [{ label: 'Tela cheia', value: 'fullscreen', icon: 'tela', right: document.fullscreenElement ? 'Ligada' : 'Desligada', desc: 'No celular, também trava a tela na horizontal.' }] : []),
+    ...(navigator.serviceWorker?.controller ? [{ label: 'Baixar para jogar offline', value: 'offline', icon: 'itens', act: 'Baixar', desc: 'Guarda todas as artes, músicas e sons no aparelho (cerca de 100 MB).' }] : []),
+    { label: 'Idioma / Language', value: 'lang', icon: 'idioma', right: getLang() === 'en' ? 'English' : 'Português', desc: 'Português ou English. O jogo recarrega a tela (o progresso salvo no Marcador continua).' },
+    { label: 'Remapear teclado', value: 'keys', icon: 'opcoes', act: 'Abrir', desc: 'Escolha a tecla principal de cada ação.' },
+    ...(inGame ? [{ label: 'Voltar ao título', value: 'titulo', icon: 'fugir', act: 'Voltar', desc: 'O progresso desde o último Marcador será perdido.' }] : []),
+  ];
+}
+
+export async function optionsMenu(inGame: boolean, from?: string): Promise<string | null> {
+  const o = game.options;
+  let start = Math.max(0, optionItems(inGame).findIndex((i) => i.value === from));
   for (;;) {
-    const items: MenuItem<string>[] = [
-      { label: 'Música', value: 'music', right: pct(o.music), desc: '← → ajusta.' },
-      { label: 'Efeitos', value: 'sfx', right: pct(o.sfx), desc: '← → ajusta.' },
-      { label: 'Vozes de lápis', value: 'voice', right: pct(o.voice), desc: 'Os "blips" de fala de cada personagem.' },
-      {label:'Cópias de segurança',value:'backup',desc:'Exporte cadernos aqui. Importe ou recupere pelo menu inicial em Opções.'},
-      {label:'Clima e horário',value:'weather',right:['Dinâmico','Dia','Pôr do sol','Noite','Chuva','Tempestade','Névoa'][o.weather??0]},
-      { label: 'Janela de precisão', value: 'precision', right: { normal: 'Normal', ampla: 'Ampla', assistida: 'Assistida' }[o.precision], desc: '*Ampla* alarga as janelas de tempo. *Assistida* acerta todos os comandos automaticamente. Também deixa os holofotes do mapa menos atentos.' },
-      { label: 'Tamanho do texto', value: 'text', right: { normal: 'Normal', grande: 'Grande', enorme: 'Enorme' }[o.textSize] },
-      { label: 'Velocidade do texto', value: 'speed', right: o.textSpeed >= 2 ? 'Rápida' : o.textSpeed <= 0.6 ? 'Lenta' : 'Normal' },
-      { label: 'Alto contraste', value: 'contrast', right: o.contrast ? 'Ligado' : 'Desligado' },
-      { label: 'Reduzir tremor de câmera', value: 'shake', right: o.reduceShake ? 'Ligado' : 'Desligado' },
-      { label: 'Qualidade gráfica', value: 'quality', right: { auto: `Automática (${effectiveQuality('auto') === 'leve' ? 'leve' : 'alta'})`, alta: 'Alta', leve: 'Leve' }[o.quality], desc: '*Leve* desenha em resolução menor (até 1,5×) e sem sombras: mais fluido em celulares. As sombras mudam ao recarregar a página.' },
-      ...(canFullscreen() ? [{ label: 'Tela cheia', value: 'fullscreen', right: document.fullscreenElement ? 'Ligada' : 'Desligada', desc: 'No celular, também trava a tela na horizontal.' }] : []),
-      ...(navigator.serviceWorker?.controller ? [{ label: 'Baixar para jogar offline', value: 'offline', desc: 'Guarda todas as artes, músicas e sons no aparelho (cerca de 100 MB).' }] : []),
-      { label: 'Idioma / Language', value: 'lang', right: getLang() === 'en' ? 'English' : 'Português', desc: 'Português ou English. O jogo recarrega a tela (o progresso salvo no Marcador continua).' },
-      { label: 'Remapear teclado', value: 'keys', desc: 'Escolha a tecla principal de cada ação.' },
-      ...(inGame ? [{ label: 'Voltar ao título', value: 'titulo', desc: 'O progresso desde o último Marcador será perdido.' }] : []),
-    ];
+    const items = optionItems(inGame);
     const lr = (dir: number, key: string): void => {
       const step = (v: number): number => Math.round(Math.min(1, Math.max(0, v + dir * 0.1)) * 10) / 10;
       if (key === 'music') { o.music = step(o.music); audio.refresh(); }
@@ -443,17 +352,22 @@ export async function optionsMenu(inGame: boolean): Promise<string | null> {
     const res = await new Promise<string | null>((resolve) => {
       let live = true;
       const hook: Layer = { blocking: false, update: () => { if (!live) return; if (input.pressed('left')) { lr(-1, items[focus].value); refresh(); } if (input.pressed('right')) { lr(1, items[focus].value); refresh(); } } };
-      const refresh = (): void => {
-        const rows = document.querySelectorAll('.menu-options .mi-right');
-        const vals = [pct(o.music), pct(o.sfx), pct(o.voice)];
-        vals.forEach((v, i) => { if (rows[i]) rows[i].textContent = v; });
-      };
+      const gauges = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('.menu-options .nivel')];
+      const refresh = (): void => { [o.music, o.sfx, o.voice].forEach((v, i) => { const g = gauges()[i]; if (g) { g.style.setProperty('--k', String(v)); g.lastChild!.textContent = String(Math.round(v * 100)); } }); };
       ui.push(hook);
-      void menu(items, { title: 'Opções', cls: 'menu-options', start, onFocus: (i) => { focus = i; } }).then((v) => { live = false; ui.pop(hook); resolve(v); });
+      void menu(items.map((i) => ({ ...i, html: bigIcon(i.icon ?? 'opcoes') })), { title: 'Opções', cls: 'menu-options', wide: true, act: 'Mudar', start, onFocus: (i) => { focus = i; } }).then((v) => { live = false; ui.pop(hook); resolve(v); });
+      // a finger or the mouse sets the level where it touches the gauge
+      gauges().forEach((g, i) => g.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const r = g.querySelector('i')!.getBoundingClientRect(), key = (['music', 'sfx', 'voice'] as const)[i];
+        o[key] = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 10) / 10;
+        lr(0, key); refresh();
+      }));
     });
     if (res === null) return null;
     start = items.findIndex((i) => i.value === res);
-    if(res==='backup')await backups(inGame);
+    if (res === 'music' || res === 'sfx' || res === 'voice') { o[res] = o[res] >= 1 ? 0 : Math.round((o[res] + 0.1) * 10) / 10; audio.refresh(); if (res === 'voice') audio.voice('rosinha'); }
+    else if(res==='backup')await backups(inGame);
     else if(res==='weather')o.weather=((o.weather??0)+1)%7;
     else if (res === 'precision') o.precision = o.precision === 'normal' ? 'ampla' : o.precision === 'ampla' ? 'assistida' : 'normal';
     else if (res === 'text') o.textSize = o.textSize === 'normal' ? 'grande' : o.textSize === 'grande' ? 'enorme' : 'normal';
@@ -514,12 +428,12 @@ export function initTouch(root: HTMLElement): void {
   const pad = el('div', 'touch', `
     <div class="stick"><div class="knob"></div></div>
     <div class="tbtns">
-      <button class="tb tb-y" data-b="y">Y</button><button class="tb tb-x" data-b="x">X</button>
-      <button class="tb tb-b" data-b="b">B</button><button class="tb tb-a" data-b="a">A</button>
+      <button class="tb tb-y" data-b="y"><b>Y</b>${icon('equipe')}</button><button class="tb tb-x" data-b="x"><b>X</b>${icon('carimbo')}</button>
+      <button class="tb tb-b" data-b="b"><b>B</b>${icon('pena')}</button><button class="tb tb-a" data-b="a"><b>A</b>${icon('pulo')}</button>
     </div>
-    <button class="tb tb-start" data-b="start">☰</button>
-    <button class="tb tb-run" data-b="run">»</button>
-    <button class="tb tb-full" aria-label="Tela cheia">⛶</button>`);
+    <button class="tb tb-start" data-b="start" aria-label="${tr('Fichário')}">${icon('atlas')}</button>
+    <button class="tb tb-run" data-b="run" aria-label="${tr('Correr')}">${icon('fugir')}</button>
+    <button class="tb tb-full" aria-label="${tr('Tela cheia')}">${icon('tela')}</button>`);
   root.appendChild(pad);
   const show = (): void => { pad.classList.add('on'); };
   const full = pad.querySelector('.tb-full') as HTMLButtonElement;
@@ -564,16 +478,19 @@ void test;
 export async function atelieMenu(): Promise<void> {
   const st = game.state;
   const name = (id: string): string => ITEMS[id]?.name ?? KEY_ITEMS[id]?.name ?? id;
+  let start = 0;
   for (;;) {
     const list = RECIPES.filter((r) => r.chapter <= Math.max(1, st.chapter));
     const can = (r: Recipe): boolean => st.stats.folhas >= r.folhas && Object.entries(r.needs).every(([id, n]) => (st.items[id] ?? 0) >= n) && !(r.gives.badge && st.badges.includes(r.gives.badge));
     const pick = await menu(list.map((r) => ({
       label: r.name, value: r.id, icon: r.gives.badge ? 'emblemas' : ITEMS[r.gives.item ?? '']?.icon ?? 'itens', disabled: !can(r),
-      right: r.gives.badge && st.badges.includes(r.gives.badge) ? 'Feito ✔' : r.folhas ? `${r.folhas} Folhas` : '',
-      desc: r.desc, foot: `Precisa: ${Object.entries(r.needs).map(([id, n]) => `${n}× ${name(id)} (tem ${st.items[id] ?? 0})`).join(', ')}.`,
-    })), { title: `Ateliê de Encadernação · ${RECIPES.filter((r) => r.gives.badge && st.badges.includes(r.gives.badge)).length + list.filter((r) => !r.gives.badge).length}/${RECIPES.length} receitas`, cls: 'menu-gallery' });
+      ...(r.gives.badge && st.badges.includes(r.gives.badge) ? { right: 'Feito ✔' } : r.folhas ? { right: String(r.folhas), rightIcon: 'folhas' } : {}),
+      html: bigIcon(r.gives.badge ? 'emblemas' : ITEMS[r.gives.item ?? '']?.icon ?? 'itens', r.gives.badge ? BADGES[r.gives.badge]?.color : ''), desc: r.desc,
+      extra: chips('Precisa', [...Object.entries(r.needs).map(([id, n]) => ({ icon: ITEMS[id]?.icon ?? KEY_ITEMS[id]?.icon ?? 'itens', label: `${tr(name(id))} ${st.items[id] ?? 0}/${n}`, missing: (st.items[id] ?? 0) < n })), ...(r.folhas ? [{ icon: 'folhas', label: `${st.stats.folhas}/${r.folhas}`, missing: st.stats.folhas < r.folhas }] : [])]),
+    })), { title: `Ateliê de Encadernação · ${RECIPES.filter((r) => r.gives.badge && st.badges.includes(r.gives.badge)).length + list.filter((r) => !r.gives.badge).length}/${RECIPES.length} receitas`, wide: true, act: 'Encadernar', start });
     if (!pick) return;
     const r = RECIPES.find((x) => x.id === pick)!;
+    start = list.indexOf(r);
     if (!can(r)) { sfx('erro'); continue; }
     for (const [id, n] of Object.entries(r.needs)) { st.items[id] -= n; if (st.items[id] <= 0) delete st.items[id]; }
     st.stats.folhas -= r.folhas;

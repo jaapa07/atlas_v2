@@ -44,7 +44,8 @@ import { partner, joinPartner, levelUpPartner, healParty, hasBadge, tomoPower, s
 import { PARTNERS } from '../data/partners';
 import { BADGES } from '../data/badges';
 import { QUESTS } from '../data/quests';
-import { shopMenu, questBoard, onPartnerChanged } from '../ui/menus';
+import { keeper, shopMenu, questBoard, onPartnerChanged } from '../ui/menus';
+import { bigIcon, chips, head } from '../ui/paginas';
 
 const TOUCH_SCREEN = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 const TREE_SPRITES = /\/(arvore|arvore_b|pinheiro|arvore_musgo|palmeira|pinheiro_gelo)$/;
@@ -350,7 +351,7 @@ export class World {
         const bought = new Set<string>();
         for (;;) {
           const f = game.state.stats.folhas;
-          const v = await menu(ware.map((it) => { const pr = Math.ceil(it.price * 0.7); return { label: it.name, value: it.id, icon: it.icon, right: `${pr}`, rightIcon: 'folhas', desc: `${it.desc} <i>(${tr('de')} ${it.price})</i>`, disabled: f < pr || bought.has(it.id) }; }), { title: `Mascate · [[ic:folhas]] ${f}`, cls: 'menu-shop' });
+          const v = await menu(ware.map((it) => { const pr = Math.ceil(it.price * 0.7); return { label: it.name, value: it.id, icon: it.icon, right: `${pr}`, rightIcon: 'folhas', html: bigIcon(it.icon), desc: it.desc, foot: `Na loja custa ${it.price}.`, disabled: f < pr || bought.has(it.id) }; }), { title: `Mascate · [[ic:folhas]] ${f}`, wide: true, act: 'Comprar', side: keeper('dromo', 'Preço de estrada!') });
           if (!v) break;
           const it = ITEMS[v];
           game.state.stats.folhas -= Math.ceil(it.price * 0.7);
@@ -1804,11 +1805,14 @@ export class World {
     const pick = await menu([
       ...CHALLENGES.map((c) => {
         const done = flag(`arena_${c.id}`) > 0;
-        return { label: c.name, value: c.id, icon: done ? 'emblemas' : 'atlas', right: done ? '✓' : '', disabled: !open.includes(c),
-          desc: open.includes(c) ? `${c.desc} ${done ? `Prêmio: ${c.folhas} Folhas.` : `Prêmio: emblema *${BADGES[c.badge]?.name}*.`}` : 'Ainda não: avance na história para liberar.' };
+        const known = open.includes(c);
+        return { label: c.name, value: c.id, icon: done ? 'emblemas' : 'alvo', right: done ? '✓' : '', disabled: !known, act: known ? 'Desafiar' : '',
+          html: known ? `<div class="rostos-linha">${[...new Set(c.party)].map((e) => head(ENEMIES[e]?.rig ?? '', 'quadro')).join('')}</div>` : bigIcon('atlas'),
+          desc: known ? c.desc : 'Ainda não: avance na história para liberar.',
+          extra: known ? chips('Prêmio', done ? [{ icon: 'folhas', label: String(c.folhas) }] : [{ icon: 'emblemas', label: tr(BADGES[c.badge]?.name ?? ''), color: BADGES[c.badge]?.color }]) : '' };
       }),
-      { label: 'Agora não', value: '', icon: 'seta' },
-    ], { title: 'Mural de Desafios' });
+      { label: 'Agora não', value: '', icon: 'seta', act: 'Voltar' },
+    ], { title: 'Mural de Desafios', wide: true });
     const c = CHALLENGES.find((x) => x.id === pick);
     if (!c) return;
     const st = game.state.stats;

@@ -1,8 +1,20 @@
 [
  {
+  "pt": "--ui-{0}",
+  "files": [
+   "src/main.ts"
+  ]
+ },
+ {
   "pt": "— página em branco —",
   "files": [
    "src/ui/menus.ts"
+  ]
+ },
+ {
+  "pt": ": prêmio",
+  "files": [
+   "src/ui/ui.ts"
   ]
  },
  {
@@ -60,6 +72,24 @@
   ]
  },
  {
+  "pt": ".arvore, .broches, .fish-list",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
+  "pt": ".dupla > section:last-child",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
+  "pt": ".postal:not(.vazio)",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
   "pt": "· *{0} Tinta*",
   "files": [
    "src/battle/battle.ts"
@@ -69,12 +99,6 @@
   "pt": "· NG+{0}",
   "files": [
    "src/ui/menus.ts"
-  ]
- },
- {
-  "pt": "· Verifique os portões no caminho.",
-  "files": [
-   "src/ui/travel.ts"
   ]
  },
  {
@@ -598,23 +622,17 @@
  {
   "pt": ") e dá dicas com o botão de dica.",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
-  "pt": "[{1}] voltar",
+  "pt": "[data-opcao]",
   "files": [
-   "src/main.ts"
+   "src/ui/menus.ts"
   ]
  },
  {
   "pt": "{0} · [[ic:folhas]] {1}",
-  "files": [
-   "src/ui/menus.ts"
-  ]
- },
- {
-  "pt": "{0} · custa {1} selo(s)",
   "files": [
    "src/ui/menus.ts"
   ]
@@ -629,6 +647,18 @@
   "pt": "{0} · Nível {1} · {2}{3}{4}",
   "files": [
    "src/ui/menus.ts"
+  ]
+ },
+ {
+  "pt": "{0} {a}!",
+  "files": [
+   "src/battle/commands.ts"
+  ]
+ },
+ {
+  "pt": "{0} de {1} locais",
+  "files": [
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -658,7 +688,6 @@
  {
   "pt": "{0} Folhas",
   "files": [
-   "src/ui/menus.ts",
    "src/world/world.ts"
   ]
  },
@@ -669,7 +698,7 @@
   ]
  },
  {
-  "pt": "{0} para abrir áudio, texto, acessibilidade e controles.",
+  "pt": "{0} Outra região",
   "files": [
    "src/ui/menus.ts"
   ]
@@ -690,12 +719,6 @@
   "pt": "{0} respira fundo e passa a vez: *+{1} Tinta* para a equipe.",
   "files": [
    "src/battle/battle.ts"
-  ]
- },
- {
-  "pt": "{0} Tinta",
-  "files": [
-   "src/ui/menus.ts"
   ]
  },
  {
@@ -790,21 +813,9 @@
   ]
  },
  {
-  "pt": "{0}/{1} trocar aba ·",
-  "files": [
-   "src/ui/menus.ts"
-  ]
- },
- {
   "pt": "{0}× {1}",
   "files": [
    "src/world/world.ts"
-  ]
- },
- {
-  "pt": "{0}× {1} (tem {2})",
-  "files": [
-   "src/ui/menus.ts"
   ]
  },
  {
@@ -1705,87 +1716,21 @@
   ]
  },
  {
-  "pt": "{1} · {2} de reputação · {3} de {4} locais",
-  "files": [
-   "src/ui/travel.ts"
-  ]
- },
- {
-  "pt": "{1} Tinta",
-  "files": [
-   "src/ui/menus.ts"
-  ]
- },
- {
-  "pt": "{11} Marcos",
-  "files": [
-   "src/ui/menus.ts"
-  ]
- },
- {
-  "pt": "{14} Folhas",
-  "files": [
-   "src/ui/menus.ts"
-  ]
- },
- {
-  "pt": "{16} Nanquim",
-  "files": [
-   "src/ui/menus.ts"
-  ]
- },
- {
   "pt": "{2} de dano",
   "files": [
    "src/battle/battle.ts"
   ]
  },
  {
-  "pt": "{2} Fisgar",
+  "pt": "{3} Fisgar",
   "files": [
    "src/ui/travel.ts"
   ]
  },
  {
-  "pt": "{2} na cesta · {3} capturados",
+  "pt": "{4} Voltar",
   "files": [
    "src/ui/travel.ts"
-  ]
- },
- {
-  "pt": "{2} usar um item de cura",
-  "files": [
-   "src/ui/menus.ts"
-  ]
- },
- {
-  "pt": "{3} Vigor",
-  "files": [
-   "src/ui/menus.ts"
-  ]
- },
- {
-  "pt": "{3} Voltar",
-  "files": [
-   "src/ui/travel.ts"
-  ]
- },
- {
-  "pt": "{4} selo{5}",
-  "files": [
-   "src/ui/menus.ts"
-  ]
- },
- {
-  "pt": "{6} Tinta",
-  "files": [
-   "src/ui/menus.ts"
-  ]
- },
- {
-  "pt": "{9} Selos",
-  "files": [
-   "src/ui/menus.ts"
   ]
  },
  {
@@ -1797,6 +1742,12 @@
    "src/ui/travel.ts",
    "src/ui/ui.ts",
    "src/world/world.ts"
+  ]
+ },
+ {
+  "pt": "{a} {0}",
+  "files": [
+   "src/battle/commands.ts"
   ]
  },
  {
@@ -1814,33 +1765,22 @@
   ]
  },
  {
-  "pt": "{left}",
-  "files": [
-   "src/ui/menus.ts"
-  ]
- },
- {
   "pt": "{n}",
   "files": [
    "src/battle/battle.ts"
   ]
  },
  {
-  "pt": "{right}",
-  "files": [
-   "src/ui/menus.ts"
-  ]
- },
- {
   "pt": "{x}",
   "files": [
+   "src/ui/menus.ts",
    "src/world/world.ts"
   ]
  },
  {
   "pt": "{y}",
   "files": [
-   "src/ui/menus.ts",
+   "src/ui/paginas.ts",
    "src/world/world.ts"
   ]
  },
@@ -1884,6 +1824,12 @@
   "pt": "*{0}* já está no nível máximo. Troque de parceiro na aba *Equipe*.",
   "files": [
    "src/world/world.ts"
+  ]
+ },
+ {
+  "pt": "*{0}* só serve em batalha.",
+  "files": [
+   "src/ui/menus.ts"
   ]
  },
  {
@@ -2595,7 +2541,7 @@
   ]
  },
  {
-  "pt": "← → ajusta.",
+  "pt": "← → ajusta. Ou toque na barra.",
   "files": [
    "src/ui/menus.ts"
   ]
@@ -2787,13 +2733,20 @@
   "files": [
    "src/battle/battle.ts",
    "src/ui/menus.ts",
+   "src/ui/paginas.ts",
    "src/world/world.ts"
   ]
  },
  {
   "pt": "×{1}",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
+  "pt": "<img loading=\"lazy\" decoding=\"async\"",
+  "files": [
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -4407,6 +4360,7 @@
  {
   "pt": "Abrir",
   "files": [
+   "src/ui/menus.ts",
    "src/world/world.ts"
   ]
  },
@@ -4444,6 +4398,12 @@
   "pt": "Acampamento das Tendas",
   "files": [
    "src/data/rooms_deserto.ts"
+  ]
+ },
+ {
+  "pt": "Aceitar",
+  "files": [
+   "src/ui/menus.ts"
   ]
  },
  {
@@ -4846,7 +4806,7 @@
  {
   "pt": "Aliado",
   "files": [
-   "src/ui/travel.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -5433,14 +5393,16 @@
   "pt": "Arquipélago de Tinta",
   "files": [
    "src/data/hunts.ts",
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts",
+   "src/ui/ui.ts"
   ]
  },
  {
   "pt": "Arquivo do Mundo",
   "files": [
    "src/data/hunts.ts",
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts",
+   "src/ui/ui.ts"
   ]
  },
  {
@@ -5901,7 +5863,7 @@
  {
   "pt": "Atravessar o Porão da Biblioteca e abrir o *portão* dos arquivos.",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -5972,6 +5934,12 @@
  },
  {
   "pt": "Baixando… {0}%",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
+  "pt": "Baixar",
   "files": [
    "src/ui/menus.ts"
   ]
@@ -6210,7 +6178,7 @@
   "pt": "Bestiário",
   "files": [
    "src/ui/gallery.ts",
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -6465,7 +6433,7 @@
  {
   "pt": "Bolsa",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -6568,7 +6536,8 @@
   "pt": "Bosque das Lanternas",
   "files": [
    "src/data/hunts.ts",
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts",
+   "src/ui/ui.ts"
   ]
  },
  {
@@ -6663,6 +6632,18 @@
   ]
  },
  {
+  "pt": "Broches",
+  "files": [
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
+  "pt": "brooch{0}",
+  "files": [
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
   "pt": "Brotou uma *fonte de nanquim*! Toque nela.",
   "files": [
    "src/world/world.ts"
@@ -6683,7 +6664,7 @@
  {
   "pt": "Buscar a *Pena de Cartógrafo* na Oficina da Mestra Odila, na Rua da Oficina.",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -6695,7 +6676,7 @@
  {
   "pt": "Bússola do Atlas. Lê fichas de inimigos (",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -6780,7 +6761,7 @@
  {
   "pt": "Caçadas",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -6906,7 +6887,6 @@
  {
   "pt": "Caderno {0}",
   "files": [
-   "src/main.ts",
    "src/ui/menus.ts"
   ]
  },
@@ -7290,9 +7270,9 @@
   ]
  },
  {
-  "pt": "Carimbos:",
+  "pt": "Carimbos",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -7344,9 +7324,9 @@
   ]
  },
  {
-  "pt": "Cartógrafo aprendiz · Nível {2}",
+  "pt": "Cartógrafo aprendiz",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -7530,6 +7510,12 @@
   ]
  },
  {
+  "pt": "caught{0}",
+  "files": [
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
   "pt": "Cavalo-marinho dá *dois coices*. Depois de virado, fica bem quietinho.",
   "files": [
    "src/data/partners.ts"
@@ -7596,6 +7582,12 @@
   ]
  },
  {
+  "pt": "Cenários, personagens e efeitos pintados em papel recortado. Móveis, objetos e interface desenhados em SVG, com borda de papel e grão.",
+  "files": [
+   "src/data/credits.ts"
+  ]
+ },
+ {
   "pt": "Cesta de Biscoitos",
   "files": [
    "src/data/items.ts"
@@ -7648,6 +7640,12 @@
   "pt": "Chamado da Colmeia",
   "files": [
    "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Chamar",
+  "files": [
+   "src/ui/menus.ts"
   ]
  },
  {
@@ -7914,7 +7912,8 @@
   "pt": "Cidade Suspensa",
   "files": [
    "src/data/hunts.ts",
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts",
+   "src/ui/ui.ts"
   ]
  },
  {
@@ -8252,6 +8251,7 @@
  {
   "pt": "Comprar",
   "files": [
+   "src/ui/menus.ts",
    "src/world/world.ts"
   ]
  },
@@ -8325,13 +8325,13 @@
  {
   "pt": "Conhecer a Vila do Compasso.",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
   "pt": "Conhecido",
   "files": [
-   "src/ui/travel.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -8362,7 +8362,7 @@
   "pt": "conq_{0}",
   "files": [
    "src/core/achievements.ts",
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -8374,7 +8374,8 @@
  {
   "pt": "Conquistas",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/menus.ts",
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -8886,6 +8887,12 @@
   ]
  },
  {
+  "pt": "data-item=\"{0}\"",
+  "files": [
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
   "pt": "De novo dentro do tempo! Toma umas Folhas pelo espetáculo.",
   "files": [
    "src/data/extras/cap2.ts"
@@ -9110,13 +9117,19 @@
  {
   "pt": "Derrote: {0}",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
   "pt": "Derrubou! Agora ela está no chão: o *Carimbo* alcança. Na próxima, carimba!",
   "files": [
    "src/battle/battle.ts"
+  ]
+ },
+ {
+  "pt": "Desafiar",
+  "files": [
+   "src/world/world.ts"
   ]
  },
  {
@@ -9138,6 +9151,12 @@
   ]
  },
  {
+  "pt": "Desafio vencido",
+  "files": [
+   "src/ui/ui.ts"
+  ]
+ },
+ {
   "pt": "Desafio vencido: {0}!",
   "files": [
    "src/world/world.ts"
@@ -9147,6 +9166,12 @@
   "pt": "Desafio:",
   "files": [
    "src/battle/battle.ts"
+  ]
+ },
+ {
+  "pt": "Descanso",
+  "files": [
+   "src/ui/ui.ts"
   ]
  },
  {
@@ -9182,7 +9207,8 @@
  {
   "pt": "Deserto dos Relógios",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts",
+   "src/ui/ui.ts"
   ]
  },
  {
@@ -9266,7 +9292,7 @@
  {
   "pt": "Devolver a *Página da Vila* ao monumento da Praça.",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -9333,7 +9359,8 @@
   "pt": "Difícil",
   "files": [
    "src/main.ts",
-   "src/ui/menus.ts"
+   "src/ui/menus.ts",
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -9379,7 +9406,7 @@
   ]
  },
  {
-  "pt": "dmg {0}",
+  "pt": "dmg {0} {1}",
   "files": [
    "src/battle/battle.ts"
   ]
@@ -10449,7 +10476,8 @@
  {
   "pt": "Emblemas",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/menus.ts",
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -10501,6 +10529,12 @@
   ]
  },
  {
+  "pt": "Encadernar",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
   "pt": "Encadernou: *{0}*{1}",
   "files": [
    "src/ui/menus.ts"
@@ -10539,7 +10573,7 @@
  {
   "pt": "Enfrentar quem se esconde na *Câmara do Casulo*.",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -10589,6 +10623,12 @@
   "pt": "Então vamos encher de rabisco. Do jeito que a Mestra gosta.",
   "files": [
    "src/data/dialogue/castelo.ts"
+  ]
+ },
+ {
+  "pt": "Entendi",
+  "files": [
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -10670,15 +10710,16 @@
   ]
  },
  {
-  "pt": "Equipar",
+  "pt": "Equipado",
   "files": [
-   "src/ui/travel.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
-  "pt": "equipar / tirar",
+  "pt": "Equipar",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/menus.ts",
+   "src/ui/travel.ts"
   ]
  },
  {
@@ -10690,7 +10731,8 @@
  {
   "pt": "Equipe",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/menus.ts",
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -11251,7 +11293,7 @@
   "pt": "Examinar",
   "files": [
    "src/battle/battle.ts",
-   "src/ui/menus.ts",
+   "src/ui/paginas.ts",
    "src/world/world.ts"
   ]
  },
@@ -11270,7 +11312,7 @@
  {
   "pt": "Examine inimigos com a Rosinha para preencher.",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -11366,7 +11408,7 @@
  {
   "pt": "Falar com *Dona Brochura* no Largo da Biblioteca.",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -11522,7 +11564,8 @@
  {
   "pt": "Ferrovia de Cristal",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts",
+   "src/ui/ui.ts"
   ]
  },
  {
@@ -11553,6 +11596,12 @@
   "pt": "Ficha de catálogo amarelada. Cataloga você como \"descartável\" e dispara cartõezinhos.",
   "files": [
    "src/data/enemies.ts"
+  ]
+ },
+ {
+  "pt": "Fichário",
+  "files": [
+   "src/ui/menus.ts"
   ]
  },
  {
@@ -11630,7 +11679,8 @@
  {
   "pt": "Fim — Atlas das Dobras",
   "files": [
-   "src/main.ts"
+   "src/main.ts",
+   "src/ui/ui.ts"
   ]
  },
  {
@@ -11854,6 +11904,7 @@
   "pt": "Folhas",
   "files": [
    "src/battle/battle.ts",
+   "src/ui/paginas.ts",
    "src/world/world.ts"
   ]
  },
@@ -12079,9 +12130,9 @@
   ]
  },
  {
-  "pt": "Ganhe pontos ao subir de nível ou a cada 18 locais novos. {11}",
+  "pt": "Ganhe pontos ao subir de nível ou a cada 18 locais novos.",
   "files": [
-   "src/ui/travel.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -12281,7 +12332,7 @@
  {
   "pt": "grátis",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -12339,6 +12390,12 @@
   ]
  },
  {
+  "pt": "Guardado",
+  "files": [
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
   "pt": "Guardar os emblemas atuais aqui",
   "files": [
    "src/ui/menus.ts"
@@ -12371,7 +12428,7 @@
  {
   "pt": "Guardião",
   "files": [
-   "src/ui/travel.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -12402,7 +12459,7 @@
  {
   "pt": "Há peixes por aqui!",
   "files": [
-   "src/ui/travel.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -13462,6 +13519,36 @@
   ]
  },
  {
+  "pt": "M{0} {1}a{2} {3} 0 1 0 {4} 0a{5} {6} 0 1 0 {7} 0Z",
+  "files": [
+   "src/ui/icons.ts"
+  ]
+ },
+ {
+  "pt": "M{0} {1}C{2} {3} {4} {5} {6} {7}",
+  "files": [
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
+  "pt": "M{0} {1}L{2} {3}",
+  "files": [
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
+  "pt": "M{0} {1}L{2} {3}V{4}L{5} {6}Z",
+  "files": [
+   "src/ui/icons.ts"
+  ]
+ },
+ {
+  "pt": "M{0}Z",
+  "files": [
+   "src/ui/icons.ts"
+  ]
+ },
+ {
   "pt": "Machadinha de Papelão",
   "files": [
    "src/data/enemies.ts"
@@ -13713,6 +13800,7 @@
  {
   "pt": "Marcos",
   "files": [
+   "src/ui/paginas.ts",
    "src/world/world.ts"
   ]
  },
@@ -14049,7 +14137,7 @@
   ]
  },
  {
-  "pt": "menu {0} {1}",
+  "pt": "menu {0} {1} {2}",
   "files": [
    "src/ui/ui.ts"
   ]
@@ -14402,7 +14490,8 @@
   "pt": "Montanha dos Espelhos",
   "files": [
    "src/data/hunts.ts",
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts",
+   "src/ui/ui.ts"
   ]
  },
  {
@@ -14460,7 +14549,7 @@
   ]
  },
  {
-  "pt": "Mova-se com {dirs}. Segure {run} para correr (no celular, empurre o direcional até a borda, ou toque no » para deixar a corrida ligada).",
+  "pt": "Mova-se com {dirs}. Segure {run} para correr (no celular, empurre o direcional até a borda, ou toque na bota para deixar a corrida ligada).",
   "files": [
    "src/data/tutorials.ts"
   ]
@@ -14477,6 +14566,12 @@
   "files": [
    "src/render/adiante.ts",
    "src/render/ambient.ts"
+  ]
+ },
+ {
+  "pt": "Mudar",
+  "files": [
+   "src/ui/menus.ts"
   ]
  },
  {
@@ -14595,6 +14690,12 @@
   ]
  },
  {
+  "pt": "Na loja custa {0}.",
+  "files": [
+   "src/world/world.ts"
+  ]
+ },
+ {
   "pt": "Na mosca! Toca o sino, gente! Prêmio da casa pro cartógrafo!",
   "files": [
    "src/data/extras/cap0.ts"
@@ -14645,6 +14746,7 @@
  {
   "pt": "Nanquim",
   "files": [
+   "src/ui/paginas.ts",
    "src/world/world.ts"
   ]
  },
@@ -14741,19 +14843,19 @@
  {
   "pt": "Nenhum pedido aceito. Veja o Quadro de Pedidos na Praça.",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
   "pt": "Nenhum.",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
   "pt": "Nenhuma ainda.",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -14779,6 +14881,12 @@
   "pt": "Ninguém *aqui*, você quer dizer. Força de ferrolho é comigo.",
   "files": [
    "src/data/dialogue/cap1.ts"
+  ]
+ },
+ {
+  "pt": "Ninguém acompanha você ainda.",
+  "files": [
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -14815,6 +14923,12 @@
   "pt": "Ninho das Tesouras",
   "files": [
    "src/data/rooms_cidade.ts"
+  ]
+ },
+ {
+  "pt": "Nível",
+  "files": [
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -14948,7 +15062,7 @@
   "pt": "Novo Jogo+",
   "files": [
    "src/main.ts",
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -16467,13 +16581,13 @@
  {
   "pt": "Objetivo",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
   "pt": "Objetos importantes",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -16533,7 +16647,8 @@
  {
   "pt": "Oficina de Cartografia",
   "files": [
-   "src/data/dialogue/prologo.ts"
+   "src/data/dialogue/prologo.ts",
+   "src/ui/ui.ts"
   ]
  },
  {
@@ -16743,7 +16858,7 @@
  {
   "pt": "Onde: {0}",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -16762,7 +16877,8 @@
   "pt": "Opções",
   "files": [
    "src/main.ts",
-   "src/ui/menus.ts"
+   "src/ui/menus.ts",
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -17180,9 +17296,15 @@
   ]
  },
  {
+  "pt": "Páginas",
+  "files": [
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
   "pt": "Páginas do Atlas restauradas",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -17354,6 +17476,12 @@
   ]
  },
  {
+  "pt": "Parceiro",
+  "files": [
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
   "pt": "Parceiro · Bosque",
   "files": [
    "src/ui/gallery.ts"
@@ -17363,12 +17491,6 @@
   "pt": "Parceiro · Montanha",
   "files": [
    "src/ui/gallery.ts"
-  ]
- },
- {
-  "pt": "Parceiro · Nível {2}/3 · {3} {4}/{5}",
-  "files": [
-   "src/ui/menus.ts"
   ]
  },
  {
@@ -17543,7 +17665,7 @@
  {
   "pt": "Pedidos",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -17634,6 +17756,12 @@
   "pt": "Peixe-Voador! Pula alto, cai como dardo. Eu não alcanço lá em cima, chefe. É com a Pena.",
   "files": [
    "src/data/partners.ts"
+  ]
+ },
+ {
+  "pt": "peixe{0}",
+  "files": [
+   "src/ui/icons.ts"
   ]
  },
  {
@@ -17771,12 +17899,6 @@
   ]
  },
  {
-  "pt": "Personagens, cenários, efeitos e interface desenhados à mão em SVG e recortados no build com borda de papel e grão.",
-  "files": [
-   "src/data/credits.ts"
-  ]
- },
- {
   "pt": "perspective(900px) rotateY(-6deg)",
   "files": [
    "src/ui/menus.ts"
@@ -17834,6 +17956,12 @@
   "pt": "Pescar",
   "files": [
    "src/ui/travel.ts"
+  ]
+ },
+ {
+  "pt": "Pescaria",
+  "files": [
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -18239,6 +18367,19 @@
   ]
  },
  {
+  "pt": "plates/postal/{0}",
+  "files": [
+   "src/ui/paginas.ts",
+   "src/ui/ui.ts"
+  ]
+ },
+ {
+  "pt": "plates/ui/{0}",
+  "files": [
+   "src/main.ts"
+  ]
+ },
+ {
   "pt": "Plic… ploc… GOTAS DE NANQUIM! Entraram pela janela da Capitã Coral!",
   "files": [
    "src/data/extras/cap5.ts"
@@ -18385,6 +18526,12 @@
   ]
  },
  {
+  "pt": "Por fabricar",
+  "files": [
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
   "pt": "Por isso ele sabia onde estava cada Selo. Ele mesmo os tinha costurado, com aquele ponto perfeito dele.",
   "files": [
    "src/data/dialogue/castelo.ts"
@@ -18424,7 +18571,7 @@
   "pt": "Porão da Biblioteca",
   "files": [
    "src/data/hunts.ts",
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -18586,6 +18733,12 @@
   ]
  },
  {
+  "pt": "Precisa",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
   "pt": "Precisa da *Pena de Cartógrafo* pra redesenhar isso.",
   "files": [
    "src/data/dialogue/prologo.ts"
@@ -18598,9 +18751,9 @@
   ]
  },
  {
-  "pt": "Precisa: {0}.",
+  "pt": "Preço de estrada!",
   "files": [
-   "src/ui/menus.ts"
+   "src/world/world.ts"
   ]
  },
  {
@@ -18617,13 +18770,7 @@
   ]
  },
  {
-  "pt": "Prêmio: {0} Folhas.",
-  "files": [
-   "src/world/world.ts"
-  ]
- },
- {
-  "pt": "Prêmio: emblema *{0}*.",
+  "pt": "Prêmio",
   "files": [
    "src/world/world.ts"
   ]
@@ -18728,7 +18875,7 @@
  {
   "pt": "Procure o Cais, o porto ou um oásis para pescar.",
   "files": [
-   "src/ui/travel.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -18752,7 +18899,7 @@
  {
   "pt": "Prólogo concluído! O caminho para o *Bosque das Lanternas* abre no Capítulo 1.",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -19310,15 +19457,21 @@
   ]
  },
  {
+  "pt": "Recompensa",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
   "pt": "Recompensa disponível!",
   "files": [
-   "src/ui/travel.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
   "pt": "Recompensa: {0} Marcos e {1} Folhas",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -19450,7 +19603,7 @@
  {
   "pt": "Redesenhar o *rasgo* da Rua da Oficina com a Pena.",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -19618,6 +19771,12 @@
   ]
  },
  {
+  "pt": "Reputação",
+  "files": [
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
   "pt": "Reputação · +",
   "files": [
    "src/ui/travel.ts"
@@ -19692,7 +19851,7 @@
  {
   "pt": "Retalhos Raros",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -19729,6 +19888,12 @@
   "pt": "Revistar",
   "files": [
    "src/world/world.ts"
+  ]
+ },
+ {
+  "pt": "reward_{0}",
+  "files": [
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -19816,6 +19981,12 @@
   ]
  },
  {
+  "pt": "Rolar",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
   "pt": "Rolar de Cabo",
   "files": [
    "src/data/enemies.ts"
@@ -19873,7 +20044,7 @@
   "pt": "Rosinha",
   "files": [
    "src/ui/gallery.ts",
-   "src/ui/menus.ts",
+   "src/ui/paginas.ts",
    "src/ui/ui.ts"
   ]
  },
@@ -20353,6 +20524,12 @@
   ]
  },
  {
+  "pt": "Selo do Atlas obtido",
+  "files": [
+   "src/ui/ui.ts"
+  ]
+ },
+ {
   "pt": "Selo do Atlas obtido! ({0}/8)",
   "files": [
    "src/world/world.ts"
@@ -20408,15 +20585,21 @@
   ]
  },
  {
+  "pt": "Selos",
+  "files": [
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
   "pt": "Selos insuficientes. Tire outro emblema ou suba de nível.",
   "files": [
    "src/ui/menus.ts"
   ]
  },
  {
-  "pt": "Selos usados:",
+  "pt": "Selos usados",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -20524,7 +20707,8 @@
  {
   "pt": "Serra das Dobras",
   "files": [
-   "src/data/dialogue/serra.ts"
+   "src/data/dialogue/serra.ts",
+   "src/ui/ui.ts"
   ]
  },
  {
@@ -20867,6 +21051,12 @@
   ]
  },
  {
+  "pt": "skill{0}",
+  "files": [
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
   "pt": "Só caíram folhas secas.",
   "files": [
    "src/world/world.ts"
@@ -21072,6 +21262,18 @@
   ]
  },
  {
+  "pt": "style=\"--c:{0}\"",
+  "files": [
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
+  "pt": "style=\"background-image:url('{0}')\"",
+  "files": [
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
   "pt": "Subir a partir da página {0}",
   "files": [
    "src/world/world.ts"
@@ -21168,13 +21370,13 @@
   ]
  },
  {
-  "pt": "Talentos ·",
+  "pt": "Talentos",
   "files": [
-   "src/ui/travel.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
-  "pt": "Talentos · {8} {9}",
+  "pt": "Talentos ·",
   "files": [
    "src/ui/travel.ts"
   ]
@@ -21231,7 +21433,8 @@
   "pt": "Teatro dos Ecos",
   "files": [
    "src/data/hunts.ts",
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts",
+   "src/ui/ui.ts"
   ]
  },
  {
@@ -21251,6 +21454,12 @@
   "files": [
    "src/ui/gallery.ts",
    "src/ui/menus.ts",
+   "src/ui/ui.ts"
+  ]
+ },
+ {
+  "pt": "Técnica de Atlas:",
+  "files": [
    "src/ui/ui.ts"
   ]
  },
@@ -21330,7 +21539,7 @@
   "pt": "Técnicas",
   "files": [
    "src/battle/battle.ts",
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -21342,7 +21551,7 @@
  {
   "pt": "Técnicas de Atlas",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -21534,7 +21743,7 @@
  {
   "pt": "Tempo de jogo",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -21683,6 +21892,13 @@
   ]
  },
  {
+  "pt": "Tinta",
+  "files": [
+   "src/ui/menus.ts",
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
   "pt": "Tinta cheia e +5 de Vigor!",
   "files": [
    "src/world/world.ts"
@@ -21767,6 +21983,12 @@
   "pt": "Tique, taque, tique, taque… é uma relojoaria dentro da tenda! Cada parede tem uns trinta relógios, e nenhum concorda com o vizinho.",
   "files": [
    "src/data/extras/cap2.ts"
+  ]
+ },
+ {
+  "pt": "Tirar",
+  "files": [
+   "src/ui/menus.ts"
   ]
  },
  {
@@ -21947,7 +22169,7 @@
  {
   "pt": "Tomo Ruma",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -22104,6 +22326,7 @@
   "pt": "Torre das 50 Páginas",
   "files": [
    "src/data/rooms_arquivo.ts",
+   "src/ui/ui.ts",
    "src/world/world.ts"
   ]
  },
@@ -22237,6 +22460,12 @@
   ]
  },
  {
+  "pt": "traje/pin{0}",
+  "files": [
+   "src/ui/paginas.ts"
+  ]
+ },
+ {
   "pt": "Tranca Total",
   "files": [
    "src/data/partners.ts"
@@ -22270,12 +22499,6 @@
   "pt": "transformed.xy = vida(transformed.xy);",
   "files": [
    "src/render/figura.ts"
-  ]
- },
- {
-  "pt": "translate(-50%,-50%) scale({0})",
-  "files": [
-   "src/battle/commands.ts"
   ]
  },
  {
@@ -22445,12 +22668,6 @@
   "pt": "Trocar parceiro",
   "files": [
    "src/battle/battle.ts",
-   "src/ui/menus.ts"
-  ]
- },
- {
-  "pt": "trocar parceiro.",
-  "files": [
    "src/ui/menus.ts"
   ]
  },
@@ -23686,6 +23903,18 @@
   ]
  },
  {
+  "pt": "Usa {0} selo(s).",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
+  "pt": "Usar",
+  "files": [
+   "src/ui/menus.ts"
+  ]
+ },
+ {
   "pt": "Usar este conjunto",
   "files": [
    "src/ui/menus.ts"
@@ -23706,7 +23935,7 @@
  {
   "pt": "Use na Oficina para subir de nível.",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -23826,7 +24055,7 @@
  {
   "pt": "Vazia.",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -23944,6 +24173,12 @@
   ]
  },
  {
+  "pt": "Verifique os portões no caminho.",
+  "files": [
+   "src/ui/travel.ts"
+  ]
+ },
+ {
   "pt": "Veterano",
   "files": [
    "src/core/achievements.ts"
@@ -24005,15 +24240,16 @@
   ]
  },
  {
-  "pt": "Vigor {0} · Def {1}",
+  "pt": "Vigor",
   "files": [
-   "src/ui/gallery.ts"
+   "src/ui/menus.ts",
+   "src/ui/paginas.ts"
   ]
  },
  {
-  "pt": "Vigor {1} · Ataque {2} · Defesa {3}",
+  "pt": "Vigor {0} · Def {1}",
   "files": [
-   "src/ui/menus.ts"
+   "src/ui/gallery.ts"
   ]
  },
  {
@@ -24033,7 +24269,8 @@
   "pt": "Vila do Compasso",
   "files": [
    "src/data/dialogue/prologo.ts",
-   "src/ui/menus.ts"
+   "src/ui/paginas.ts",
+   "src/ui/ui.ts"
   ]
  },
  {
@@ -24105,7 +24342,7 @@
  {
   "pt": "Visitante",
   "files": [
-   "src/ui/travel.ts"
+   "src/ui/paginas.ts"
   ]
  },
  {
@@ -24307,12 +24544,6 @@
   ]
  },
  {
-  "pt": "Você está em",
-  "files": [
-   "src/ui/menus.ts"
-  ]
- },
- {
   "pt": "Você foi atingido!",
   "files": [
    "src/battle/battle.ts"
@@ -24334,6 +24565,12 @@
   "pt": "Você obteve a *Pena de Cartógrafo*!",
   "files": [
    "src/data/dialogue/prologo.ts"
+  ]
+ },
+ {
+  "pt": "Você tem {0}.",
+  "files": [
+   "src/ui/menus.ts"
   ]
  },
  {
@@ -24370,8 +24607,10 @@
   "pt": "Voltar",
   "files": [
    "src/ui/backup.ts",
+   "src/ui/menus.ts",
    "src/ui/travel.ts",
-   "src/ui/ui.ts"
+   "src/ui/ui.ts",
+   "src/world/world.ts"
   ]
  },
  {

@@ -1,7 +1,8 @@
 import {pages,interlude} from './cinema'
 /** Galerias: Arte (personagens e criaturas vistos), Som (faixas ouvidas), Bestiário completo e Créditos. Desbloqueios valem para todos os cadernos. */
 import { wearing } from '../core/costume';
-import { menu } from './ui';
+import { menu, type MenuItem, type MenuOpts } from './ui';
+import { head } from './paginas';
 import { audio, sfx } from '../core/audio';
 import { unlocked } from '../core/gallery';
 import { RIGS } from '../data/rigs';
@@ -26,9 +27,10 @@ export function rigPortrait(rigId: string, px = 150, silhouette = false, level =
   try { a = asset(rig.asset); } catch { return ''; }
   const firstFace = rig.parts.find((p) => p.name.startsWith('face_'))?.name;
   const names = rig.parts.filter((p) => (!p.hidden || (pin>0 && p.name==='pin'+pin) || (p.name.startsWith("acc_lv") && level>=Number(p.name.slice(6)))) && (!p.name.startsWith('prop_') || (rigId==='tomo' && wearing(p.name,level))) && p.name !== 'mouth_talk' && (!p.name.startsWith('face_') || p.name === firstFace)).sort((x, y) => x.z - y.z).map((p) => p.name);
-  const k = px / Math.max(a.w, a.h);
-  const imgs = names.filter((n) => a.parts[n]).map((n) => { const p = a.parts[n]; return `<img class="part-${n}" src="${texUrl(rig.asset, n)}" alt="" style="left:${p.x * k}px;top:${p.y * k}px;width:${p.w * k}px;height:${p.h * k}px">`; }).join('');
-  return `<div class="portrait${silhouette ? ' locked' : ''}" style="width:${a.w * k}px;height:${a.h * k}px">${imgs}</div>`;
+  // placed in percentages, so that the whole thing can be drawn at any size
+  const k = px / Math.max(a.w, a.h), pc = (v: number, of: number): string => `${((100 * v) / of).toFixed(2)}%`;
+  const imgs = names.filter((n) => a.parts[n]).map((n) => { const p = a.parts[n]; return `<img class="part-${n}" src="${texUrl(rig.asset, n)}" alt="" style="left:${pc(p.x, a.w)};top:${pc(p.y, a.h)};width:${pc(p.w, a.w)};height:${pc(p.h, a.h)}">`; }).join('');
+  return `<div class="portrait${silhouette ? ' locked' : ''}" style="width:${a.w * k}px;height:${a.h * k}px;--w:${(a.w * k) / px};--h:${(a.h * k) / px}">${imgs}</div>`;
 }
 
 const CAST: { rig: string; name: string; who: string }[] = [
@@ -48,6 +50,16 @@ const CAST: { rig: string; name: string; who: string }[] = [
   { rig: 'quartzo', name: 'Dona Quartzo', who: 'Ave de cristal · Montanha' }, { rig: 'folio', name: 'Fólio', who: 'Coruja · Arquivo' },
 ];
 
+const face = (rig: string, known: boolean): string => (known ? head(rig) : '<span class="rosto vazio">?</span>');
+/** A list to look through: choosing an entry only keeps it open. */
+async function browse(items: MenuItem<string>[], o: MenuOpts): Promise<void> {
+  for (let start = 0; ;) {
+    const v = await menu(items, { ...o, start });
+    if (v === null) return;
+    start = items.findIndex((i) => i.value === v);
+  }
+}
+
 async function artGallery(): Promise<void> {
   const seen = new Set(unlocked().art);
   const cast = CAST.filter((c) => RIGS[c.rig]);
@@ -57,10 +69,10 @@ async function artGallery(): Promise<void> {
     ...enemies.map((e) => ({ rig: e.rig, name: e.name, sub: e.boss ? 'Chefe' : e.miniboss ? 'Minichefe' : 'Criatura' })),
   ];
   const n = entries.filter((e) => seen.has(RIGS[e.rig]?.asset ?? '')).length;
-  await menu(entries.map((e) => {
+  await browse(entries.map((e) => {
     const ok = seen.has(RIGS[e.rig]?.asset ?? '');
-    return { label: ok ? e.name : '???', value: e.rig, icon: 'atlas', right: ok ? e.sub : '', html: rigPortrait(e.rig, 170, !ok), desc: ok ? '' : 'Ainda não visto. Siga explorando!' };
-  }), { title: `Galeria de Arte · ${n}/${entries.length}`, cls: 'menu-gallery' });
+    return { label: ok ? e.name : '???', value: e.rig, thumb: face(e.rig, ok), right: ok ? e.sub : '', html: `<figure class="retrato-grande">${rigPortrait(e.rig, 300, !ok)}</figure>`, desc: ok ? e.sub : 'Ainda não visto. Siga explorando!' };
+  }), { title: `Galeria de Arte · ${n}/${entries.length}`, wide: true, cls: 'menu-gallery' });
 }
 
 async function soundGallery(): Promise<void> {
@@ -77,10 +89,10 @@ async function soundGallery(): Promise<void> {
 async function bestiaryGallery(): Promise<void> {
   const met = new Set(unlocked().beasts);
   const list = Object.values(ENEMIES).filter((e) => e.id !== 'regente_reflexo');
-  await menu(list.map((e) => {
+  await browse(list.map((e) => {
     const ok = met.has(e.id);
-    return { label: ok ? e.name : '???', value: e.id, icon: 'examinar', right: ok ? `Vigor ${e.hp} · Def ${e.def}` : '', html: rigPortrait(e.rig, 150, !ok), desc: ok ? `${e.card} — ${e.examine}` : 'Examine ou derrote esta criatura para registrá-la.' };
-  }), { title: `Bestiário · ${list.filter((e) => met.has(e.id)).length}/${list.length}`, cls: 'menu-gallery' });
+    return { label: ok ? e.name : '???', value: e.id, thumb: face(e.rig, ok), right: ok ? `Vigor ${e.hp} · Def ${e.def}` : '', html: `<figure class="retrato-grande">${rigPortrait(e.rig, 260, !ok)}</figure>`, desc: ok ? `${e.card} — ${e.examine}` : 'Examine ou derrote esta criatura para registrá-la.' };
+  }), { title: `Bestiário · ${list.filter((e) => met.has(e.id)).length}/${list.length}`, wide: true, cls: 'menu-gallery' });
 }
 
 /** Entry point from the title screen and the pause binder. */

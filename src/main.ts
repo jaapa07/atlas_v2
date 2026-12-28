@@ -9,9 +9,10 @@ import '@fontsource/nunito/400.css';
 import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/800.css';
 import './style.css';
+import './ui/fichario.css';
 import grainUrl from '../assets/art/paper/grain_css.svg?url';
 import { View } from './render/view';
-import { loadManifest } from './render/paper';
+import { loadManifest, texUrl } from './render/paper';
 import { Titulo } from './render/titulo';
 import { aheadRoom, aheadTitle } from './render/adiante';
 import { World, type BattleReq, type BattleResult } from './world/world';
@@ -20,11 +21,13 @@ import { input } from './core/input';
 import { audio, sfx } from './core/audio';
 import { tw, wait } from './core/tween';
 import { game, newGame, readSlot, SLOTS, lastSlot, effectiveQuality } from './core/state';
-import { ui, el, menu, card, confirm, fade, markup } from './ui/ui';
+import { ui, el, menu, card, confirm, fade, fading, markup, type Layer } from './ui/ui';
+import { head } from './ui/paginas';
 import { hud } from './ui/hud';
-import { pauseMenu, optionsMenu, saveSlots, slotLabel, applyOptions, initTouch, display } from './ui/menus';
+import { pauseMenu, optionsMenu, saveSlots, slotItem, applyOptions, initTouch, display } from './ui/menus';
 import { ROOMS } from './data/rooms';
 import { CREDITS } from './data/credits';
+import { PARTNERS } from './data/partners';
 import { galleryMenu } from './ui/gallery';
 import { Opening } from './render/opening';
 import { setLang, getLang, defaultLang, watchDom } from './core/i18n';
@@ -75,6 +78,8 @@ class Game {
     const fill = bar.querySelector('.ld-fill') as HTMLElement;
     const fillTo = (k: number): void => { fill.style.width = `${Math.round(k * 100)}%`; };
     await loadManifest();
+    // the painted frames of the menus; absolute, because a stylesheet resolves addresses from where it is
+    for (const n of ['capa', 'cantos', 'rosa', 'pino', 'fita_ouro', 'fita_mar', 'fita_rubi']) document.documentElement.style.setProperty(`--ui-${n}`, `url("${new URL(texUrl(`plates/ui/${n}`), document.baseURI).href}")`);
     fillTo(0.06);
     hud.init();
     hud.show(false);
@@ -196,7 +201,7 @@ class Game {
         { label: 'Opções', value: 'opcoes', icon: 'opcoes' },
         { label: 'Galerias', value: 'galerias', icon: 'atlas' },
         { label: 'Créditos', value: 'creditos', icon: 'diario' },
-        { label: getLang() === 'en' ? 'Language: English → Português' : 'Idioma: Português → English', value: 'idioma', icon: 'opcoes', desc: 'Português · English' },
+        { label: getLang() === 'en' ? 'Language: English → Português' : 'Idioma: Português → English', value: 'idioma', icon: 'idioma', desc: 'Português · English' },
       ], { descBox:false,cls: 'menu-title-screen', cancel: false });
       if (choice === 'novo') { if (await this.newGame()) return; }
       else if (choice === 'ngplus') { if (await this.newGamePlus()) return; }
@@ -211,10 +216,16 @@ class Game {
 
   private async credits(): Promise<void> {
     await new Promise<void>((res) => {
-      const box = el('div', 'credits', `<div class="cr-paper"><h2>Atlas das Dobras</h2>${CREDITS.map((c) => `<h3>${c.title}</h3>${c.lines.map((l) => `<p>${markup(l)}</p>`).join('')}`).join('')}<p class="hint">[${input.label('b')}] voltar</p></div>`);
-      const l = { blocking: true, el: box, update: () => { if (input.pressed('b') || input.pressed('a') || input.pressed('start')) { ui.pop(l); res(); } } };
-      box.addEventListener('click', () => { ui.pop(l); res(); });
-      ui.push(l);
+      const cast = ['tomo', 'rosinha', ...Object.values(PARTNERS).map((p) => p.rig)].map((r) => head(r)).join('');
+      const box = el('div', 'credits', `<div class="menu creditos"><div class="menu-title">Atlas das Dobras</div><div class="menu-list"><div class="rostos-linha">${cast}</div>${CREDITS.map((c) => `<h3>${c.title}</h3>${c.lines.map((l) => `<p>${markup(l)}</p>`).join('')}`).join('')}</div><button type="button" class="menu-x">✕</button></div>`);
+      const list = box.querySelector<HTMLElement>('.menu-list')!, more = fading(list);
+      const close = (): void => { sfx('ui_back'); ui.pop(l); res(); };
+      const l: Layer = { blocking: true, el: box, update: (dt) => {
+        if (input.pressed('b') || input.pressed('a') || input.pressed('start')) close();
+        else if (input.held('down') || input.held('up')) list.scrollTop += (input.held('down') ? 1 : -1) * Math.max(2, 520 * dt);
+      } };
+      box.querySelector('.menu-x')!.addEventListener('click', close);
+      ui.push(l); more();
       input.consume();
     });
   }
@@ -223,7 +234,7 @@ class Game {
   private async pickSlot(prefer?: number): Promise<number | null> {
     const free = SLOTS.find((n) => !readSlot(n));
     if (free && prefer === undefined) return free;
-    const n = await menu(SLOTS.map((k) => ({ label: `Caderno ${k}`, value: k, icon: 'salvar', note: slotLabel(readSlot(k)) })), { title: 'Começar em qual caderno?', cls: 'menu-slots', start: (prefer ?? 1) - 1 });
+    const n = await menu(SLOTS.map((k) => slotItem(k)), { title: 'Começar em qual caderno?', cls: 'menu-slots', start: (prefer ?? 1) - 1 });
     if (n === null) return null;
     if (readSlot(n) && !(await confirm('Apagar este caderno e começar de novo?'))) return null;
     return n;
@@ -247,7 +258,7 @@ class Game {
   /** Novo Jogo+: a finished save starts over on Difícil, keeping what was collected (not the story or the level). */
   private async newGamePlus(): Promise<boolean> {
     const done = SLOTS.filter((k) => readSlot(k)?.flags.cap8_fim);
-    const from = done.length === 1 ? done[0] : await menu(done.map((k) => ({ label: `Caderno ${k}`, value: k, icon: 'salvar', note: slotLabel(readSlot(k)) })), { title: 'Levar qual caderno?', cls: 'menu-slots' });
+    const from = done.length === 1 ? done[0] : await menu(done.map((k) => slotItem(k)), { title: 'Levar qual caderno?', cls: 'menu-slots' });
     if (from === null || from === undefined) return false;
     const old = readSlot(from)!;
     const slot = await this.pickSlot(from);
@@ -266,7 +277,7 @@ class Game {
   }
 
   private async continueGame(): Promise<boolean> {
-    const n = await menu(SLOTS.map((k) => { const s = readSlot(k); return { label: `Caderno ${k}`, value: k, icon: 'salvar', note: slotLabel(s), disabled: !s }; }), { title: 'Continuar qual caderno?', cls: 'menu-slots', start: lastSlot() - 1 });
+    const n = await menu(SLOTS.map((k) => ({ ...slotItem(k), disabled: !readSlot(k) })), { title: 'Continuar qual caderno?', cls: 'menu-slots', start: lastSlot() - 1 });
     if (n === null) return false;
     const s = readSlot(n);
     if (!s) return false;
@@ -419,6 +430,8 @@ class Game {
     // ?ts=N runs N logic sub-steps per rendered frame (test tooling for slow software-GL machines);
     // input edges are only seen on the first sub-step so presses never repeat.
     const steps = TIME_SCALE;
+    document.body.classList.toggle('in-battle', this.mode === 'battle');
+    document.body.classList.toggle('in-title', this.mode === 'title');
     for (let i = 0; i < steps; i++) {
       if (i === 0) input.poll(); else input.consume();
       this.step(dt);
