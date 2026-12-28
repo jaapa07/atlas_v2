@@ -3,9 +3,9 @@
  * and the few pieces that move by themselves (fire, sails, hanging lamps).
  */
 import * as THREE from 'three';
-import { asset, hasAsset, paperSprite, part } from './paper';
+import { asset, hasAsset, paperSprite, part, PPU } from './paper';
 import { buildScene } from './moveis';
-import { contact } from './luz';
+import { contact, halo } from './luz';
 import type { PropDef, RoomDef } from '../data/rooms';
 
 /** Painted variants of a sprite: a row of trees should not be the same tree. */
@@ -13,7 +13,7 @@ const VARIANTS: Record<string, string[]> = { 'scenery/bosque/arvore_musgo': ['',
 const variant = (p: PropDef): string => { const v = VARIANTS[p.sprite]; return v ? p.sprite + v[Math.abs(Math.round(p.x * 7.3 + p.z * 13.1)) % v.length] : p.sprite; };
 
 /** Drawings that became a scene of several pieces. */
-const SCENE_FOR_SPRITE: Record<string, string> = { 'scenery/castelo/fachada': 'castelo_fachada', 'scenery/castelo/arco': 'arco_castelo', 'scenery/castelo/trono': 'trono' };
+const SCENE_FOR_SPRITE: Record<string, string> = { 'scenery/castelo/fachada': 'castelo_fachada', 'scenery/castelo/arco': 'arco_castelo', 'scenery/castelo/trono': 'trono', 'scenery/porao/vela': 'vela' };
 /** Drawings with a painted plate of their own. */
 const PLATE = /\/(casa_a|casa_b|papelaria|oficina|biblioteca|castelo|arvore|pinheiro|barco)$/;
 
@@ -30,6 +30,12 @@ export function propNode(p: PropDef, visiblePart: (name: string) => boolean = ()
   } else {
     g = new THREE.Group();
     (p.parts ?? ['main']).forEach((name, i) => {
+      if (name === 'glow') { // lit lanterns: light in the air instead of a drawn disc
+        const a = asset(p.sprite), q = part(p.sprite, name), r = Math.max(q.w, q.h) / PPU * 0.75, h = halo('#ffd98a', r, r > 1 ? 0.26 : 0.55);
+        h.position.set((q.x + q.w / 2 - a.w / 2) / PPU, (a.h - q.y - q.h / 2) / PPU, 0.05); h.name = name; h.visible = visiblePart(name);
+        g.add(h);
+        return;
+      }
       const spr = paperSprite(variant(p), name, { back: true });
       spr.name = name;
       spr.position.z = i * 0.006; // later parts sit a hair in front: coplanar layers never fight
@@ -47,13 +53,18 @@ const LIVE = new Set(['flame', 'fire', 'pas', 'pendulo']);
 /** The pieces that move by themselves, collected once so the per-frame animation stays cheap. */
 export function animatedParts(root: THREE.Object3D): THREE.Object3D[] {
   const out: THREE.Object3D[] = [];
-  root.traverse((o) => { if (LIVE.has(o.name) && !(o as THREE.Light).isLight && !(o as THREE.Mesh).isMesh) out.push(o); });
+  root.traverse((o) => {
+    if (!LIVE.has(o.name) || (o as THREE.Mesh).isMesh) return;
+    if ((o as THREE.Light).isLight) o.userData.i = (o as THREE.Light).intensity;
+    out.push(o);
+  });
   return out;
 }
 export function animateParts(list: THREE.Object3D[], t: number): void {
   for (const o of list) {
     if (o.name === 'pas') o.rotation.z = -t * 0.5;
     else if (o.name === 'pendulo') o.rotation.z = Math.sin(t * 0.9 + o.id) * 0.018;
+    else if ((o as THREE.Light).isLight) (o as THREE.Light).intensity = o.userData.i * (1 + Math.sin(t * 11 + o.id) * 0.07 + Math.sin(t * 23) * 0.04);
     else o.scale.set(1 + Math.sin(t * 17 + o.id) * 0.06, 1 + Math.sin(t * 13 + o.id * 1.7) * 0.1, 1);
   }
 }

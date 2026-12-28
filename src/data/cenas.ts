@@ -10,6 +10,8 @@ export interface Piece {
   how?: 'lie' | 'hang' | 'mid';
   /** live pieces, moved by animateParts: fire, flame, pas, pendulo */
   name?: string;
+  /** drawn as painted whatever the light of the room is (what stands right beside a flame) */
+  glow?: boolean;
 }
 /** A lamp and, where its glow is seen, a soft halo: x, y, z, radius. */
 export interface Light { c: string; x: number; y: number; z: number; i: number; d: number; name?: string; halo?: [number, number, number, number] }
@@ -113,6 +115,7 @@ export const CENAS: Record<string, Scene> = {
   salao_castelo: { p: [{ id: 'lustre', x: 0, y: 4.25, z: -1.2, how: 'hang', name: 'pendulo' }], l: [{ c: '#ffcf7a', x: 0, y: 4.4, z: 0.8, i: 8, d: 14, halo: [0, 5.0, -1.1, 2.2] }] },
   torre_castelo: { p: [], l: [{ c: '#ffb35a', x: -1.5, y: 3.0, z: -1.2, i: 5, d: 10 }] },
   trono: { p: [at('trono', 0, 0)] },
+  vela: { p: [at('vela', 0, 0, { glow: true }), at('chama', 0.005, 0.02, { y: 1.27, s: 0.44, name: 'flame' })], l: [{ c: '#ffb24a', x: 0, y: 1.7, z: 1.3, i: 4.2, d: 8, name: 'flame', halo: [0, 1.44, 0.05, 0.95] }] },
   arco_castelo: { p: [at('arco', 0, 0), at('chama', -1.28, 0.05, { y: 2.34, name: 'flame' }), at('chama', 1.28, 0.05, { y: 2.34, name: 'flame' })], l: [{ c: '#ffb35a', x: 0, y: 2.7, z: 1.4, i: 3, d: 6 }] },
   castelo_fachada: {
     p: [at('castelo_fachada', 0, 0), at('chama', -2.22, 0.06, { y: 2.66, name: 'flame' }), at('chama', 2.22, 0.06, { y: 2.66, name: 'flame' })],

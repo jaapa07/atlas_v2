@@ -248,6 +248,124 @@ def _(t):
         t.sh(np.concatenate([np.stack([x, y], 1), [(810, 60), (-10, 60)]]), c, 4 + k, 4 - k, grain='neve')
 
 
+# ------------------------------------------------------------------ edges of the floors that float or stand in the water (they repeat every 8 units)
+
+@dg('laje_cidade', 800, 44)
+def _(t):
+    t.base('#8d8fa6', 3)
+    r = np.random.default_rng(3)
+    x = -14
+    i = 0
+    while x < 810:                                                           # a course of blocks under a moulding, with ivy over it
+        w = r.uniform(58, 96)
+        t.rc(x + 1.2, 12, min(x + w, 814) - 1.2, 42, ['#f2e8d8', '#e3d6c4', '#faf3e6', '#d8cbbb'][i % 4], i, 4, 4, grain='pedra')
+        x += w
+        i += 1
+    t.rc(-10, -4, 810, 13, '#5f86b4', 5, 0, 4).rc(-10, -4, 810, 9, '#fbf4e6', 6, 0, 1.6, grain='pedra').rc(-10, 2.4, 810, 5.2, G1, 4, 0, 0.6)
+    for i in range(15):
+        x, y = r.uniform(0, 800), r.uniform(10, 26)
+        t.leaf([(x + r.uniform(-16, 16), y + r.uniform(-8, 9)) for _ in range(9)], 11, r.uniform(0.4, np.pi - 0.4, 9), 5, IVY, i)
+
+
+@dg('laje_praia', 800, 38)
+def _(t):
+    t.base('#c99a5e', 4)
+    x = np.linspace(-20, 820, 80)
+    for i, (y, c) in enumerate(((-6, '#f0d49c'), (8, '#dfb878'), (18, '#c99a5e'), (26, '#a97a48'))):
+        t.sh(np.concatenate([np.stack([x, y + 2.4 * np.sin(x / 41 + i * 2) + 1.4 * np.sin(x / 17 + i)], 1), [(820, 60), (-20, 60)]]), c, i + 3, 2.4, grain='areia', force=1.3)
+    for i, xx_ in enumerate(np.arange(20, 800, 57)):
+        t.el(xx_, 20 + (i * 7) % 9, 3.4, 2.2, ['#e8744a', '#8a94a4', '#fff2d8', '#7c8494'][i % 4], i, 1)
+    t.sh(np.concatenate([np.stack([x, 33 + 2 * np.sin(x / 23)], 1), [(820, 60), (-20, 60)]]), '#eafaff', 4, 1.6)
+
+
+@dg('laje_pedra', 800, 38)
+def _(t):
+    cliff(t, ['#4f7fa6', '#3f6c94', '#628fb2', '#365f88', '#577fa0'], '#1f3a58', 7, (18, 21), (44, 80), 'pedra', 7, 4, 0.34)
+    r = np.random.default_rng(6)
+    for i in range(26):
+        x = r.uniform(0, 800)
+        t.ln([(x, 0), (x + r.uniform(-3, 3), 8), (x + r.uniform(-4, 4), r.uniform(12, 24))], 2.2, ['#3fae8e', '#5fc79e', '#2f8f7a'][i % 3], 3, 0.7, True, shadow=0.15)
+    x = np.linspace(-20, 820, 80)
+    t.sh(np.concatenate([np.stack([x, 34 + 1.6 * np.sin(x / 19)], 1), [(820, 60), (-20, 60)]]), '#c9f1f6', 4, 1.4)
+
+
+@dg('laje_cais', 800, 38)
+def _(t):
+    t.base('#2a1c18', 3)
+    for i in range(-1, 27):                                                  # the ends of the beams under the boards
+        x = i * 31 + (i * 13 % 5)
+        t.rc(x + 2, 15, x + 23, 36, ['#8a5a34', '#9c6a3e', '#7a4d2c'][i % 3], i + 2, 3, 3.4, grain='madeira').el(x + 12.5, 25.5, 7, 7, '#b98350', i + 3, 0.6).el(x + 12.5, 25.5, 3.6, 3.6, '#8a5a34', i + 3, 0.4)
+    t.beam(-10, -6, 810, 16, '#a8713c', 5, 5)
+    t.dots([(x, 6) for x in range(20, 800, 62)], 2.6, '#c9ced6', 1.4)
+
+
+# ------------------------------------------------------------------ chasms: sheets of paper cut one below the other, seen from above (6 x 12 units)
+
+def abyss(t, pal, seed, step, rough=1.0):
+    """Nested openings, each one lower and darker. Returns the outline of the deepest one."""
+    y = np.linspace(-20, 1220, 90)
+    r = np.random.default_rng(seed)
+    a, b = r.uniform(0, 6, 8), r.uniform(0, 6, 8)
+    q = None
+    for k, c in enumerate(pal):
+        off = 34 + sum(step[:k])
+        wl = rough * (9 * np.sin(y / (74 - k * 5) + a[k % 8]) + 5 * np.sin(y / 31 + b[k % 8]))
+        wr = rough * (9 * np.sin(y / (68 - k * 4) + b[k % 8]) + 5 * np.sin(y / 27 + a[k % 8]))
+        q = np.concatenate([np.stack([off + wl, y], 1), np.stack([600 - off + wr, y], 1)[::-1]])
+        m = poly(t.q(q))
+        lid = np.clip(blur(shift(1 - m, 0, 10 * t.k), 9 * t.k), 0, 1) * m    # the sheet above keeps the light out
+        sheet_ = np.ones_like(t.i) * rgb(c)
+        skin(sheet_, seed + k, 1.2)
+        t.i[:] = t.i * (1 - m[..., None]) + sheet_ * m[..., None]
+        t.i *= 1 - (lid * 0.62)[..., None]
+        rim = np.clip(m - blur(m, 1.6 * t.k), 0, 1)
+        t.i += (np.clip(blur(m, 1.4 * t.k) - m, 0, 1) * 70)[..., None]       # and its cut edge catches it
+        t.i *= 1 - (rim * 0.3)[..., None]
+        np.clip(t.i, 0, 255, out=t.i)
+    return q
+
+
+@dg('fenda_papel', 600, 1200)
+def _(t):
+    t.base('#e6d4ab', 3)
+    abyss(t, ['#cfa873', '#a87a4c', '#7d5540', '#553a48', '#37294f', '#211a45', '#120e2c'], 5, [22, 26, 28, 28, 26, 22])
+    r = np.random.default_rng(7)
+    for i in range(46):                                                      # stars far below
+        x, y = r.uniform(205, 395), r.uniform(10, 1190)
+        s_ = r.uniform(1.6, 5.2)
+        if s_ > 4:
+            t.star(x, y, s_ + 2, '#ffe9a8', i, 4, 0.34, 0.2)
+        else:
+            t.el(x, y, s_ * .55, s_ * .55, ['#fff3cf', '#cfd6ff', '#ffd98a'][i % 3], i, 0.1)
+    for i in range(9):                                                       # pages on their way down
+        x, y, a, k = r.uniform(170, 430), 70 + i * 128 + r.uniform(-20, 20), r.uniform(0, 3.1), r.uniform(.5, .95)
+        c, s_ = np.cos(a) * k, np.sin(a) * k
+        P_ = lambda pts: [(x + u * c - v * s_ * .8, y + u * s_ + v * c * .8) for u, v in pts]
+        t.sh(P_([(-22, -28), (22, -26), (24, 26), (-20, 29)]), ['#d9c9a4', '#bfae92', '#a89a94'][i % 3], i, 5, shadow=0.5)
+        for j in range(4):
+            t.ln(P_([(-14, -16 + j * 10), (14 - (j * 5) % 9, -15 + j * 10)]), 1.6 * k, '#7d6a58', 3, 0.2, shadow=0.02)
+
+
+@dg('fenda_gelo', 600, 1200)
+def _(t):
+    t.base('#f1f6fc', 3)
+    q = abyss(t, ['#cfe3f6', '#a3c8ec', '#74a5dc', '#4a7cc4', '#2f56a0', '#1c3576', '#0f1c4a'], 9, [20, 26, 28, 30, 26, 24], 1.25)
+    r = np.random.default_rng(4)
+    for i in range(26):                                                      # glints on the walls
+        s_ = 1 if i % 2 else -1
+        x = 300 + s_ * r.uniform(110, 236)
+        y = r.uniform(10, 1180)
+        t.ln([(x, y), (x + s_ * r.uniform(6, 16), y + r.uniform(18, 46))], 2.4, '#ffffff', 3, 0.2, shadow=0.0)
+    for i in range(11):                                                      # crystals growing out of them
+        s_ = 1 if i % 2 else -1
+        x, y, k = 300 + s_ * r.uniform(120, 190), 60 + i * 106 + r.uniform(-24, 24), r.uniform(.6, 1.1)
+        for a, l in ((-.45, 46), (.1, 64), (.6, 40)):
+            c, d = -s_ * np.cos(a) * l * k, np.sin(a) * l * k
+            n = np.array([-d, c]) / l * 9
+            t.sh([(x + n[0], y + n[1]), (x + c * .7 + n[0] * .8, y + d * .7 + n[1] * .8), (x + c, y + d), (x + c * .7 - n[0] * .8, y + d * .7 - n[1] * .8), (x - n[0], y - n[1])], ['#9fd8f6', '#c9ecfb', '#7fb6ec'][i % 3], i, 3)
+            t.sh([(x, y), (x + c, y + d), (x + c * .7 - n[0] * .8, y + d * .7 - n[1] * .8), (x - n[0], y - n[1])], '#5f97d8', i, 0.3, shadow=0.05, edge=0.2)
+
+
 # ------------------------------------------------------------------ upper sides
 
 @dg('topo_caixa', 480, 210)

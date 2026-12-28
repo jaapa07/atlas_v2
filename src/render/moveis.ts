@@ -16,7 +16,7 @@ function pieceNode(p: Piece): THREE.Object3D {
   const id = `movel/${p.id}`, a = asset(id);
   const live = p.name === 'fire' || p.name === 'flame';
   const g = paperSprite(id, 'main', { back: false, shadow: !live && p.how !== 'lie', receive: p.how === 'lie', anchor: p.how === 'lie' || p.how === 'mid' ? [a.w / 2, a.h / 2] : p.how === 'hang' ? [a.w / 2, 0] : undefined });
-  if (live) g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.material = flameMat(id); });
+  if (live || p.glow) g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.material = flameMat(id); });
   const s = p.s ?? 1;
   g.scale.set(p.flip ? -s : s, s, s);
   g.position.set(p.x, p.how === 'hang' ? p.y + a.h / PPU * s : p.y, p.z);

@@ -877,7 +877,7 @@ def lantern_sign(img, x, y):
 def chao_eira():
     """The threshing floor: rings of stone in the meadow, straw everywhere and a sheaf of wheat inlaid in the middle."""
     img = verdure(216)
-    cx, cy, q = 2080 * S, 940 * S, .40
+    cx, cy, q = 2080 * S, 920 * S, .355
     R = 1560 * S
     d, a = np.hypot(xx - cx, (yy - cy) / q), np.arctan2((yy - cy) / q, xx - cx)
     m = ellipse(cx, cy, R, R * q, .008, 4)
@@ -924,7 +924,7 @@ def chao_eira():
 
 def chao_aldeia():
     img = verdure(211)
-    cx, cy, rx, ry = 2080 * S, 980 * S, 1700 * S, 560 * S
+    cx, cy, rx, ry = 2080 * S, 950 * S, 1700 * S, 520 * S
     m = ellipse(cx, cy, rx, ry, .012, 4)
     tufts(img, np.clip(1 - blur(m, 6) * 1.4, 0, 1) * np.clip(.42 + noise(41, 10), .04, 1), 3800, GRASS, 42, (10, 26))
     logs(img, m, 213)

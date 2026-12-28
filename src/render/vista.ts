@@ -24,6 +24,7 @@ interface Look {
   paint: number;                 // which painting (plates/hd/sceneN)
   base: number;                  // how far down the painting its horizon with the land is (0 = top, 1 = bottom)
   zoom?: number;                 // 1 = the painting is as wide as the view
+  whole?: boolean;               // the left end of the painting stays out of sight (its mirrored seam would show)
   terrain?: string; ty?: number; // the land around the floor and how high it lies
   bank?: string; by?: number; bz?: number; second?: number; // the strip behind the floor, its height, its depth and the scale of a second one farther back
   sea?: boolean;                 // rows of surf that roll sideways
@@ -50,14 +51,14 @@ const REGION: Record<string, Look> = {
   },
   arquipelago: { paint: 5, base: 0.6, zoom: 0.96, terrain: 'terra_mar', sea: true, thick: 0.34, drift: [{ id: 'veleiro_1', n: 1, w: [1.3, 1.3], y: [0.42, 0.42], speed: 0.16, bob: 0.05 }, { id: 'veleiro_2', n: 1, w: [1, 1], y: [0.5, 0.5], speed: -0.12, bob: 0.05 }, ...CLOUDS], front: ['frente_vila'], grow: [['flor_1', 1.05, 0.05]], every: 9 },
   ferrovia: { paint: 6, base: 0.62, zoom: 0.82, terrain: 'terra_neve', bank: 'banco_neve', by: -0.75, drift: [{ id: 'nuvem_h', n: 2, w: [4, 5.4], y: [4.6, 5.4], speed: 0.2 }], front: ['frente_neve'], grow: FROST, every: 7 },
-  espelhos: { paint: 7, base: 0.6, zoom: 0.8, terrain: 'terra_neve', bank: 'banco_neve', by: -0.75, drift: [{ id: 'nuvem_h', n: 1, w: [4, 5.2], y: [4.4, 5.2], speed: 0.09 }], front: ['frente_neve'], grow: FROST, every: 6 },
+  espelhos: { paint: 7, base: 0.6, zoom: 0.8, whole: true, terrain: 'terra_neve', bank: 'banco_neve', by: -0.75, drift: [{ id: 'nuvem_h', n: 1, w: [4, 5.2], y: [4.4, 5.2], speed: 0.09 }], front: ['frente_neve'], grow: FROST, every: 6 },
 };
 /** The mountains: snow far away, forest where one walks. */
 const SERRA: Partial<Look> & { region: string } = { region: 'espelhos', terrain: 'terra_vila', bank: 'banco_bosque', by: -0.62, front: ['frente_bosque'], grow: BUSHES, every: 5 };
 /** Rooms that look at another place than the rest of their region, or from another spot. */
 const ROOM: Record<string, Partial<Look> & { region?: string; pan?: number }> = {
   cais: { terrain: 'terra_mar', bank: undefined, sea: true, base: 0.62, pan: -0.16, thick: 0.34, drift: [{ id: 'veleiro_1', n: 2, w: [1.5, 1.9], y: [0.45, 0.45], speed: 0.14, bob: 0.05 }, { id: 'veleiro_2', n: 1, w: [1.1, 1.1], y: [0.5, 0.5], speed: -0.1, bob: 0.05 }, ...CLOUDS], front: [] },
-  serra_1: { ...SERRA, pan: 0.02 }, serra_2: { ...SERRA, pan: -0.1 }, serra_3: { ...SERRA, pan: 0.12 },
+  serra_1: SERRA, serra_2: SERRA, serra_3: SERRA,
 };
 /** Closed rooms: the wall behind the floor, what shows through its openings, or a painting that is the room itself. */
 interface Inside { wall?: string; paint?: number; base?: number; zoom?: number; pan?: number; ride?: number; tint?: string; water?: boolean; house?: boolean; at?: number }
@@ -91,6 +92,13 @@ const lookOf = (room: RoomDef): (Partial<Look> & Pick<Look, 'paint' | 'base'> & 
 /** How thick the sheet of a room's floor is: a single sheet over the land, a real slab over water or clouds. */
 export const floorThickness = (room: RoomDef): number => { const look = lookOf(room); return look ? look.thick ?? 0.004 : insideOf(room)?.water ? 0.34 : 0.004; };
 
+/** The painted side of such a slab. */
+export const floorEdge = (room: RoomDef): string | undefined => {
+  if (floorThickness(room) < 0.1) return undefined;
+  const g = room.ground.split('/').pop() ?? '';
+  return `plates/degrau/${/chao_(cais|porto)$/.test(g) ? 'laje_cais' : /chao_(tres|gruta)$/.test(g) ? 'laje_pedra' : room.region === 'cidade' ? 'laje_cidade' : 'laje_praia'}`;
+};
+
 function rng(seed: string): () => number {
   let h = 2166136261;
   for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -120,6 +128,7 @@ export class Vista {
     this.shade.rotation.x = -Math.PI / 2; this.shade.scale.y = 0.64; this.shade.visible = false;
     this.group.add(this.shade);
     const look = lookOf(room);
+    this.chasms();
     if (look) { this.outdoors(look, look.pan); if (look.grow) this.plants(look.grow, look.every ?? 6); }
     else this.indoors(insideOf(room));
   }
@@ -132,12 +141,13 @@ export class Vista {
   }
 
   /** The painting: about one of its pixels per pixel of a Full HD screen, mirrored where the view goes past its sides. */
-  private view(n: number, base: number, zoom: number, pan: number, ride = 0, tint = '#ffffff'): void {
+  private view(n: number, base: number, zoom: number, pan: number, ride = 0, tint = '#ffffff', whole = false): void {
     const r = rng(this.room.id), [c0, c1] = this.room.cam, wide = Math.max(1, this.aspect / (16 / 9));
     const p = part(`plates/hd/scene${n}`), full = 2 * (CAM.z - FAR) * TAN * (16 / 9);
     p.tex.wrapS = THREE.MirroredRepeatWrapping;
     const w = full * zoom * (1 + r() * 0.1) * Math.sqrt(wide), h = w * p.h / p.w, span = ride ? 2 * w : 0;
     const W = full * wide + (c1 - c0 + 4.8) * 0.2 + 3 + span;
+    if (whole) pan = (full * wide / 2 + (c1 - c0) * 0.1 + 0.2) / w - 0.5 + r() * 0.06;
     const far = new THREE.Mesh(strip(W, h, w, 0.5 - W / w / 2 + pan), paint(p.tex, { color: tint }));
     far.renderOrder = -10;
     this.add(far, 0, -0.35 + h * (base - 0.5), FAR, 0.8, 0.6, ride ? { roll: -ride, span } : {});
@@ -182,9 +192,41 @@ export class Vista {
     }
   }
 
+  /** Where the floor of a room is split in two and there is no water or sky below: a deep cut, paper under paper. */
+  private chasms(): void {
+    const look = lookOf(this.room);
+    if (look?.thick || insideOf(this.room)?.water || !/vao|fenda/.test(this.room.ground)) return;
+    for (const o of this.room.objects) {
+      if (o.kind !== 'gap') continue;
+      const p = part(`plates/degrau/${look ? 'fenda_gelo' : 'fenda_papel'}`), z0 = look ? -8.4 : -5, z1 = 6.4, d = z1 - z0, g = new THREE.PlaneGeometry(6, d), uv = g.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * d / 12);
+      p.tex.wrapT = THREE.MirroredRepeatWrapping;
+      const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: p.tex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+      m.rotation.x = -Math.PI / 2; m.receiveShadow = true; m.renderOrder = -4;
+      this.add(m, (o.x0 + o.x1) / 2, -0.0015, (z0 + z1) / 2, 0, 0);
+    }
+  }
+
+  /** The floor of a meadow (or snow, or sand) does not stop at its edge: its picture goes on, mirrored, and melts into the land around. */
+  private skirt(): void {
+    const id = this.room.ground, q = part(id), side = 6, back = 4, front = /chao_(aldeia|eira)$/.test(id) ? 1 : 4, W = 26 + side * 2, D = 18;
+    q.tex.wrapS = q.tex.wrapT = THREE.MirroredRepeatWrapping;
+    const g = new THREE.PlaneGeometry(W, D, W, D), at = g.attributes.position as THREE.BufferAttribute, uv = g.attributes.uv as THREE.BufferAttribute, tone = new Float32Array(at.count * 4).fill(1);
+    for (let i = 0; i < at.count; i++) {
+      const x = at.getX(i), z = -at.getY(i), px = Math.max(Math.abs(x) - 13, 0) / side, pz = z > 5 ? (z - 5) / front : Math.max(-5 - z, 0) / back, k = Math.min(1, Math.hypot(px, pz));
+      const y = (z + 5) * PPU; // behind the floor the picture starts a little inside its outline, which is not painted beyond
+      uv.setXY(i, ((x + 13) * PPU - q.x) / q.w, 1 - ((y > 0 ? y : 48 - y) - q.y) / q.h);
+      tone[i * 4 + 3] = 1 - k * k * (3 - 2 * k);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(tone, 4));
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: q.tex, roughness: 0.95, vertexColors: true, transparent: true, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; m.receiveShadow = true; m.renderOrder = -5;
+    this.add(m, 0, -0.003, 0, 0, 0);
+  }
+
   private outdoors(look: Look, pan?: number): void {
     const r = rng(this.room.id), [c0, c1] = this.room.cam;
-    this.view(look.paint, look.base, look.zoom ?? 1, pan ?? (r() - 0.5) * (look.zoom! > 0.9 ? 0.05 : 0.14));
+    this.view(look.paint, look.base, look.zoom ?? 1, pan ?? (r() - 0.5) * (look.zoom! > 0.9 ? 0.05 : 0.14), 0, '#ffffff', look.whole);
     const wide = Math.max(1, this.aspect / (16 / 9)), view = 2 * (CAM.z - FAR) * TAN * (16 / 9);
     // --- the land around the floor
     if (look.terrain) {
@@ -195,6 +237,7 @@ export class Vista {
       const land = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t.tex }));
       land.rotation.x = -Math.PI / 2; land.receiveShadow = true;
       this.add(land, 0, look.ty ?? (look.thick ? -0.34 : -0.006), FAR + d / 2 - 0.3, 0, 0);
+      if (!look.thick && !PAVED.test(this.room.ground)) this.skirt();
       // where stones end in a meadow (or in the snow) a border grows over the straight cut
       const edge = PAVED.test(this.room.ground) && !look.thick ? look.terrain === 'terra_neve' ? 'beira_neve' : 'beira_relva' : null;
       if (edge) {

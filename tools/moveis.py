@@ -1191,8 +1191,10 @@ def _(t):
 def paint(name):
     cv2.setNumThreads(1)
     if name not in R:
+        import bichos                                                      # small living things
         import fachadas                                                    # the pieces that stand outdoors
         R.update(fachadas.R)
+        R.update(bichos.R)
     w, h, flat, fn, k = (*R[name], None)[:5]
     k = k or K_
     Q.tela(round(w * k) + 2 * PAD, round(h * k) + 2 * PAD)
@@ -1210,8 +1212,10 @@ def paint(name):
 
 if __name__ == '__main__':
     os.makedirs(DIR, exist_ok=True)
+    import bichos
     import fachadas
     R.update(fachadas.R)
+    R.update(bichos.R)
     path = f'{DIR}/moveis.json'
     only = [n for n in R if not sys.argv[1:] or any(n.startswith(a) for a in sys.argv[1:])]
     with ProcessPoolExecutor(4) as ex:

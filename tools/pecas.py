@@ -248,6 +248,7 @@ def r_samambaia(img, cx, base, pal=('#2f6d48', '#3f8a55', '#62ac60', '#8fcb6c'),
         frond(img, cx + r.uniform(-8, 8), base - 4, a, (150, 146, 156, 160, 158, 150, 148, 120)[k], list(pal), seed + k, 0.62 if k < 4 else 0.32, 27, 20)
     P0 = np.stack([r.uniform(cx - 40, cx + 40, 22), np.full(22, base + 1.0)], 1)
     leaves(img, P0, r.uniform(12, 26, 22), -np.pi / 2 + r.normal(0, 0.6, 22), r.uniform(5, 8, 22), np.array([rgb(pal[1 + i % 3]) for i in range(22)]), 0.3, 0.3, seed)
+    grass(img, cx, base, 250, 54, ['#3f8436', '#4f9a3f', '#6fb84e', '#8ac85a'], 6, (12, 30))
 
 
 def rock(img, cx, base, w, h, pal, seed, moss=None, n=13):
@@ -294,6 +295,7 @@ def rock(img, cx, base, w, h, pal, seed, moss=None, n=13):
 def r_pedra_musgo(img, cx, base):
     rock(img, cx, base, 262, 166, ['#5f5d5a', '#7d7a73', '#98958a', '#b3af9f', '#cfcab8'], 5, MOSS[2:])
     flowers(img, [(cx - 74, base - 118), (cx + 10, base - 152), (cx + 58, base - 134)], ['#b9b2ff', '#fff7ea'], 4, (7, 10))
+    grass(img, cx, base, 268, 60, ['#3f8436', '#4f9a3f', '#6fb84e', '#8ac85a'], 6, (12, 36))
 
 
 def r_rocha_tinta(img, cx, base):

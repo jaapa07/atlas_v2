@@ -2,9 +2,11 @@
  * Village life: the little paper creatures that make the Vila feel inhabited. Pigeons peck around the
  * square and burst into the air when Tomo walks up (or stamps nearby), then glide back later; butterflies
  * flutter around the flower pots; a flock of ink birds crosses the sky now and then; chimneys puff smoke.
- * Everything is built from flat card discs with an ink outline, like the paper clouds.
+ * Everything is a painted cut-out in a few pieces that turn around their joints (tools/bichos.py).
  */
 import * as THREE from 'three';
+import { paperSprite, part } from './paper';
+import { contact } from './luz';
 
 type Area = { x0: number; x1: number; z0: number; z1: number };
 export interface LifeDef {
@@ -42,19 +44,12 @@ export const LIFE: Record<string, LifeDef> = {
   },
 };
 
-const INK = '#3b2b22';
-const DISC = new THREE.CircleGeometry(1, 18);
-const TRI = (() => { const s = new THREE.Shape(); s.moveTo(0, 0.5); s.lineTo(1, 0); s.lineTo(0, -0.5); s.lineTo(0, 0.5); return new THREE.ShapeGeometry(s); })();
-const PLANE = new THREE.PlaneGeometry(1, 1);
-
-function mat(color: string): THREE.MeshBasicMaterial { return new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, fog: false }); }
-
-/** A card shape with an ink rim: the ink copy sits just behind and a touch bigger. */
-function card(parent: THREE.Object3D, geo: THREE.BufferGeometry, paper: THREE.Material, ink: THREE.Material, sx: number, sy: number, x: number, y: number, z = 0, rim = 0.022, rot = 0): THREE.Mesh {
-  const back = new THREE.Mesh(geo, ink); back.scale.set(sx + rim, sy + rim, 1); back.position.set(x, y, z); back.rotation.z = rot;
-  const front = new THREE.Mesh(geo, paper); front.scale.set(sx, sy, 1); front.position.set(x, y, z + 0.004); front.rotation.z = rot;
-  parent.add(back, front);
-  return front;
+/** One painted piece in a group that turns around its joint; (jx, jy) is where the joint lies in the piece (world units from its foot). */
+function piece(parent: THREE.Object3D, id: string, x: number, y: number, z: number, jx = 0, jy = 0): THREE.Group {
+  const g = new THREE.Group(), cut = paperSprite(`movel/${id}`, 'main', { back: false, shadow: false });
+  g.position.set(x, y, z); cut.position.set(-jx, -jy, 0);
+  g.add(cut); parent.add(g);
+  return g;
 }
 
 interface Bird {
@@ -65,7 +60,7 @@ interface Bird {
   from: THREE.Vector3; land: number;
 }
 interface Fly { g: THREE.Group; l: THREE.Object3D; r: THREE.Object3D; ax: number; az: number; ph: number; lift: number }
-interface Puff { m: THREE.Group; mats: THREE.MeshBasicMaterial[]; age: number; x: number; y: number; z: number; on: boolean }
+interface Puff { m: THREE.Mesh; mat: THREE.MeshBasicMaterial; age: number; x: number; y: number; z: number; on: boolean }
 interface SkyBird { g: THREE.Group; l: THREE.Object3D; r: THREE.Object3D; dx: number; dy: number; ph: number }
 
 export class VillageLife {
@@ -80,8 +75,7 @@ export class VillageLife {
   private area: Area | null = null;
   private xr: [number, number];
   private t = 0;
-  private ink = mat(INK);
-  private mats: THREE.Material[] = [this.ink];
+  private mats: THREE.Material[] = [];
 
   constructor(def: LifeDef, xr: [number, number], sky: { y: number; z: number; s: number } | null, light: boolean) {
     this.xr = xr; this.sky = sky;
@@ -90,10 +84,10 @@ export class VillageLife {
       const n = light ? Math.ceil(def.pigeons.n / 2) : def.pigeons.n;
       for (let i = 0; i < n; i++) this.birds.push(this.makeBird(def.pigeons.kind ?? 'pombo', i));
     }
-    const palettes = [['#ffd34d', '#f2a33a'], ['#fffaf0', '#e8d9b8'], ['#f39a4a', '#d9622b'], ['#f3a6c8', '#e070a4'], ['#9fd3f2', '#5aa7d8']];
+    const kinds = ['amarela', 'creme', 'laranja', 'rosa', 'azul'];
     (def.butterflies ?? []).forEach(([x, z], i) => {
       const k = light ? 1 : 2;
-      for (let j = 0; j < k; j++) this.flies.push(this.makeFly(x, z, palettes[(i * 2 + j) % palettes.length], i * 3.1 + j * 1.7));
+      for (let j = 0; j < k; j++) this.flies.push(this.makeFly(x, z, kinds[(i * 2 + j) % kinds.length], i * 3.1 + j * 1.7));
     });
     for (const [x, y, z] of def.smoke ?? []) {
       this.chimneys.push({ x, y, z, t: Math.random() });
@@ -110,31 +104,14 @@ export class VillageLife {
   // ------------------------------------------------------------------ building
 
   private makeBird(kind: 'pombo' | 'gaivota', i: number): Bird {
-    const pal = kind === 'gaivota'
-      ? { body: '#fbf8f0', wing: '#b9c2c9', head: '#ffffff', neck: '#ffffff', beak: '#f2b33d' }
-      : [{ body: '#a7adb8', wing: '#7d8594', head: '#8e96a3', neck: '#7fa89a', beak: '#e6a65a' },
-        { body: '#c9b8a4', wing: '#9a8670', head: '#b3a08b', neck: '#8fae9b', beak: '#e6a65a' },
-        { body: '#e9e4da', wing: '#b8b1a3', head: '#d8d2c6', neck: '#a5c2b1', beak: '#e6a65a' }][i % 3];
-    const m = (c: string): THREE.MeshBasicMaterial => { const x = mat(c); this.mats.push(x); return x; };
-    const ink = this.ink;
-    const g = new THREE.Group();
-    const body = new THREE.Group(); g.add(body);
-    // legs
-    for (const lx of [-0.03, 0.04]) { const leg = new THREE.Mesh(PLANE, m('#d0705a')); leg.scale.set(0.022, 0.09, 1); leg.position.set(lx, 0.045, -0.01); body.add(leg); }
-    card(body, TRI, m(pal.wing), ink, 0.14, 0.12, -0.13, 0.17, 0, 0.03, Math.PI); // tail
-    card(body, DISC, m(pal.body), ink, 0.17, 0.11, 0, 0.17);
-    const head = new THREE.Group(); head.position.set(0.12, 0.22, 0.01); body.add(head);
-    card(head, DISC, m(pal.neck), ink, 0.07, 0.07, -0.02, 0.0);
-    card(head, DISC, m(pal.head), ink, 0.065, 0.065, 0.03, 0.06);
-    card(head, TRI, m(pal.beak), ink, 0.06, 0.035, 0.085, 0.055, 0.01, 0.018);
-    const eye = new THREE.Mesh(DISC, ink); eye.scale.setScalar(0.013); eye.position.set(0.05, 0.075, 0.02); head.add(eye);
-    const wing = new THREE.Group(); wing.position.set(0.02, 0.2, 0.02); body.add(wing);
-    card(wing, DISC, m(pal.wing), ink, 0.12, 0.06, -0.06, 0, 0, 0.02);
-    const shadow = new THREE.Mesh(DISC, new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.16, depthWrite: false }));
-    this.mats.push(shadow.material as THREE.Material);
-    shadow.rotation.x = -Math.PI / 2; shadow.scale.set(0.16, 0.07, 1);
+    const id = kind === 'gaivota' ? kind : ['pombo_cinza', 'pombo_castanho', 'pombo_branco'][i % 3];
+    const g = new THREE.Group(), body = new THREE.Group();
+    g.add(body);
+    piece(body, `${id}_corpo`, 0, 0, 0);
+    const head = piece(body, `${id}_cabeca`, 0.12, 0.21, 0.012), wing = piece(body, `${id}_asa`, 0.03, 0.22, 0.024, 0.02, 0.12);
+    const shadow = contact(0.5, 0.2);
     this.group.add(g, shadow);
-    const s = kind === 'gaivota' ? 1.6 : 1.3;
+    const s = kind === 'gaivota' ? 1.7 : 1.35;
     g.scale.setScalar(s);
     const b: Bird = { g, body, head, wing, shadow, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, dir: Math.random() < 0.5 ? -1 : 1, st: 'chao', t: Math.random() * 2, tx: 0, tz: 0, ph: Math.random() * 10, delay: 0, from: new THREE.Vector3(), land: 0 };
     const p = this.spot(null);
@@ -142,46 +119,30 @@ export class VillageLife {
     return b;
   }
 
-  private makeFly(ax: number, az: number, pal: string[], ph: number): Fly {
+  private makeFly(ax: number, az: number, kind: string, ph: number): Fly {
     const g = new THREE.Group();
-    const wm = mat(pal[0]), wm2 = mat(pal[1]); this.mats.push(wm, wm2);
-    const wingOf = (side: number): THREE.Object3D => {
-      const w = new THREE.Group();
-      card(w, DISC, wm, this.ink, 0.075, 0.06, side * 0.07, 0.03, 0, 0.016);
-      card(w, DISC, wm2, this.ink, 0.05, 0.04, side * 0.055, -0.04, -0.002, 0.014);
-      g.add(w);
-      return w;
-    };
-    const l = wingOf(-1), r = wingOf(1);
-    const bodyM = new THREE.Mesh(DISC, this.ink); bodyM.scale.set(0.015, 0.06, 1); bodyM.position.z = 0.01; g.add(bodyM);
+    const l = piece(g, `borboleta_${kind}`, 0, 0, 0, -0.13, 0.17), r = piece(g, `borboleta_${kind}`, 0, 0, 0, -0.13, 0.17);
+    piece(g, 'borboleta_corpo', 0, 0, 0.008, 0, 0.15);
+    g.scale.setScalar(0.72);
     this.group.add(g);
     return { g, l, r, ax, az, ph, lift: 0 };
   }
 
   private makePuff(): Puff {
-    const m = new THREE.Group();
-    const back = new THREE.MeshBasicMaterial({ color: '#6b5b52', transparent: true, depthWrite: false, fog: false });
-    const front = new THREE.MeshBasicMaterial({ color: '#f4f0e6', transparent: true, depthWrite: false, fog: false });
-    const b = new THREE.Mesh(DISC, back); b.scale.setScalar(1.08);
-    const f = new THREE.Mesh(DISC, front); f.position.z = 0.004;
-    const f2 = new THREE.Mesh(DISC, front); f2.scale.setScalar(0.6); f2.position.set(0.55, 0.25, 0.006);
-    const b2 = new THREE.Mesh(DISC, back); b2.scale.setScalar(0.66); b2.position.set(0.55, 0.25, 0.002);
-    m.add(b, b2, f, f2);
+    const p = part('movel/fumaca');
+    const mat = new THREE.MeshBasicMaterial({ map: p.tex, transparent: true, depthWrite: false, fog: false });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8 * p.h / p.w), mat);
     m.visible = false;
-    this.mats.push(back, front);
+    this.mats.push(mat);
     this.group.add(m);
-    return { m, mats: [back, front], age: 0, x: 0, y: 0, z: 0, on: false };
+    return { m, mat, age: 0, x: 0, y: 0, z: 0, on: false };
   }
 
   private makeSkyBird(i: number): SkyBird {
     const g = new THREE.Group();
-    const half = (side: number): THREE.Object3D => {
-      const p = new THREE.Group();
-      const seg = new THREE.Mesh(PLANE, this.ink); seg.scale.set(0.34, 0.045, 1); seg.position.x = side * 0.17;
-      p.add(seg); g.add(p);
-      return p;
-    };
-    const l = half(-1), r = half(1);
+    const l = piece(g, 'ave_asa', -0.02, 0.02, -0.01, -0.27, 0.09), r = piece(g, 'ave_asa', 0.02, 0, 0.01, -0.27, 0.09);
+    piece(g, 'ave_corpo', 0, 0, 0, 0, 0.075);
+    l.scale.y = r.scale.y = -1; // the wings point backwards, their front edge ahead
     g.visible = false;
     this.group.add(g);
     const row = Math.ceil(i / 2), side = i % 2 ? 1 : -1;
@@ -225,7 +186,7 @@ export class VillageLife {
       const tt = t * 0.6 + f.ph;
       f.g.position.set(f.ax + Math.sin(tt * 1.3) * 0.9 + Math.sin(tt * 3.1) * 0.15, 0.85 + f.lift + Math.sin(tt * 2.2) * 0.3 + Math.sin(tt * 7) * 0.05, f.az + 0.6 + Math.cos(tt * 0.9) * 0.45);
       const flap = 0.25 + 0.75 * Math.abs(Math.cos(t * 13 + f.ph));
-      f.l.scale.x = flap; f.r.scale.x = flap;
+      f.l.scale.x = -flap; f.r.scale.x = flap;
       f.g.rotation.z = Math.sin(tt * 1.3) * 0.25;
     }
     // chimney smoke: a puff every half second, rising, swelling and fading
@@ -243,9 +204,8 @@ export class VillageLife {
       const k = p.age / 3.4;
       if (k >= 1) { p.on = false; p.m.visible = false; continue; }
       p.m.position.set(p.x + k * 0.9 + Math.sin(p.age * 2 + p.x) * 0.06, p.y + k * 1.9, p.z);
-      p.m.scale.setScalar(0.1 + k * 0.32);
-      const o = k < 0.12 ? k / 0.12 : 1 - (k - 0.12) / 0.88;
-      p.mats[0].opacity = o * 0.55; p.mats[1].opacity = o * 0.92;
+      p.m.scale.setScalar(0.28 + k * 0.85); p.m.rotation.z = Math.sin(p.x * 40) * 0.4 + k * 0.5;
+      p.mat.opacity = (k < 0.12 ? k / 0.12 : 1 - (k - 0.12) / 0.88) * 0.9;
     }
     this.updateFlock(dt);
   }
@@ -317,13 +277,13 @@ export class VillageLife {
     b.g.scale.x = Math.abs(b.g.scale.y) * b.dir;
     b.body.rotation.z = tilt;
     b.head.rotation.z = -peck * 0.9;
-    b.head.position.y = 0.22 - peck * 0.06;
+    b.head.position.y = 0.21 - peck * 0.06;
     const flying = b.st === 'voa' || b.st === 'pousa';
-    b.wing.rotation.z = flying ? flap * 0.9 + 0.3 : 0;
-    b.wing.scale.y = flying ? 1.5 : 1;
+    b.wing.rotation.z = flying ? flap * 1.05 - 0.5 : 0;
+    b.wing.scale.setScalar(flying ? 1.25 : 1);
     b.shadow.position.set(b.x, 0.02, b.z + 0.02);
-    const sh = Math.max(0.3, 1 - b.y / 5);
-    b.shadow.scale.set(0.16 * sh, 0.07 * sh, 1);
+    const sh = Math.max(0.25, 1 - b.y / 5);
+    b.shadow.scale.set(0.62 * sh, 0.24 * sh, 1);
   }
 
   private updateFlock(dt: number): void {
@@ -338,9 +298,9 @@ export class VillageLife {
     for (const f of this.flock) {
       f.g.visible = true;
       f.g.position.set(this.flockX + f.dx * this.flockDir * sky.s, sky.y + f.dy * sky.s + Math.sin(this.t * 1.5 + f.ph) * 0.08 * sky.s, sky.z + 0.3);
-      f.g.scale.setScalar(sky.s * 1.7);
-      const a = 0.25 + Math.sin(this.t * 7 + f.ph) * 0.35;
-      f.l.rotation.z = -a; f.r.rotation.z = a;
+      f.g.scale.set(sky.s * this.flockDir, sky.s, 1);
+      const a = 0.42 + Math.sin(this.t * 7 + f.ph) * 0.8;
+      f.l.rotation.z = Math.PI - a - 0.35; f.r.rotation.z = Math.PI - a;
     }
     if ((this.flockDir > 0 && this.flockX > x1 + 3) || (this.flockDir < 0 && this.flockX < x0 - 3)) this.flockT = 9 + Math.random() * 12;
   }

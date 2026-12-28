@@ -157,7 +157,7 @@ export function paperDecal(id: string, partName = 'main', width?: number): THREE
 // ------------------------------------------------------------------ grounds
 
 /** Extruded cardboard slab from the SVG's #outline path, textured with its own raster; its sides carry the edge of the painting down, darker. */
-export function paperGround(id: string, thickness = 0.07): THREE.Mesh {
+export function paperGround(id: string, thickness = 0.07, edge?: string): THREE.Mesh {
   const key = Object.keys(rawGrounds).find((k) => k.endsWith(`${id}.svg`));
   if (!key) throw new Error(`chão sem svg: ${id}`);
   const raw = rawGrounds[key];
@@ -182,7 +182,14 @@ export function paperGround(id: string, thickness = 0.07): THREE.Mesh {
   geo.rotateX(Math.PI / 2);
   geo.translate(-a.w / PPU / 2, 0, -a.h / PPU / 2);
   const top = new THREE.MeshStandardMaterial({ map: p.tex, roughness: 0.95 });
-  const mesh = new THREE.Mesh(geo, [top, new THREE.MeshStandardMaterial({ map: p.tex, roughness: 1, color: thickness > 0.1 ? '#8c7f78' : '#d8cdbf' })]);
+  let rim = top;
+  if (edge) { // a thick floor shows its painted side: the picture runs around the outline, its top at the edge
+    const e = part(edge);
+    e.tex.wrapS = THREE.RepeatWrapping;
+    for (const q of geo.groups) if (q.materialIndex === 1) for (let i = q.start; i < q.start + q.count; i++) uv.setXY(i, (pos.getX(i) + pos.getZ(i)) / 8, 1 + pos.getY(i) / thickness);
+    rim = new THREE.MeshStandardMaterial({ map: e.tex, roughness: 1 });
+  }
+  const mesh = new THREE.Mesh(geo, [top, rim]);
   mesh.receiveShadow = true;
   return mesh;
 }

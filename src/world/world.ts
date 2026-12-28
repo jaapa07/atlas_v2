@@ -1,5 +1,5 @@
 import {checkpoint} from '../core/state';
-import { Vista, hasVista, floorThickness, CAM } from '../render/vista';
+import { Vista, hasVista, floorThickness, floorEdge, CAM } from '../render/vista';
 /** Exploration: builds rooms from data, moves Tomo through the diorama, runs interactions and scripts. */
 import * as THREE from 'three';
 import { View, moodFor } from '../render/view';
@@ -122,7 +122,6 @@ export class World {
   private props = new Map<string, THREE.Group>();
   private blockers: Rect[] = [];
   private sway: { node: THREE.Object3D; kind: string; ph: number; base: THREE.Vector3 }[] = [];
-  private lights: THREE.PointLight[] = [];
   private drives: { node: THREE.Object3D; d: NonNullable<PropDef['drive']>; x: number; y: number; t: number; stopped: boolean }[] = [];
   private exitMarks: { e: Exit; sign?: THREE.Group; arrows: THREE.Group }[] = [];
   private trees: { p: PropDef; node: THREE.Group; key: string }[] = [];
@@ -188,7 +187,7 @@ export class World {
     this.ambient?.dispose(); this.ambient = null; this.life?.dispose(); this.life = null; this.breeze = []; this.shaking.clear();
     const amb = ambientFor(room.ground);
     if (amb) { this.ambient = new Ambient(amb, room.cam, effectiveQuality(game.options.quality) === 'leve'); this.scene.add(this.ambient.mesh); }
-    this.actors.clear(); this.enemies = []; this.event = null; this.objs = []; this.tears = []; this.props.clear(); this.blockers = []; this.sway = []; this.lights = []; this.drives = []; this.exitMarks = []; this.trees = []; this.animParts = []; this.searchables = []; this.searchK = 0;
+    this.actors.clear(); this.enemies = []; this.event = null; this.objs = []; this.tears = []; this.props.clear(); this.blockers = []; this.sway = []; this.drives = []; this.exitMarks = []; this.trees = []; this.animParts = []; this.searchables = []; this.searchK = 0;
     this.triggerInside.clear(); this.plateSeq = []; this.idleT = 0; this.hinted = false; this.blocks.clear(); this.buddy = null; this.buddyBusy = false; if (this.veilT > 0) { this.veilT = 0; this.setVeiled(false); } setFlag('veu_ativo', 0);
 
     // light & atmosphere
@@ -198,7 +197,7 @@ export class World {
     View.light(this.scene, mood);
 
     // ground, and what lies around it
-    this.roomGroup.add(paperGround(room.ground, floorThickness(room)));
+    this.roomGroup.add(paperGround(room.ground, floorThickness(room), floorEdge(room)));
     this.vista?.dispose();
     this.vista = new Vista(room, this.view.camera.aspect, effectiveQuality(game.options.quality) === 'leve');
     this.roomGroup.add(this.vista.group);
@@ -266,15 +265,6 @@ export class World {
     if (flag('rosinha')) this.spawnRosinha();
     this.spawnBuddy();
 
-    // candle lights
-    if (room.dark) {
-      for (const p of room.props.filter((q) => q.sway === 'chama')) {
-        const l = new THREE.PointLight('#ffb24a', 9, 9, 1.6);
-        l.position.set(p.x, (p.y ?? 0) + 1.6, p.z + 0.4);
-        this.roomGroup.add(l);
-        this.lights.push(l);
-      }
-    }
     this.snapCamera();
     let skyAt: { y: number; z: number; s: number } | null = null;
     if (LIFE[room.id]) {
@@ -1912,14 +1902,12 @@ export class World {
         case 'folha': n.rotation.z = Math.sin(ts * 1.1 + s.ph) * 0.03; break;
         case 'onda': n.position.x = s.base.x + Math.sin(ts * 0.8 + s.ph) * 0.35; n.position.y = s.base.y + Math.sin(ts * 1.6 + s.ph) * 0.06; break;
         case 'barco': n.rotation.z = Math.sin(ts * 0.9 + s.ph) * 0.05; n.position.y = s.base.y + Math.sin(ts * 1.3 + s.ph) * 0.1; break;
-        case 'chama': n.scale.y = (n.scale.x < 0 ? 1 : 1) * Math.abs(n.scale.x) * (1 + Math.sin(t * 13 + s.ph) * 0.02); break;
         // items on the floor stay put, facing the camera: only a slow, small float so they read as collectable
         case 'pickup': n.rotation.y = 0; n.position.y = s.base.y + 0.04 + Math.sin(t * 1.6 + s.ph) * 0.035; break;
         case 'marcador': n.rotation.z = Math.sin(ts * 1.4) * 0.03; break;
       }
     }
     animateParts(this.animParts, t);
-    for (const l of this.lights) l.intensity = 9 + Math.sin(t * 11 + l.position.x) * 0.8 + Math.sin(t * 23) * 0.4;
     void dt;
   }
 
