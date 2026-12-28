@@ -1,0 +1,212 @@
+/**
+ * Everything that surrounds a walkable floor: the painted view far away, the land that carries on past the
+ * edge of the diorama, the bank of foliage (or dunes, snow, clouds, surf) that joins the two, whatever drifts
+ * across the sky and the cut-outs that frame the corners of the stage. Indoors it is a painted wall instead.
+ *
+ * Each layer follows the camera by a different amount, so walking gives real depth. The paintings already
+ * carry their own light, so they are drawn as they are: no lamps, no fog, no tone mapping.
+ */
+import * as THREE from 'three';
+import { hasAsset, paperSprite, part, asset, PPU } from './paper';
+import type { Rect, RoomDef } from '../data/rooms';
+
+/** Where the camera stands and looks, relative to the point it follows (see World.camTarget). */
+export const CAM = { fov: 34, y: 6.5, z: 13.8, lookY: 1.4, lookZ: -1.2 };
+const TAN = Math.tan(THREE.MathUtils.degToRad(CAM.fov / 2));
+const FAR = -9;          // the painted view stands here
+const BACK = -5;         // the floors end here
+const PX = 92;           // pixels of a strip per world unit
+
+type Drift = { id: string; n: number; w: [number, number]; y: [number, number]; z?: number; speed: number; bob?: number; near?: boolean };
+interface Look {
+  paint: number;                 // which painting (plates/hd/sceneN)
+  base: number;                  // how far down the painting its horizon with the land is (0 = top, 1 = bottom)
+  zoom?: number;                 // 1 = the painting is as wide as the view
+  terrain?: string; ty?: number; // the land around the floor and how high it lies
+  bank?: string; by?: number; bz?: number; second?: number; // the strip behind the floor, its height, its depth and the scale of a second one farther back
+  sea?: boolean;                 // rows of surf that roll sideways
+  drift?: Drift[];
+  front?: string[];              // corner pieces
+  grow?: [string, number, number][]; // plants and rocks standing on the floor behind the path: piece, height, how deep it is sunk
+  every?: number;                // about how far apart they stand
+  thick?: number;                // thickness of the floor's edge (islands and piers show theirs)
+}
+
+const CLOUDS: Drift[] = [
+  { id: 'nuvem_a', n: 1, w: [4.6, 5.4], y: [4.1, 5.1], speed: 0.16 },
+  { id: 'nuvem_h', n: 1, w: [4.2, 5.2], y: [4.6, 5.4], speed: 0.11 },
+];
+const BUSHES: [string, number, number][] = [['moita_1', 0.95, 0.05], ['moita_2', 1, 0.05], ['moita_3', 1.2, 0.05]];
+const FROST: [string, number, number][] = [['cristais_1', 1.35, 0.1], ['neve_1', 0.95, 0.1], ['cristais_2', 1.25, 0.1], ['neve_1', 0.7, 0.05]];
+const REGION: Record<string, Look> = {
+  vila: { paint: 0, base: 0.545, zoom: 0.8, terrain: 'terra_vila', bank: 'banco_vila', by: -0.95, drift: CLOUDS, front: ['frente_vila', 'flor_1'] },
+  bosque: { paint: 1, base: 0.7, zoom: 0.86, terrain: 'terra_bosque', bank: 'banco_bosque', by: -0.62, second: 1.25, front: ['frente_bosque'], grow: BUSHES, every: 4.6 },
+  deserto: { paint: 2, base: 0.6, zoom: 0.98, terrain: 'terra_deserto', bank: 'banco_deserto', by: -0.72, drift: [{ id: 'nuvem_g', n: 2, w: [4.4, 6], y: [4.4, 5.4], speed: 0.1 }], grow: [['ruina_1', 1.9, 0.5], ['ruina_2', 1.6, 0.5]], every: 11 },
+  cidade: {
+    paint: 3, base: 0.6, zoom: 0.92, terrain: 'terra_nuvens', ty: -1.9, bank: 'banco_cidade', by: -2.2, second: 1.2, bz: -6, thick: 0.4,
+    drift: [{ id: 'balao_1', n: 1, w: [1.7, 1.7], y: [3.6, 4.4], speed: 0.1, bob: 0.22 }, { id: 'balao_3', n: 1, w: [0.9, 0.9], y: [4.4, 5.2], speed: 0.07, bob: 0.16 }, { id: 'pipa_c', n: 2, w: [0.8, 1], y: [3.4, 4.9], speed: 0.24, bob: 0.3 }, ...CLOUDS],
+  },
+  arquipelago: { paint: 5, base: 0.6, zoom: 0.96, terrain: 'terra_mar', sea: true, thick: 0.34, drift: [{ id: 'veleiro_1', n: 1, w: [1.3, 1.3], y: [0.42, 0.42], speed: 0.16, bob: 0.05 }, { id: 'veleiro_2', n: 1, w: [1, 1], y: [0.5, 0.5], speed: -0.12, bob: 0.05 }, ...CLOUDS], front: ['frente_vila'], grow: [['flor_1', 1.05, 0.05]], every: 9 },
+  ferrovia: { paint: 6, base: 0.62, zoom: 0.82, terrain: 'terra_neve', bank: 'banco_neve', by: -0.75, drift: [{ id: 'nuvem_h', n: 2, w: [4, 5.4], y: [4.6, 5.4], speed: 0.2 }], front: ['frente_neve'], grow: FROST, every: 7 },
+  espelhos: { paint: 7, base: 0.6, zoom: 0.8, terrain: 'terra_neve', bank: 'banco_neve', by: -0.75, drift: [{ id: 'nuvem_h', n: 1, w: [4, 5.2], y: [4.4, 5.2], speed: 0.09 }], front: ['frente_neve'], grow: FROST, every: 6 },
+};
+/** Rooms that look at another place than the rest of their region, or from another spot. */
+const ROOM: Record<string, Partial<Look> & { region?: string; pan?: number }> = {
+  cais: { terrain: 'terra_mar', bank: undefined, sea: true, base: 0.62, pan: -0.16, thick: 0.34, drift: [{ id: 'veleiro_1', n: 2, w: [1.5, 1.9], y: [0.45, 0.45], speed: 0.14, bob: 0.05 }, { id: 'veleiro_2', n: 1, w: [1.1, 1.1], y: [0.5, 0.5], speed: -0.1, bob: 0.05 }, ...CLOUDS], front: [] },
+  serra_1: { region: 'espelhos', pan: 0.02 }, serra_2: { region: 'espelhos', pan: -0.1 }, serra_3: { region: 'espelhos', pan: 0.12 },
+};
+const lookOf = (room: RoomDef): (Partial<Look> & Pick<Look, 'paint' | 'base'> & { pan?: number }) | null => {
+  const over = ROOM[room.id] ?? {}, look = REGION[over.region ?? room.region];
+  return look && /ceu/.test(room.backdrop.id) ? { ...look, ...over } : null;
+};
+/** How thick the sheet of a room's floor is: a single sheet over the land, a real slab over water or clouds. */
+export const floorThickness = (room: RoomDef): number => lookOf(room)?.thick ?? 0.07;
+
+function rng(seed: string): () => number {
+  let h = 2166136261;
+  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+}
+
+const paint = (map: THREE.Texture, o: THREE.MeshBasicMaterialParameters = {}): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ map, toneMapped: false, fog: false, ...o });
+
+/** A plane whose texture repeats `w / tile` times across. */
+function strip(w: number, h: number, tile: number, offset = 0): THREE.PlaneGeometry {
+  const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * w / tile + offset);
+  return g;
+}
+
+interface Layer { m: THREE.Mesh; x: number; y: number; fx: number; fy: number; speed?: number; bob?: number; ph: number; span?: number; roll?: number }
+
+export class Vista {
+  readonly group = new THREE.Group();
+  private layers: Layer[] = [];
+  private shade = new THREE.Mesh(new THREE.CircleGeometry(0.49, 24), new THREE.MeshBasicMaterial({ color: 0x2a1630, transparent: true, opacity: 0.32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  private time = 0;
+  private own: THREE.Texture[] = [];
+
+  constructor(private room: RoomDef, private aspect: number, private lite: boolean) {
+    this.group.name = 'vista';
+    this.shade.rotation.x = -Math.PI / 2; this.shade.scale.y = 0.64; this.shade.visible = false;
+    this.group.add(this.shade);
+    const look = lookOf(room);
+    if (look) { this.outdoors(look, look.pan); if (look.grow) this.plants(look.grow, look.every ?? 6); }
+  }
+
+  private add(m: THREE.Mesh, x: number, y: number, z: number, fx: number, fy: number, more: Partial<Layer> = {}): Layer {
+    m.position.set(x, y, z);
+    const l: Layer = { m, x, y, fx, fy, ph: 0, ...more };
+    this.layers.push(l); this.group.add(m);
+    return l;
+  }
+
+  private outdoors(look: Look, pan?: number): void {
+    const r = rng(this.room.id), [c0, c1] = this.room.cam;
+    const wide = Math.max(1, this.aspect / (16 / 9));
+    // --- the painting: about one of its pixels per pixel of a Full HD screen, mirrored where the view goes past its sides
+    const p = part(`plates/hd/scene${look.paint}`);
+    p.tex.wrapS = THREE.MirroredRepeatWrapping;
+    const dist = CAM.z - FAR, view = 2 * dist * TAN * (16 / 9);
+    const w = view * (look.zoom ?? 1) * (1 + r() * 0.12) * Math.sqrt(wide), h = w * p.h / p.w;
+    const W = view * wide + (c1 - c0 + 4.8) * 0.2 + 3;
+    const side = pan ?? (r() - 0.5) * (look.zoom! > 0.9 ? 0.05 : 0.14);
+    const far = new THREE.Mesh(strip(W, h, w, 0.5 - W / w / 2 + side), paint(p.tex));
+    far.renderOrder = -10;
+    this.add(far, 0, -0.35 + h * (look.base - 0.5), FAR, 0.8, 0.6);
+
+    // --- the land around the floor
+    if (look.terrain) {
+      const t = part(`plates/kit/${look.terrain}`);
+      t.tex.wrapS = t.tex.wrapT = THREE.MirroredRepeatWrapping;
+      const tw = t.w / 77, th = t.h / 77, d = 20, g = new THREE.PlaneGeometry(70, d), uv = g.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 70 / tw + r(), uv.getY(i) * d / th);
+      const land = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: t.tex }));
+      land.rotation.x = -Math.PI / 2; land.receiveShadow = true;
+      this.add(land, 0, look.ty ?? (look.thick ? -0.34 : -0.075), FAR + d / 2 - 0.3, 0, 0);
+    }
+    // --- the strip that joins floor and painting
+    if (look.bank) {
+      const b = part(`plates/kit/${look.bank}`), bh = b.h / PX, bw = b.w / PX;
+      b.tex.wrapS = THREE.RepeatWrapping;
+      const make = (k: number, z: number, y: number, tint: string, f: number): void => {
+        const m = new THREE.Mesh(strip(64, bh * k, bw * k, r()), paint(b.tex, { transparent: true, alphaTest: 0.02, color: tint, depthWrite: false }));
+        m.renderOrder = -8 + z * 0.1;
+        this.add(m, 0, y + bh * k / 2, z, f, 0);
+      };
+      if (look.second && !this.lite) make(look.second, (look.bz ?? BACK - 0.5) - 1.7, (look.by ?? -0.6) + 0.25, '#cfd6e6', 0.12);
+      make(1, look.bz ?? BACK - 0.5, look.by ?? -0.6, '#ffffff', 0);
+    }
+    if (look.sea) {
+      const b = part('plates/kit/banco_mar'), bh = b.h / PX, bw = b.w / PX;
+      b.tex.wrapS = THREE.RepeatWrapping;
+      for (const [z, y, k, roll, tint] of [[-7.6, -0.75, 1, 0.3, '#d9f3f0'], [-5.6, -1.2, 0.95, -0.42, '#ffffff'], [6.1, -1.1, 0.9, 0.5, '#ffffff']] as [number, number, number, number, string][]) {
+        const m = new THREE.Mesh(strip(64, bh * k, bw * k, r()), paint(b.tex, { transparent: true, alphaTest: 0.02, color: tint, depthWrite: false }));
+        m.renderOrder = z > 0 ? 6 : -8 + z * 0.1;
+        this.add(m, 0, y + bh * k / 2, z, 0, 0, { roll, ph: r() * 6, bob: 0.06, span: bw * k });
+      }
+    }
+    // --- what crosses the sky
+    for (const d of look.drift ?? []) {
+      const q = part(`plates/kit/${d.id}`), n = this.lite ? Math.min(1, d.n) : d.n, span = view * wide * 1.35 + 4;
+      for (let i = 0; i < n; i++) {
+        const dw = d.w[0] + r() * (d.w[1] - d.w[0]), z = (d.z ?? FAR + 0.6) + r() * 0.5;
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(dw, dw * q.h / q.w), paint(q.tex, { transparent: true, depthWrite: false }));
+        m.renderOrder = -9 + r() * 0.1;
+        this.add(m, (r() - 0.5) * span, d.y[0] + r() * (d.y[1] - d.y[0]), z, 0.7, 0.6, { speed: d.speed * (0.8 + r() * 0.4), bob: d.bob ?? 0.04, ph: r() * 6, span });
+      }
+    }
+    // --- the corners of the stage
+    if (look.front?.length) for (const s of [-1, 1]) {
+      const q = part(`plates/kit/${look.front[s < 0 ? 0 : look.front.length - 1]}`), fh = 1.75, fw = fh * q.w / q.h;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(fw * -s, fh), paint(q.tex, { transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, depthWrite: false }));
+      m.renderOrder = 6;
+      this.add(m, (s < 0 ? c0 : c1) + s * 7.4, -0.35 + fh / 2, 5.7, -0.12, 0);
+    }
+  }
+
+  /** Loose plants, crystals or ruins between the path and the edge, never on the way or in front of something. */
+  private plants(list: [string, number, number][], every: number): void {
+    const room = this.room, r = rng(`${room.id}:p`), [c0, c1] = room.cam, taken: [number, number][] = [];
+    const inside = (q: Rect, x: number, z: number, pad: number): boolean => x > q.x0 - pad && x < q.x1 + pad && z > q.z0 - pad && z < q.z1 + pad;
+    const zb = Math.min(-1.6, ...room.walk.map((w) => w.z0));
+    for (let x = c0 - 8 + r() * every; x < c1 + 8; x += every * (0.7 + r() * 0.6)) {
+      const [id, h, sink] = list[Math.floor(r() * list.length)], k = h * (0.85 + r() * 0.3), z = Math.max(-4.7, zb - 0.7 - r() * 1.7);
+      const a = asset(`plates/kit/${id}`), hw = k * a.w / a.h / 2;
+      if (room.walk.some((w) => inside(w, x, z, 0.25)) || room.exits.some((e) => inside(e, x, z, 1)) || room.walk.some((w) => inside(w, x - hw, z, 0) || inside(w, x + hw, z, 0))) continue;
+      if (room.props.some((p) => Math.abs(p.x - x) < hw + 0.9 && Math.abs(p.z - z) < 1.6) || room.objects.some((o) => 'x' in o && Math.abs(o.x - x) < hw + 0.8 && Math.abs(o.z - z) < 1.6) || taken.some(([t, w]) => Math.abs(t - x) < hw + w)) continue;
+      const s = paperSprite(`plates/kit/${id}`, 'main', { back: false });
+      s.scale.set((k / (a.h / PPU)) * (r() < 0.5 ? -1 : 1), k / (a.h / PPU), 1);
+      s.position.set(x, -sink, z);
+      taken.push([x, hw]); this.group.add(s);
+    }
+  }
+
+  /** `cam`: where the camera is; `hero`/`floor`: for the soft round shadow under Tomo. */
+  update(dt: number, cam: THREE.Vector3, hero: THREE.Vector3, floor: number): void {
+    this.shade.visible = Number.isFinite(floor) && Math.abs(floor - hero.y) < 3;
+    this.shade.position.set(hero.x, floor + 0.024, hero.z);
+    this.shade.material.opacity = 0.3 / (1 + Math.max(0, hero.y - floor));
+    this.time += dt;
+    const ts = Math.floor(this.time * 12) / 12, up = Math.max(0, cam.y - CAM.y);
+    for (const l of this.layers) {
+      if (l.speed && l.span) {
+        l.x += l.speed * dt;
+        if (l.x > l.span / 2) l.x -= l.span; else if (l.x < -l.span / 2) l.x += l.span;
+      }
+      const roll = l.roll && l.span ? (this.time * l.roll) % l.span : 0;
+      l.m.position.x = l.x + cam.x * l.fx + roll;
+      l.m.position.y = l.y + up * l.fy + (l.bob ? Math.sin(ts * 0.9 + l.ph) * l.bob : 0);
+    }
+  }
+
+  dispose(): void {
+    for (const l of this.layers) { l.m.geometry.dispose(); (l.m.material as THREE.Material).dispose(); }
+    for (const t of this.own) t.dispose();
+    this.shade.geometry.dispose(); this.shade.material.dispose();
+    this.group.removeFromParent();
+  }
+}
+
+/** Does this room open onto a painted view? (Otherwise it has walls.) */
+export const hasVista = (room: RoomDef): boolean => /ceu/.test(room.backdrop.id) && hasAsset('plates/hd/scene0');

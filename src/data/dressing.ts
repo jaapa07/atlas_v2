@@ -12,7 +12,6 @@ const TREM = (x: number, z: number, s: number, drive?: PropDef['drive']): PropDe
 export const DRESSING: Record<string, { props: PropDef[]; objects?: ObjDef[] }> = {
   praca: {
     props: [
-      { sprite: `${V}castelo`, x: 0.4, z: -8.4, s: 1.25, pop: 0.02 },
       { sprite: `${V}arvore_b`, x: -4.6, z: -5.6, s: 1.1, sway: 'folha', pop: 0.12 },
       { sprite: `${V}pinheiro`, x: 4.8, z: -5.8, s: 1.05, sway: 'folha', pop: 0.14 },
       { sprite: `${V}mapa_mundo`, x: -6.1, z: -1.35, s: 0.8, block: [1.9, 0.4], pop: 0.4 },
@@ -27,7 +26,6 @@ export const DRESSING: Record<string, { props: PropDef[]; objects?: ObjDef[] }> 
   },
   largo: {
     props: [
-      { sprite: `${V}castelo`, x: -6.4, z: -8.6, s: 0.9, pop: 0.02 },
       { sprite: `${V}escadaria`, x: -11.2, z: -4.2, s: 1.05, pop: 0.12 },
       { sprite: `${V}arvore_b`, x: -5.8, z: -5.4, s: 1.05, sway: 'folha', pop: 0.15 },
       { sprite: `${V}pinheiro`, x: 6.2, z: -5.6, s: 1, sway: 'folha', pop: 0.16 },
@@ -43,8 +41,6 @@ export const DRESSING: Record<string, { props: PropDef[]; objects?: ObjDef[] }> 
   },
   plataforma: { props: [TREM(0, -2.35, 0.72, { x0: 28, x1: -28, speed: 6, stop: 1, wait: 7 })] },
   patio: { props: [TREM(-1.6, -2.35, 0.72)] },
-  sope: { props: [{ sprite: `${V}castelo`, x: 7.4, z: -8.6, s: 0.8, pop: 0.02 }] },
-  portal: { props: [{ sprite: `${V}castelo`, x: 0, z: -5.7, s: 0.78, pop: 0.02 }] },
 };
 
 export const DRESS_SCRIPTS: Record<string, Step[]> = {

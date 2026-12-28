@@ -6,3 +6,4 @@ test-results/
 tests/e2e/shots/
 public/icons/
 Atlas-Jogavel/
+__pycache__/

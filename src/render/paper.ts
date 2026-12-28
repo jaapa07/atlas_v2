@@ -69,13 +69,13 @@ export const PAPER_BACK = new THREE.Color('#d6c4a0');
 
 function frontMat(tex: THREE.Texture, key: string): THREE.MeshStandardMaterial {
   let m = frontCache.get(key);
-  if (!m) { m = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.45, roughness: 0.92, metalness: 0, side: THREE.FrontSide }); frontCache.set(key, m); }
+  if (!m) { m = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.45, alphaToCoverage: true, roughness: 0.92, metalness: 0, side: THREE.FrontSide }); frontCache.set(key, m); }
   return m;
 }
 function backMat(tex: THREE.Texture, key: string): THREE.MeshStandardMaterial {
   let m = backCache.get(key);
   if (!m) {
-    m = new THREE.MeshStandardMaterial({ map: tex, color: 0x000000, emissive: PAPER_BACK, emissiveIntensity: 0.85, alphaTest: 0.45, roughness: 1, side: THREE.FrontSide });
+    m = new THREE.MeshStandardMaterial({ map: tex, color: 0x000000, emissive: PAPER_BACK, emissiveIntensity: 0.85, alphaTest: 0.45, alphaToCoverage: true, roughness: 1, side: THREE.FrontSide });
     backCache.set(key, m);
   }
   return m;
@@ -143,10 +143,8 @@ export function paperDecal(id: string, partName = 'main', width?: number): THREE
 
 // ------------------------------------------------------------------ grounds
 
-const edgeMat = new THREE.MeshStandardMaterial({ color: '#8d6b47', roughness: 1 });
-
-/** Extruded cardboard slab from the SVG's #outline path, textured with its own raster. */
-export function paperGround(id: string, thickness = 0.28): THREE.Mesh {
+/** Extruded cardboard slab from the SVG's #outline path, textured with its own raster; its sides carry the edge of the painting down, darker. */
+export function paperGround(id: string, thickness = 0.07): THREE.Mesh {
   const key = Object.keys(rawGrounds).find((k) => k.endsWith(`${id}.svg`));
   if (!key) throw new Error(`chão sem svg: ${id}`);
   const raw = rawGrounds[key];
@@ -171,7 +169,7 @@ export function paperGround(id: string, thickness = 0.28): THREE.Mesh {
   geo.rotateX(Math.PI / 2);
   geo.translate(-a.w / PPU / 2, 0, -a.h / PPU / 2);
   const top = new THREE.MeshStandardMaterial({ map: p.tex, roughness: 0.95 });
-  const mesh = new THREE.Mesh(geo, [top, edgeMat]);
+  const mesh = new THREE.Mesh(geo, [top, new THREE.MeshStandardMaterial({ map: p.tex, roughness: 1, color: thickness > 0.1 ? '#8c7f78' : '#d8cdbf' })]);
   mesh.receiveShadow = true;
   return mesh;
 }
@@ -182,7 +180,7 @@ export function paperBackdrop(id: string, width: number): THREE.Mesh {
   const p = part(id);
   const k = width / (a.w / PPU);
   const geo = new THREE.PlaneGeometry((p.w / PPU) * k, (p.h / PPU) * k);
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: p.tex, color: '#ffffff' }));
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: p.tex, color: '#ffffff', toneMapped: false }));
   m.userData.height = (a.h / PPU) * k;
   return m;
 }

@@ -4,7 +4,7 @@
  * Any key or tap skips it.
  */
 import * as THREE from 'three';
-import { View } from './view';
+import { View, moodFor } from './view';
 import { Puppet } from './puppet';
 import { paperGround, paperBackdrop, part } from './paper';
 import { propNode, animatedParts, animateParts } from './models';
@@ -44,7 +44,7 @@ export class Opening {
     const room = ROOMS.praca;
     s.background = new THREE.Color('#cfe0e8');
     s.fog = new THREE.Fog('#e8e0c8', 30, 70);
-    View.light(s, { warm: '#ffe6bb', ambient: 1.1, key: 2.2 });
+    View.light(s, moodFor('vila'));
     const desk = paperBackdrop('batalha/mesa', 80);
     desk.rotation.x = -Math.PI / 2;
     desk.position.set(0, -0.6, 4);

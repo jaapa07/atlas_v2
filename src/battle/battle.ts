@@ -4,7 +4,7 @@ import {ROOMS} from '../data/rooms';
 import * as THREE from 'three';
 import { RIGS } from '../data/rigs';
 import { unlockBeast } from '../core/gallery';
-import { View } from '../render/view';
+import { View, moodFor } from '../render/view';
 import { Puppet } from '../render/puppet';
 import { Vfx } from '../render/vfx';
 import { paperSprite, paperBackdrop, paperDecal, part, asset, hasAsset, PPU } from '../render/paper';
@@ -124,7 +124,7 @@ export class Battle {
     this.scene.add(this.root);
     this.scene.background = new THREE.Color('#2b1d13');
     this.scene.fog = null;
-    View.light(this.scene, { warm: '#ffd9a0', ambient: 0.95, key: 2.3, dark: true, size: 12 });
+    View.light(this.scene, moodFor('vila'), 12);
     const lamp = new THREE.PointLight('#ffc070', 30, 30, 1.4);
     lamp.position.set(-4, 7, 5);
     this.scene.add(lamp);

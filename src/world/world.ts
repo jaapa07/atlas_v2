@@ -1,8 +1,8 @@
 import {checkpoint} from '../core/state';
-import { Landscape } from '../render/landscape';
+import { Vista, hasVista, floorThickness, CAM } from '../render/vista';
 /** Exploration: builds rooms from data, moves Tomo through the diorama, runs interactions and scripts. */
 import * as THREE from 'three';
-import { View } from '../render/view';
+import { View, moodFor } from '../render/view';
 import { Puppet } from '../render/puppet';
 import { Vfx } from '../render/vfx';
 import { paperSprite, paperGround, paperBackdrop, paperDecal, asset, PPU, part } from '../render/paper';
@@ -30,9 +30,8 @@ import { TOWER } from '../data/tower';
 import { CHALLENGES } from '../data/arena';
 import { count, checkAchievements } from '../core/achievements';
 import { RESPAWN_ROOMS } from '../data/hunts';
-import { Ambient, ambientFor, PaperClouds } from '../render/ambient';
+import { Ambient, ambientFor } from '../render/ambient';
 import { LIFE, VillageLife } from '../render/village_life';
-import { ForestDressing, wantsForest } from '../render/forest';
 import { newHunts, recordKills } from '../core/hunts';
 import { rollElite, goldify, type EliteTrait } from '../core/elite';
 import { marcosFor } from '../battle/rules';
@@ -46,9 +45,6 @@ import { QUESTS } from '../data/quests';
 import { shopMenu, questBoard, onPartnerChanged } from '../ui/menus';
 
 const TOUCH_SCREEN = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-const OPEN_AIR = new Set(['petalas', 'folhas', 'areia', 'confete', 'espuma', 'neve']);
-const CLOUD_Y = 0.6; // clouds float at this height on screen (normalized: 1 = top edge)
-const SEA_WAVES: [number, number, number][] = [[-9, -3.4, 1.3], [-2.5, -4.4, 1.5], [4, -3.3, 1.3], [10, -4.6, 1.6]];
 const TREE_SPRITES = /\/(arvore|arvore_b|pinheiro|arvore_musgo|palmeira|pinheiro_gelo)$/;
 
 export type BattleResult = 'win' | 'lose' | 'flee';
@@ -132,11 +128,9 @@ export class World {
   private animParts: THREE.Object3D[] = [];
   private searchables: { p: PropDef; node: THREE.Group; key: string; k: number; kind: string }[] = [];
   private searchK = 0;
-  private landscape?: Landscape;
+  private vista?: Vista;
   private ambient: Ambient | null = null;
   private life: VillageLife | null = null;
-  private clouds: PaperClouds | null = null;
-  private forest: ForestDressing | null = null;
   private event: { kind: 'mascate' | 'fonte'; x: number; z: number; node: THREE.Object3D; puppet?: Puppet; used: boolean } | null = null;
   private lastEventVisit = -99;
   private breeze: { node: THREE.Object3D; rot: number; x: number; s: number }[] = [];
@@ -190,56 +184,30 @@ export class World {
     this.scene.clear();
     this.scene.add(this.roomGroup);
     this.vfx.setScene(this.scene, this.view.camera);
-    this.ambient?.dispose(); this.ambient = null; this.life?.dispose(); this.life = null; this.clouds?.dispose(); this.clouds = null; this.forest?.dispose(); this.forest = null; this.breeze = []; this.shaking.clear();
+    this.ambient?.dispose(); this.ambient = null; this.life?.dispose(); this.life = null; this.breeze = []; this.shaking.clear();
     const amb = ambientFor(room.ground);
     if (amb) { this.ambient = new Ambient(amb, room.cam, effectiveQuality(game.options.quality) === 'leve'); this.scene.add(this.ambient.mesh); }
     this.actors.clear(); this.enemies = []; this.event = null; this.objs = []; this.tears = []; this.props.clear(); this.blockers = []; this.sway = []; this.lights = []; this.drives = []; this.exitMarks = []; this.trees = []; this.animParts = []; this.searchables = []; this.searchK = 0;
     this.triggerInside.clear(); this.plateSeq = []; this.idleT = 0; this.hinted = false; this.blocks.clear(); this.buddy = null; this.buddyBusy = false; if (this.veilT > 0) { this.veilT = 0; this.setVeiled(false); } setFlag('veu_ativo', 0);
 
     // light & atmosphere
-    if (room.dark) {
-      this.scene.background = new THREE.Color('#1c140e');
-      this.scene.fog = new THREE.Fog('#1c140e', 22, 46);
-      View.light(this.scene, { warm: '#ffcf8a', ambient: 0.75, key: 1.25, dark: true });
-    } else {
-      this.scene.background = new THREE.Color('#cfe0e8');
-      this.scene.fog = new THREE.Fog('#e8e0c8', 30, 70);
-      View.light(this.scene, { warm: '#ffe6bb', ambient: 1.1, key: 2.2 });
-    }
+    const open = hasVista(room), mood = moodFor(room.region, room.dark, !open), back = new THREE.Color(mood.back);
+    this.scene.background = back;
+    this.scene.fog = new THREE.Fog(back, 34, 80);
+    View.light(this.scene, mood);
 
-    // ground + backdrop (+ sea)
-    const ground = paperGround(room.ground);
-    this.roomGroup.add(ground);
-    const region=['vila','bosque','deserto','cidade','teatro','arquipelago','ferrovia','espelhos','arquivo'].indexOf(room.region);
-    const vista=region>=0 && /ceu/.test(room.backdrop.id);
-    const bd = paperBackdrop(vista?'plates/scene'+region:room.backdrop.id, room.backdrop.w);
-    bd.position.set(0, vista?4:room.backdrop.y + (bd.userData.height as number) / 2, room.backdrop.z);
-    this.roomGroup.add(bd);
-    this.landscape?.dispose();
-    this.landscape=new Landscape(room,effectiveQuality(game.options.quality)==="leve",!room.dark && OPEN_AIR.has(amb ?? ""));
-    this.roomGroup.add(this.landscape.group);
-    // the ink sea of the Archipelago gets the same cut-out waves as the village quay
-    if (typeof room.sea === 'string') for (const [x, z, s] of SEA_WAVES) this.addProp({ sprite: 'scenery/vila/onda', x, z, s, sway: 'onda' } as PropDef);
-    if (typeof room.sea === 'string') {
-      const sea = paperBackdrop(room.sea, 70);
-      sea.rotation.x = -Math.PI / 2;
-      sea.position.set(0, -0.35, 2);
-      sea.scale.y = 2.2;
-      this.roomGroup.add(sea);
-      this.sway.push({ node: sea, kind: 'onda', ph: 0, base: sea.position.clone() });
-    } else if (room.sea) {
-      const sea = paperBackdrop('scenery/vila/mar', 90);
-      sea.rotation.x = -Math.PI / 2;
-      sea.position.set(0, -0.45, -8);
-      sea.scale.y = 3.2;
-      this.roomGroup.add(sea);
-    } else {
-      // the diorama sits on the cartographer's desk
+    // ground, and what lies around it
+    this.roomGroup.add(paperGround(room.ground, floorThickness(room)));
+    this.vista?.dispose();
+    this.vista = new Vista(room, this.view.camera.aspect, effectiveQuality(game.options.quality) === 'leve');
+    this.roomGroup.add(this.vista.group);
+    if (!open) {
+      const bd = paperBackdrop(room.backdrop.id, room.backdrop.w);
+      bd.position.set(0, room.backdrop.y + (bd.userData.height as number) / 2, room.backdrop.z);
+      this.roomGroup.add(bd);
       const desk = paperBackdrop('batalha/mesa', 80);
-      desk.rotation.x = -Math.PI / 2;
-      desk.position.set(0, -0.6, 4);
-      desk.material = new THREE.MeshStandardMaterial({ map: part('batalha/mesa').tex, roughness: 0.85, color: room.dark ? '#8a7a68' : '#ffffff' });
-      desk.receiveShadow = true;
+      desk.rotation.x = -Math.PI / 2; desk.position.set(0, -0.6, 4);
+      desk.material = new THREE.MeshStandardMaterial({ map: part('batalha/mesa').tex, roughness: 0.85 });
       this.roomGroup.add(desk);
     }
 
@@ -334,24 +302,14 @@ export class World {
         this.lights.push(l);
       }
     }
-    if (wantsForest(room)) { this.forest = new ForestDressing(room, effectiveQuality(game.options.quality) === 'leve'); this.roomGroup.add(this.forest.group); }
     this.snapCamera();
-    // open-air rooms get paper clouds drifting in front of the sky, placed where the camera sees the top band
     let skyAt: { y: number; z: number; s: number } | null = null;
-    if (!room.dark && OPEN_AIR.has(amb ?? '')) {
-      const zc = room.backdrop.z + 0.5;
-      const ray = new THREE.Raycaster();
+    if (LIFE[room.id]) {
+      // birds cross the strip of open sky at the very top of the view
+      const ray = new THREE.Raycaster(), zc = -8.2;
       this.view.camera.updateMatrixWorld();
-      ray.setFromCamera(new THREE.Vector2(0, CLOUD_Y), this.view.camera);
-      const k = (zc - ray.ray.origin.z) / ray.ray.direction.z;
-      const yc = ray.ray.origin.y + ray.ray.direction.y * k;
-      const sc = Math.max(0.6, (this.view.camera.position.z - zc) / 26); // far skies get bigger clouds
-      this.clouds = new PaperClouds(room.cam, yc, zc, effectiveQuality(game.options.quality) === 'leve' ? 3 : 5, amb === 'areia' ? '#fff4dc' : '#fffaf0', sc);
-      this.roomGroup.add(this.clouds.group);
-      if (LIFE[room.id]) {
-        ray.setFromCamera(new THREE.Vector2(0, 0.86), this.view.camera); // birds fly in the strip of open sky at the very top
-        skyAt = { y: ray.ray.origin.y + ray.ray.direction.y * ((zc - ray.ray.origin.z) / ray.ray.direction.z), z: zc, s: sc };
-      }
+      ray.setFromCamera(new THREE.Vector2(0, 0.84), this.view.camera);
+      skyAt = { y: ray.ray.origin.y + ray.ray.direction.y * ((zc - ray.ray.origin.z) / ray.ray.direction.z), z: zc, s: 1 };
     }
     // the Vila is lived in: pigeons, butterflies, birds in the sky, chimney smoke
     if (LIFE[room.id]) { this.life = new VillageLife(LIFE[room.id], room.cam, skyAt, effectiveQuality(game.options.quality) === 'leve'); this.roomGroup.add(this.life.group); }
@@ -1194,7 +1152,7 @@ export class World {
     if (this.life) this.life.update(dt, [{ x: this.pos.x, z: this.pos.z }, ...[...this.actors.values()].filter((a) => a.wander || a.puppet === this.buddy).map((a) => ({ x: a.puppet.root.position.x, z: a.puppet.root.position.z }))]);
     this.player.update(dt);
     this.animateSway(dt);
-    this.landscape?.update(dt,this.view.camera.position.x,this.pos,this.groundAt(this.pos.x,this.pos.z));
+    this.vista?.update(dt, this.view.camera.position, this.pos, this.groundAt(this.pos.x, this.pos.z));
     this.updateDrives(dt);
     this.updateCamera(dt);
     this.vfx.update(dt);
@@ -1964,8 +1922,6 @@ export class World {
     // scenery moves "on twos", like stop-motion paper: 12 poses a second instead of smooth motion
     const ts = Math.floor(t * 12) / 12;
     this.ambient?.update(dt);
-    this.clouds?.update(dt);
-    this.forest?.update(ts);
     for (const e of this.enemies) if (e.elite && Math.random() < dt * 1.6) this.vfx.spawn('dourados', e.puppet.root.position.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.6, 0.6 + Math.random() * 0.8, 0.3)), { scale: 0.35 });
     for (const b of this.breeze) {
       if (this.shaking.has(b.node)) continue;
@@ -1996,7 +1952,7 @@ export class World {
     const extra = TOUCH_SCREEN ? 2.4 : 0;
     const cx = clamp(f.x, this.room.cam[0] - extra, this.room.cam[1] + extra);
     const cz = f.z * 0.35;
-    return { pos: new THREE.Vector3(cx, 7.4 + f.y * 0.5, cz + 13.4), look: new THREE.Vector3(cx, 0.9 + f.y * 0.5, cz - 1.6) };
+    return { pos: new THREE.Vector3(cx, CAM.y + f.y * 0.5, cz + CAM.z), look: new THREE.Vector3(cx, CAM.lookY + f.y * 0.5, cz + CAM.lookZ) };
   }
 
   snapCamera(): void { const t = this.camTarget(); this.camPos.copy(t.pos); this.camLook.copy(t.look); this.applyCam(); }
@@ -2010,7 +1966,7 @@ export class World {
 
   private applyCam(): void {
     const c = this.view.camera;
-    c.fov = 34; c.updateProjectionMatrix();
+    c.fov = CAM.fov; c.updateProjectionMatrix();
     c.position.copy(this.camPos);
     c.lookAt(this.camLook);
   }

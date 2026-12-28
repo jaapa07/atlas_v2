@@ -3,6 +3,29 @@ import * as THREE from 'three';
 import { tw } from '../core/tween';
 import { game, effectiveQuality } from '../core/state';
 
+/** The light of a place: open sky above, what bounces off the ground, and the lamp (or sun) from the upper left. */
+export interface Mood { sky: string; ground: string; fill: number; sun: string; key: number; back?: string }
+const MOODS: Record<string, Mood> = {
+  // (fill + 0.66 · key) / π ≈ 1 → a lit sheet of paper shows its true colour; shadows keep about 62 % of it
+  vila: { sky: '#ffffff', ground: '#eadcc6', fill: 1.95, sun: '#fff0d6', key: 1.85, back: '#8fc4e4' },
+  bosque: { sky: '#e9f8ea', ground: '#bfd6b6', fill: 1.9, sun: '#ffeabc', key: 1.8, back: '#1f5a4c' },
+  deserto: { sky: '#fff3de', ground: '#edcfa4', fill: 1.88, sun: '#ffe4b4', key: 1.95, back: '#a9a6bd' },
+  cidade: { sky: '#f7fbff', ground: '#dfe6f2', fill: 2, sun: '#fff5e4', key: 1.8, back: '#5f9fd6' },
+  arquipelago: { sky: '#f3fdff', ground: '#cfe9e2', fill: 1.98, sun: '#fff3da', key: 1.88, back: '#58b4d8' },
+  espelhos: { sky: '#ede8ff', ground: '#cfc8ea', fill: 1.98, sun: '#fbecff', key: 1.72, back: '#4a3a78' },
+  casa: { sky: '#fff7e9', ground: '#e4cba8', fill: 1.85, sun: '#ffeccc', key: 1.85, back: '#3a2a22' },
+  // rooms lit by candles and lamps: still readable, with the flames doing the rest
+  'escuro:porao': { sky: '#efe2cc', ground: '#8f7458', fill: 1.42, sun: '#ffdcaa', key: 1.3, back: '#1d1512' },
+  'escuro:bosque': { sky: '#dcebcf', ground: '#6f7a4e', fill: 1.42, sun: '#ffe6ac', key: 1.25, back: '#14100c' },
+  'escuro:arquipelago': { sky: '#cdeef4', ground: '#5a8a96', fill: 1.5, sun: '#e6fbff', key: 1.25, back: '#0c2230' },
+  'escuro:deserto': { sky: '#f8e2bc', ground: '#a07c4c', fill: 1.45, sun: '#ffdf9e', key: 1.35, back: '#2a1a0c' },
+  'escuro:teatro': { sky: '#f3ddd2', ground: '#8f5a4c', fill: 1.42, sun: '#ffdfae', key: 1.35, back: '#1c0a0c' },
+  'escuro:ferrovia': { sky: '#d6e2f2', ground: '#7d8096', fill: 1.5, sun: '#ffe6bc', key: 1.3, back: '#10141f' },
+  'escuro:espelhos': { sky: '#e2e8ff', ground: '#969ccc', fill: 1.62, sun: '#f2ecff', key: 1.35, back: '#161a34' },
+  'escuro:arquivo': { sky: '#f5e6c8', ground: '#97794f', fill: 1.48, sun: '#ffe0a4', key: 1.38, back: '#1a120c' },
+};
+export const moodFor = (region: string, dark = false, indoors = false): Mood => dark ? MOODS[`escuro:${region}`] ?? MOODS['escuro:porao'] : indoors ? MOODS.casa : MOODS[region] ?? MOODS.vila;
+
 export class View {
   readonly renderer: THREE.WebGLRenderer;
   scene = new THREE.Scene();
@@ -32,9 +55,10 @@ export class View {
     this.renderer.shadowMap.enabled = q === 'alta';
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    // neutral: keeps the painted colours as they are and only rolls off the brightest lamps
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.05;
-    this.rt = new THREE.WebGLRenderTarget(16, 16, { colorSpace: THREE.SRGBColorSpace });
+    this.rt = new THREE.WebGLRenderTarget(16, 16, { colorSpace: THREE.SRGBColorSpace, samples: 4 });
     this.pageMat = new THREE.ShaderMaterial({
       uniforms: { map: { value: this.rt.texture }, progress: { value: 0 }, aspect: { value: 16 / 9 }, back: { value: new THREE.Color('#e9dcc0') } },
       vertexShader: /* glsl */`
@@ -102,14 +126,13 @@ export class View {
     this.pageMat.uniforms.aspect.value = w / h;
   }
 
-  /** Warm desk-lamp key light with soft shadows plus a cool fill from the "window". */
-  static light(scene: THREE.Scene, opts: { warm?: string; ambient?: number; key?: number; dark?: boolean; size?: number } = {}): THREE.DirectionalLight {
-    const hemi = new THREE.HemisphereLight(opts.dark ? '#c9b48f' : '#fff2da', opts.dark ? '#3a2a1e' : '#8a7a62', opts.ambient ?? 1.15);
-    scene.add(hemi);
-    const key = new THREE.DirectionalLight(opts.warm ?? '#ffe2b0', opts.key ?? 2.1);
-    key.position.set(-6, 14, 9);
+  /** Key light from the upper left with soft shadows, plus the light of the sky and of the ground around. */
+  static light(scene: THREE.Scene, mood: Mood, size = 18): THREE.DirectionalLight {
+    scene.add(new THREE.HemisphereLight(mood.sky, mood.ground, mood.fill));
+    const key = new THREE.DirectionalLight(mood.sun, mood.key);
+    key.position.set(-6, 11, 11);
     key.castShadow = true;
-    const s = opts.size ?? 18;
+    const s = size;
     key.shadow.camera.left = -s; key.shadow.camera.right = s; key.shadow.camera.top = s; key.shadow.camera.bottom = -s;
     key.shadow.camera.near = 1; key.shadow.camera.far = 60;
     key.shadow.mapSize.set(2048, 2048);

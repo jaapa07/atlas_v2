@@ -11,7 +11,7 @@ import '@fontsource/nunito/800.css';
 import './style.css';
 import grainUrl from '../assets/art/paper/grain_css.svg?url';
 import * as THREE from 'three';
-import { View } from './render/view';
+import { View, moodFor } from './render/view';
 import { loadManifest, paperBackdrop, part, paperSprite } from './render/paper';
 import { World, type BattleReq, type BattleResult } from './world/world';
 import { Battle } from './battle/battle';
@@ -152,7 +152,7 @@ class Game {
     const s = this.titleScene;
     s.clear();
     s.background = new THREE.Color('#24180f');
-    View.light(s, { warm: '#ffd59a', ambient: 0.8, key: 2.4, dark: true, size: 10 });
+    View.light(s, moodFor('vila'), 10);
     const lamp = new THREE.PointLight('#ffbf6a', 40, 30, 1.5);
     lamp.position.set(-3, 6, 4);
     s.add(lamp);
