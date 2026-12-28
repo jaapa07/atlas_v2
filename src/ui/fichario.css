@@ -200,7 +200,9 @@
 .menu::before { top: -19px; width: 116px; height: 40px; border: 0; background: var(--ui-fita_ouro, #e7c77a) center / 100% 100% no-repeat; }
 .menu-title { font-size: 1.35em; color: #b8322a; }
 .menu-list { min-height: 0; padding: 3px 8px 5px 3px; scrollbar-width: thin; scrollbar-color: #c9a06a transparent; } .menu:not(.larga) > .menu-desc { flex: none; }
-.menu-list { --a: 0px; --b: 0px; mask-image: linear-gradient(transparent, #000 var(--a), #000 calc(100% - var(--b)), transparent); } .menu-list.antes { --a: 30px; } .menu-list.mais { --b: 38px; } .menu-list:not(.antes, .mais) { mask-image: none; }
+.menu-list.antes { mask-image: linear-gradient(transparent, #000 30px); }
+/* a tab at the foot of a list that goes on */
+.menu-list.mais::after { content: ''; position: sticky; bottom: -7px; z-index: 2; display: block; flex: none; grid-column: 1 / -1; height: 44px; margin-top: -44px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 24'%3E%3Cpath d='M2 26V8q0-6 6-6h36q6 0 6 6v18' fill='%23f5c451' stroke='%232a2230' stroke-width='2.500'/%3E%3Cpath d='M17 9h18L26 19Z' fill='%232a2230'/%3E%3C/svg%3E") center bottom / 52px 24px no-repeat, linear-gradient(rgba(249, 239, 214, 0), #f9efd6 74%); }
 .menu-item { border: 2px solid transparent; border-radius: 8px; padding: 6px 12px; }
 .menu-item.on { background: linear-gradient(#ffeaa2, #ffd668); border-color: var(--ink); box-shadow: 0 3px 0 rgba(66, 40, 26, .4); transform: translateX(3px); }
 .menu-item > .ico { width: 1.75em; height: 1.75em; margin: -3px 0; } .mi-right .ico { width: 1.35em; height: 1.35em; }

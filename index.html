@@ -20,8 +20,27 @@
     <div id="ui"></div>
   </div>
   <div id="rotate" role="alert">
-    <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><rect x="30" y="10" width="36" height="76" rx="7" fill="#f4ecd6" stroke="#e7c77a" stroke-width="4"/><circle cx="48" cy="76" r="4" fill="#c23b2e"/></svg>
-    <div>Gire o aparelho para jogar na horizontal.</div>
+    <div class="gira">
+      <p class="gira-nome"><span lang="pt-BR">Atlas das Dobras</span><span lang="en">Atlas of Folds</span></p>
+      <svg viewBox="0 0 160 160" aria-hidden="true">
+        <defs><clipPath id="gira-vidro"><rect x="55" y="33" width="50" height="94" rx="5"/></clipPath></defs>
+        <path d="M22 96A62 62 0 0 1 80 18" fill="none" stroke="#d9a441" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 11"/><path d="M13 90L22 104L33 92Z" fill="#d9a441"/>
+        <g class="gira-fone">
+          <rect x="52" y="27" width="62" height="112" rx="12" fill="#2a1a22" opacity=".22"/>
+          <rect x="49" y="22" width="62" height="112" rx="12" fill="#3b2a33" stroke="#2a1a22" stroke-width="3"/><rect x="52" y="25" width="56" height="106" rx="9" fill="none" stroke="#7a6470" stroke-width="1.5"/>
+          <g clip-path="url(#gira-vidro)"><g transform="rotate(90 80 80)">
+            <path d="M30 50H130V110H30Z" fill="#6fc3e6"/><circle cx="116" cy="65" r="8" fill="#ffd968"/>
+            <path d="M36 70q4-8 12-5q7-8 14 0q8-1 8 6H36Z" fill="#fffaf0"/><path d="M88 62q3-6 9-4q6-5 10 1q5 0 5 4H88Z" fill="#fffaf0"/>
+            <path d="M30 92Q52 74 80 86T130 80V110H30Z" fill="#8cc06a"/>
+            <path d="M66 88V70h5v4h4v-4h5v4h4v-4h5v18Z" fill="#f6e3bb" stroke="#7a4a2a" stroke-width="1.4"/><path d="M64 70l4.500-9l4.500 9ZM82 70l4.500-9l4.500 9Z" fill="#c8402f" stroke="#7a2420" stroke-width="1.2"/><path d="M75 88v-6a2.500 2.500 0 0 1 5 0v6Z" fill="#7a4a2a"/>
+            <path d="M30 100Q60 86 92 97T130 94V110H30Z" fill="#5fa04c"/><path d="M76 91Q70 98 84 101T80 110H96Q98 104 90 99T82 91Z" fill="#eccf93"/>
+            <path d="M48 98v-8" stroke="#7a4a2a" stroke-width="3"/><circle cx="48" cy="85" r="7.500" fill="#3f8a45"/><path d="M112 97v-7" stroke="#7a4a2a" stroke-width="3"/><circle cx="112" cy="86" r="6.500" fill="#3f8a45"/>
+          </g></g>
+          <circle cx="80" cy="129" r="2" fill="#c9b7a3"/>
+        </g>
+      </svg>
+      <p><span lang="pt-BR">Gire o aparelho para jogar na horizontal.</span><span lang="en">Turn your device sideways to play.</span></p>
+    </div>
   </div>
   <script type="module" src="/src/main.ts"></script>
 </body>

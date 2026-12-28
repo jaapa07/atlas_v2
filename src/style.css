@@ -150,7 +150,7 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0 .36em; border: 2px sol
 .hud-strip.bump { animation: bump .35s; }
 @keyframes bump { 40% { transform: scale(1.18) rotate(-3deg); } }
 @keyframes lowPulse { 50% { background: #f7b2a8; } }
-.room-title { position: absolute; left: 50%; top: 18%; transform: translateX(-50%) rotate(-1deg); font-family: var(--display); font-weight: 700; font-size: 1.6em; padding: 6px 22px; background: var(--paper); border: 3px solid var(--ink); box-shadow: 4px 5px 0 var(--shadow); opacity: 0; white-space: nowrap; }
+.room-title { top: 17%; }
 .room-title.on { animation: roomIn 2.6s ease both; }
 @keyframes roomIn { 0% { opacity: 0; transform: translate(-50%, -14px) rotate(-6deg); } 15%, 75% { opacity: 1; transform: translateX(-50%) rotate(-1deg); } 100% { opacity: 0; transform: translate(-50%, -10px) rotate(-1deg); } }
 
@@ -166,9 +166,17 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0 .36em; border: 2px sol
 /* ------------------------------------------------------------------ battle */
 .battle-ui { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; }
 .battle-ui.on { opacity: 1; }
-.battle-banner { position: absolute; left: 50%; top: 12%; transform: translateX(-50%); padding: 6px 22px; background: var(--navy); color: #fbf3dc; border: 3px solid var(--ink); font-family: var(--display); font-weight: 700; font-size: 1.25em; opacity: 0; white-space: nowrap; box-shadow: 4px 5px 0 var(--shadow); }
-.battle-banner .mk-stamp { color: var(--gold); }
-.battle-banner.on { animation: bannerIn 1.2s ease both; }
+/* the calls of the fight and the names of the places run on the same ribbon as the names of the bosses */
+.battle-banner, .room-title { position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: 78vw; opacity: 0; filter: drop-shadow(2px 6px 0 rgba(20, 10, 18, .36)); }
+.battle-banner { top: 12%; }
+.faixa-corpo { position: relative; padding: 9px 30px 11px; border: 2.5px solid var(--ink); outline: 2px dashed #f7cd72; outline-offset: -8px; background: var(--grain) 0 0 / 256px 256px, linear-gradient(#cf3b30, #a2262a 62%, #8a1d26); background-blend-mode: multiply; color: #fff3d6; font: 700 1.42em/1.16 var(--display); text-align: center; text-shadow: 0 2px 0 rgba(48, 8, 18, .75); }
+.faixa-corpo .mk-stamp { color: #ffd76a; }
+.battle-banner .bt-ponta, .room-title .bt-ponta { top: 11px; bottom: -11px; left: -32px; width: 60px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 15px 50%); }
+.battle-banner .bt-ponta::after, .room-title .bt-ponta::after { clip-path: polygon(5px 2.5px, 100% 2.5px, 100% calc(100% - 2.5px), 5px calc(100% - 2.5px), 18px 50%); }
+.battle-banner .bt-ponta.dir, .room-title .bt-ponta.dir { left: auto; right: -32px; }
+.room-title .faixa-corpo { background-image: var(--grain), linear-gradient(#3a63ae, #284886 62%, #213b70); text-shadow: 0 2px 0 rgba(12, 20, 52, .75); }
+.room-title .bt-ponta::after { background: linear-gradient(90deg, #2b4d8d 40%, #142650); }
+.battle-banner.on { animation: bannerIn var(--t, 1.2s) ease both; }
 @keyframes bannerIn { 0% { opacity: 0; transform: translate(-50%, -20px) rotate(-4deg); } 15%, 80% { opacity: 1; transform: translateX(-50%) rotate(-1deg); } 100% { opacity: 0; } }
 .margin-meter { position: absolute; left: 12px; top: 50%; transform: translateY(-50%) rotate(-1deg); display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 7px 7px 6px; background: var(--paper); border: 2px solid var(--ink); box-shadow: 2px 3px 0 var(--shadow); font-family: var(--display); font-weight: 700; font-size: .84em; color: var(--ink); }
 .margin-meter::before { content: ''; position: absolute; top: -8px; left: 24%; width: 34px; height: 13px; background: rgba(231,199,122,.8); transform: rotate(-6deg); }
@@ -320,8 +328,7 @@ body.in-battle :is(.tb-x, .tb-y, .tb-run, .tb-full, .tbtns .ico), body.in-title 
 }
 
 /* M2: emblemas, loja, quadro */
-.partner-hud { position: absolute; left: 14px; bottom: 14px; display: flex; gap: 6px; align-items: center; padding: 4px 10px; background: var(--paper); border: 2px solid var(--ink); font-family: var(--display); font-weight: 700; box-shadow: 2px 3px 0 var(--shadow); }
-.partner-hud.ko { background: #ddd; color: #777; }
+.partner-hud { margin-left: 10px; padding-left: 40px; background: #fde7df; } .partner-hud .rosto { position: absolute; left: -9px; top: 50%; width: 44px; height: 44px; margin-top: -24px; } .partner-hud.ko { filter: grayscale(1); }
 
 /* opening */
 .opening-cap { position: absolute; left: 50%; bottom: 12%; transform: translate(-50%, 10px) rotate(-.6deg); max-width: min(88vw, 760px); padding: .55em 1.1em; background: var(--paper); border: 3px solid var(--ink); border-radius: 6px; box-shadow: 3px 4px 0 var(--shadow); font-family: var(--display); font-size: clamp(1.05rem, 2.6vw, 1.6rem); text-align: center; opacity: 0; transition: opacity .45s, transform .45s; pointer-events: none; }
@@ -347,9 +354,13 @@ body.in-battle :is(.tb-x, .tb-y, .tb-run, .tb-full, .tbtns .ico), body.in-title 
   .portrait { width: 64px; height: 64px; }
   .opening-cap { bottom: 6%; }
 }
-#rotate { position: fixed; inset: 0; z-index: 50; display: none; place-content: center; gap: 18px; text-align: center; background: #24180f; color: var(--paper); font-family: var(--display); font-size: 1.3em; padding: 24px; }
-#rotate svg { margin: 0 auto; animation: rotate-hint 2.4s ease-in-out infinite; }
-@keyframes rotate-hint { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
+#rotate { position: fixed; inset: 0; z-index: 50; display: none; place-items: center; padding: 26px; background: radial-gradient(circle at 50% 44%, #b0433a, #7c1a22 58%, #4d0f18); }
+.gira { position: relative; width: min(100%, 360px); padding: 34px 26px 28px; text-align: center; border-radius: 6px; background: var(--grain) 0 0 / 256px 256px #fdf5e0; background-blend-mode: multiply; box-shadow: inset 0 0 0 6px #fffaf0, inset 0 0 0 7.5px #d6b078, 4px 9px 0 rgba(20, 8, 20, .5); rotate: -1.2deg; font: 700 1.24em/1.35 var(--display); color: #6a3a22; }
+.gira::before { content: ''; position: absolute; top: -18px; left: 50%; width: 112px; height: 38px; margin-left: -56px; transform: rotate(-3deg); background: var(--ui-fita_mar, linear-gradient(#58a9b4, #3f8d99)) center / 100% 100% no-repeat; }
+.gira p { margin: 0; } .gira-nome { font-size: 1.62em; line-height: 1.1; color: #b8322a; }
+.gira svg { display: block; width: min(64vw, 230px); margin: 10px auto 12px; overflow: visible; } .gira-fone { transform-origin: 80px 80px; animation: rotate-hint 2.8s cubic-bezier(.5, 0, .3, 1.2) infinite; }
+html[lang="en"] .gira [lang="pt-BR"], html:not([lang="en"]) .gira [lang="en"] { display: none; }
+@keyframes rotate-hint { 0%, 20% { transform: rotate(0); } 50%, 100% { transform: rotate(-90deg); } }
 @media (orientation: portrait) and (pointer: coarse) { #rotate { display: grid; } }
 @media (max-height: 500px) {
   .logo { top: 4%; width: min(70vw, 640px); }
@@ -464,7 +475,7 @@ body.in-battle :is(.tb-x, .tb-y, .tb-run, .tb-full, .tbtns .ico), body.in-title 
 .cineAtlas button{position:absolute;right:3%;top:8%;background:#1a1023df;color:ivory;padding:10px 22px;border:1px solid #ffe098;border-radius:25px;font:inherit;cursor:pointer}
 @keyframes atlasOpen{from{clip-path:inset(49% 0)}to{clip-path:inset(0)}}
 @media(prefers-reduced-motion:reduce){.cineAtlas *{animation:none!important;transition:none!important}}
-@media(max-height:500px){.touch.on ~ .toasts{top:58px;right:calc(118px + env(safe-area-inset-right))}.card-paper{padding:22px 28px 14px}.card-paper.com-foto{gap:24px;padding:24px 28px 18px}.card-title{font-size:1.8em}.card-sub{margin-top:8px;line-height:1.38}.card-hint{margin-top:8px}.tut-paper{gap:16px;padding:18px 22px 10px 18px}.tut-paper p{margin:4px 0;line-height:1.34}.tut-paper .rosto{width:88px;height:88px}.tut-ok{margin-top:4px}.radial{width:clamp(380px,70vw,640px);gap:5px 7px}.rcard{height:52px;font-size:12px;gap:1px;padding:2px 4px 4px}.rcard .ico{height:21px}.radial-desc{font-size:12px;padding:3px 12px 4px}.foe-tag{font-size:10.5px;gap:0}.foe-tag .hpbar{width:70px;height:14px}.partner-hud{top:52px;bottom:auto;font-size:.82em;padding:2px 8px}.margin-meter{top:62%}.mm-bar{height:clamp(80px,30vh,170px)}}
+@media(max-height:500px){.margin-meter{top:112px;transform:rotate(-1deg)}.mm-bar{height:clamp(56px,20vh,84px)}.touch.on ~ .toasts{top:58px;right:calc(118px + env(safe-area-inset-right))}.card-paper{padding:22px 28px 14px}.card-paper.com-foto{gap:24px;padding:24px 28px 18px}.card-title{font-size:1.8em}.card-sub{margin-top:8px;line-height:1.38}.card-hint{margin-top:8px}.tut-paper{gap:16px;padding:18px 22px 10px 18px}.tut-paper p{margin:4px 0;line-height:1.34}.tut-paper .rosto{width:88px;height:88px}.tut-ok{margin-top:4px}.radial{width:clamp(380px,70vw,640px);gap:5px 7px}.rcard{height:52px;font-size:12px;gap:1px;padding:2px 4px 4px}.rcard .ico{height:21px}.radial-desc{font-size:12px;padding:3px 12px 4px}.foe-tag{font-size:10.5px;gap:0}.foe-tag .hpbar{width:70px;height:14px}.partner-hud .rosto{width:38px;height:38px;margin-top:-21px}}
 /* over the title a wide menu takes the whole screen; the languages are a button of the title alone */
 #ui:has(.menu.larga, .credits) .logo{opacity:0}
 body:has(.menu:not(.menu-title-screen), .credits) .lang-switch{display:none}

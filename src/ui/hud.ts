@@ -23,11 +23,14 @@ class Hud {
     strip('nanquim', 'nanquim', 'ink');
     strip('marcos', 'marcos', 'gold');
     strip('folhas', 'folhas', 'leaf');
-    this.room = el('div', 'room-title');
+    this.room = el('div', 'room-title', '<i class="bt-ponta"></i><i class="bt-ponta dir"></i><div class="faixa-corpo"></div>');
     ui.root.appendChild(this.root);
     ui.root.appendChild(this.room);
     this.refresh();
   }
+
+  /** The strip of the companion goes beside Tomo's during a fight. */
+  add(strip: HTMLElement): void { this.root.appendChild(strip); }
 
   show(v: boolean): void { this.root.classList.toggle('hidden', !v); }
 
@@ -57,7 +60,7 @@ class Hud {
   }
 
   setRoom(name: string): void {
-    this.room.textContent = name;
+    this.room.lastElementChild!.textContent = name;
     this.room.classList.remove('on');
     void this.room.offsetWidth;
     this.room.classList.add('on');

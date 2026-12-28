@@ -194,8 +194,8 @@ export class Battle {
       this.root.add(b.root);
       this.buddy = b;
       this.ros.root.position.copy(this.lay.rosBuddy);
-      this.buddyTag = el('div', 'partner-hud');
-      this.layer.appendChild(this.buddyTag);
+      this.buddyTag = el('div', 'hud-strip partner-hud meter red', `<span class="tape"></span><span class="rosto">${portrait(pt.def.rig).outerHTML}</span><b></b>${icon('vigor')}<span class="hud-val"></span>`);
+      hud.add(this.buddyTag);
       this.refreshBuddy();
       if (pt.hp <= 0) b.play('sleep');
     }
@@ -243,7 +243,9 @@ export class Battle {
   private refreshBuddy(): void {
     const pt = partner();
     if (!pt || !this.buddyTag) return;
-    this.buddyTag.innerHTML = `${icon('equipe')} ${pt.def.name.split(' ').pop()} ${icon('vigor')} ${pt.hp}/${pt.max}`;
+    this.buddyTag.querySelector('b')!.textContent = pt.def.name.split(' ').pop()!;
+    this.buddyTag.lastElementChild!.innerHTML = `${pt.hp}<small>/${pt.max}</small>`;
+    this.buddyTag.style.setProperty('--filled', `${Math.min(100, (100 * pt.hp) / pt.max)}%`);
     this.buddyTag.classList.toggle('ko', pt.hp <= 0);
   }
   private air(f: Foe): boolean { return (!!f.def.flying && !f.grounded) || (!!f.def.beat && f.high); }
@@ -595,7 +597,8 @@ export class Battle {
   }
 
   private async banner_(text: string, time = 1.1): Promise<void> {
-    this.banner.innerHTML = markup(text);
+    this.banner.innerHTML = `<i class="bt-ponta"></i><i class="bt-ponta dir"></i><div class="faixa-corpo">${markup(text)}</div>`;
+    this.banner.style.setProperty('--t', `${Math.max(1.2, time + 0.15)}s`);
     this.banner.classList.remove('on'); void this.banner.offsetWidth; this.banner.classList.add('on');
     await wait(time);
   }

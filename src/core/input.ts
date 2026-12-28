@@ -52,6 +52,9 @@ class Input {
     });
     window.addEventListener('keyup', (e) => this.downKeys.delete(e.code));
     window.addEventListener('blur', () => { this.downKeys.clear(); this.virt.clear(); });
+    // a finger anywhere on the screen counts, not only on the pad; a phone starts out with the names of its own buttons
+    window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') this.setDevice('touch'); }, { capture: true, passive: true });
+    if (window.matchMedia('(pointer: coarse)').matches) this.setDevice('touch');
     window.addEventListener('gamepadconnected', () => this.setDevice('gamepad'));
   }
 
