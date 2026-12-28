@@ -1,4 +1,91 @@
 {
+ "batalha/arremessos": {
+  "h": 120,
+  "parts": {
+   "borracha": {
+    "file": "batalha__arremessos.borracha.webp",
+    "h": 96.5,
+    "w": 119.5,
+    "x": 15.0,
+    "y": 26.0
+   },
+   "tachinha": {
+    "file": "batalha__arremessos.tachinha.webp",
+    "h": 103.5,
+    "w": 98.5,
+    "x": 180.0,
+    "y": 14.0
+   }
+  },
+  "w": 300
+ },
+ "batalha/marginalia": {
+  "h": 220,
+  "parts": {
+   "boneco": {
+    "file": "batalha__marginalia.boneco.webp",
+    "h": 188.5,
+    "w": 86.5,
+    "x": 48.0,
+    "y": 16.0
+   },
+   "coruja": {
+    "file": "batalha__marginalia.coruja.webp",
+    "h": 179.0,
+    "w": 114.5,
+    "x": 439.0,
+    "y": 25.5
+   },
+   "estrela": {
+    "file": "batalha__marginalia.estrela.webp",
+    "h": 171.76,
+    "w": 180.0,
+    "x": 810.35,
+    "y": 15.76
+   },
+   "gato": {
+    "file": "batalha__marginalia.gato.webp",
+    "h": 156.47,
+    "w": 185.29,
+    "x": 603.59,
+    "y": 47.53
+   },
+   "peixe": {
+    "file": "batalha__marginalia.peixe.webp",
+    "h": 88.82,
+    "w": 191.18,
+    "x": 215.76,
+    "y": 61.88
+   }
+  },
+  "w": 1000
+ },
+ "characters/prisma": {
+  "h": 200,
+  "parts": {
+   "mouth_talk": {
+    "file": "characters__prisma.mouth_talk.webp",
+    "h": 14.0,
+    "w": 56.67,
+    "x": 1.67,
+    "y": 98.0
+   }
+  },
+  "w": 240
+ },
+ "characters/rosinha": {
+  "h": 160,
+  "parts": {
+   "star": {
+    "file": "characters__rosinha.star.webp",
+    "h": 164.5,
+    "w": 164.5,
+    "x": -2.0,
+    "y": -2.0
+   }
+  },
+  "w": 160
+ },
  "enemies/agua_viva": {
   "h": 240.0,
   "parts": {
@@ -4185,5 +4272,199 @@
    }
   },
   "w": 110.0
+ },
+ "vfx/efeitos": {
+  "h": 800,
+  "parts": {
+   "brilho": {
+    "file": "vfx__efeitos.brilho.webp",
+    "h": 186.0,
+    "w": 186.0,
+    "x": 667.33,
+    "y": 243.33
+   },
+   "coracao": {
+    "file": "vfx__efeitos.coracao.webp",
+    "h": 132.0,
+    "w": 148.5,
+    "x": 686.0,
+    "y": 634.5
+   },
+   "escudo": {
+    "file": "vfx__efeitos.escudo.webp",
+    "h": 205.29,
+    "w": 190.59,
+    "x": 1355.06,
+    "y": 19.88
+   },
+   "escudo_trinca": {
+    "file": "vfx__efeitos.escudo_trinca.webp",
+    "h": 151.5,
+    "w": 132.5,
+    "x": 1384.0,
+    "y": 49.5
+   },
+   "estrela": {
+    "file": "vfx__efeitos.estrela.webp",
+    "h": 203.53,
+    "w": 191.76,
+    "x": 8.12,
+    "y": 3.41
+   },
+   "exato": {
+    "file": "vfx__efeitos.exato.webp",
+    "h": 219.5,
+    "w": 228.5,
+    "x": 686.0,
+    "y": -3.0
+   },
+   "exato_en": {
+    "file": "vfx__efeitos.exato_en.webp",
+    "h": 219.5,
+    "w": 228.5,
+    "x": 686.0,
+    "y": -3.0
+   },
+   "fumaca": {
+    "file": "vfx__efeitos.fumaca.webp",
+    "h": 89.41,
+    "w": 147.06,
+    "x": 897.76,
+    "y": 655.53
+   },
+   "gota": {
+    "file": "vfx__efeitos.gota.webp",
+    "h": 166.5,
+    "w": 102.5,
+    "x": 1299.5,
+    "y": 282.0
+   },
+   "grampo": {
+    "file": "vfx__efeitos.grampo.webp",
+    "h": 98.0,
+    "w": 141.5,
+    "x": 1099.5,
+    "y": 318.5
+   },
+   "marco": {
+    "file": "vfx__efeitos.marco.webp",
+    "h": 269.38,
+    "w": 315.62,
+    "x": 34.75,
+    "y": 503.62
+   },
+   "nota": {
+    "file": "vfx__efeitos.nota.webp",
+    "h": 129.0,
+    "w": 107.0,
+    "x": 1083.5,
+    "y": 622.0
+   },
+   "poeira": {
+    "file": "vfx__efeitos.poeira.webp",
+    "h": 123.53,
+    "w": 172.94,
+    "x": 887.76,
+    "y": 328.65
+   },
+   "pof": {
+    "file": "vfx__efeitos.pof.webp",
+    "h": 161.18,
+    "w": 341.18,
+    "x": 213.12,
+    "y": 21.94
+   },
+   "pof_en": {
+    "file": "vfx__efeitos.pof_en.webp",
+    "h": 161.18,
+    "w": 341.18,
+    "x": 213.12,
+    "y": 21.94
+   },
+   "recorte_a": {
+    "file": "vfx__efeitos.recorte_a.webp",
+    "h": 61.0,
+    "w": 64.0,
+    "x": 951.0,
+    "y": 14.5
+   },
+   "recorte_b": {
+    "file": "vfx__efeitos.recorte_b.webp",
+    "h": 60.0,
+    "w": 60.0,
+    "x": 1035.5,
+    "y": 8.0
+   },
+   "recorte_c": {
+    "file": "vfx__efeitos.recorte_c.webp",
+    "h": 54.5,
+    "w": 58.0,
+    "x": 1117.0,
+    "y": 19.5
+   },
+   "recorte_d": {
+    "file": "vfx__efeitos.recorte_d.webp",
+    "h": 57.0,
+    "w": 63.5,
+    "x": 1192.0,
+    "y": 13.5
+   },
+   "respingo": {
+    "file": "vfx__efeitos.respingo.webp",
+    "h": 184.12,
+    "w": 185.88,
+    "x": 444.59,
+    "y": 554.0
+   },
+   "traco": {
+    "file": "vfx__efeitos.traco.webp",
+    "h": 144.0,
+    "w": 647.33,
+    "x": 3.33,
+    "y": 254.67
+   }
+  },
+  "w": 1600
+ },
+ "vfx/gravura": {
+  "h": 200,
+  "parts": {
+   "alerta": {
+    "file": "vfx__gravura.alerta.webp",
+    "h": 194.71,
+    "w": 194.71,
+    "x": 2.94,
+    "y": 2.94
+   },
+   "gota": {
+    "file": "vfx__gravura.gota.webp",
+    "h": 195.88,
+    "w": 119.41,
+    "x": 40.47,
+    "y": 2.65
+   },
+   "lasca": {
+    "file": "vfx__gravura.lasca.webp",
+    "h": 175.29,
+    "w": 175.29,
+    "x": 15.65,
+    "y": 9.88
+   },
+   "pagina": {
+    "file": "vfx__gravura.pagina.webp",
+    "h": 175.29,
+    "w": 157.65,
+    "x": 21.53,
+    "y": 12.41
+   },
+   "selo": {
+    "file": "vfx__gravura.selo.webp",
+    "h": 200.5,
+    "w": 200.5,
+    "x": 0.0,
+    "y": 0.0
+   }
+  },
+  "w": 200
  }
 }

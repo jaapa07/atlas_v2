@@ -275,6 +275,7 @@ export async function renderAsset(id: string, text: string, out = OUT): Promise<
     if (!res) throw new Error(`${id}:${part.name} rendered empty`);
     entry.parts[part.name] = { file, x: res.x, y: res.y, w: res.w, h: res.h };
   }
+  for (const n of Object.keys(pecas[id]?.parts ?? {})) entry.parts[n] ??= peca(id, n, out)!; // painted parts the drawing never had
   return entry;
 }
 

@@ -2,7 +2,8 @@
 import { game,effectiveQuality } from '../core/state';
 import * as THREE from 'three';
 import { VFX } from '../data/vfx';
-import { PPU, part } from './paper';
+import { PPU, asset, part } from './paper';
+import { getLang } from '../core/i18n';
 import { sfx } from '../core/audio';
 
 interface P { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; vel: THREE.Vector3; life: number; t: number; size: number; sizeEnd: number; spin: number; gravity: number; rise: number; pop: boolean; fadeAt: number; aspect: number }
@@ -23,7 +24,8 @@ export class Vfx {
     const lite=effectiveQuality(game.options.quality)==='leve';
     const count=d.count===1?1:Math.min((lite?60:180)-this.ps.length,Math.ceil(d.count*(lite?.5:1)));
     for (let i = 0; i < count; i++) {
-      const [assetId, partName] = d.sprites[i % d.sprites.length].split(':');
+      const [assetId, name] = d.sprites[i % d.sprites.length].split(':');
+      const partName = getLang() === 'en' && asset(assetId).parts[`${name}_en`] ? `${name}_en` : name; // the ones with lettering
       const pt = part(assetId, partName);
       const mat = new THREE.MeshBasicMaterial({ map: pt.tex, transparent: true, depthWrite: false, alphaTest: 0.02 });
       const mesh = new THREE.Mesh(geoCache, mat);
