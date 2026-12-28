@@ -36,6 +36,12 @@ export async function loadManifest(onProgress?: (k: number) => void): Promise<vo
   }));
 }
 
+/** Starts loading a picture; whoever waits for it is told, even if it never comes. */
+function fetchTexture(file: string): THREE.Texture {
+  const done = (): void => { for (const f of waiting.get(file) ?? []) f(); waiting.delete(file); };
+  return loader.load(`./gen/${file}`, done, undefined, done);
+}
+
 function configure(file:string,t:THREE.Texture):THREE.Texture {
   t.colorSpace=THREE.SRGBColorSpace;
   t.anisotropy=4;
@@ -55,8 +61,15 @@ export function part(id: string, name = 'main'): PartEntry & { tex: THREE.Textur
   const a = asset(id);
   const p = a.parts[name];
   if (!p) throw new Error(`parte ausente: ${id}:${name}`);
-  return { ...p, tex: textures.get(p.file) ?? configure(p.file,loader.load(`./gen/${p.file}`)) };
+  return { ...p, tex: textures.get(p.file) ?? configure(p.file, fetchTexture(p.file)) };
 }
+/** The texture of a piece once its picture is there. */
+export function loaded(id: string, name = 'main'): Promise<THREE.Texture> {
+  const { file, tex } = part(id, name);
+  if (tex.image) return Promise.resolve(tex);
+  return new Promise((ok) => { const wait = waiting.get(file) ?? []; wait.push(() => ok(tex)); waiting.set(file, wait); });
+}
+const waiting = new Map<string, (() => void)[]>();
 export function texUrl(id: string, name = 'main'): string { return localFile(`./gen/${asset(id).parts[name].file}`); }
 
 // ------------------------------------------------------------------ materials

@@ -469,4 +469,12 @@ const turfa: ClipSet = Object.fromEntries(Object.entries(pinca).map(([k, c]) => 
   return [k, { ...c, tracks }];
 }));
 
-export const CLIPS: Record<string, ClipSet> = { humano, npc, rosinha, traca, clipe, borrao, rainha, ferrolho, voador, chao, lagarta, tatu, guilhotina, mariposa, guardiao, fennec, cuco, andorinha, pinca, turfa };
+/** Skeletons of paper: they rattle when they walk and fall to pieces when stamped. */
+const esqueleto: ClipSet = {
+  ...guardiao,
+  idle: L(1.6, { root: [[0, 0, 0, 0, 1, 1], [0.8, 0, 0, 0, 1.012, 0.985], [1.6, 0, 0, 0, 1, 1]], head: [[0, -2, 0, 0], [0.4, 0, 0, 3], [0.8, 3, 0, 1], [1.2, 0, 0, 3], [1.6, -2, 0, 0]], arm_l: [[0, 5], [0.8, -5], [1.6, 5]], arm_r: [[0, -4], [0.8, 4], [1.6, -4]] }),
+  walk: L(0.56, { root: [[0, -3, 0, 0, 1, 1], [0.14, 0, 0, -9, 0.99, 1.01], [0.28, 3, 0, 0, 1, 1], [0.42, 0, 0, -9, 0.99, 1.01], [0.56, -3, 0, 0, 1, 1]], head: [[0, 4, 0, 0], [0.14, 0, 0, -3], [0.28, -4, 0, 0], [0.42, 0, 0, -3], [0.56, 4, 0, 0]], arm_l: [[0, 22], [0.28, -22], [0.56, 22]], arm_r: [[0, -16], [0.28, 16], [0.56, -16]] }),
+  flipped: L(0.9, { root: [[0, 0, 0, 0, 1.14, 0.52], [0.45, 1, 0, 0, 1.16, 0.5], [0.9, 0, 0, 0, 1.14, 0.52]], head: [[0, 24, 62, 118, 1, 1.7], [0.45, 28, 62, 118, 1, 1.7], [0.9, 24, 62, 118, 1, 1.7]], arm_l: [[0, 74, -30, 60], [0.9, 74, -30, 60]], arm_r: [[0, -58, 34, 74], [0.9, -58, 34, 74]] }),
+};
+
+export const CLIPS: Record<string, ClipSet> = { humano, npc, rosinha, traca, clipe, borrao, rainha, ferrolho, voador, chao, lagarta, tatu, guilhotina, mariposa, guardiao, esqueleto, fennec, cuco, andorinha, pinca, turfa };

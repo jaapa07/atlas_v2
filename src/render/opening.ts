@@ -1,16 +1,18 @@
 /**
  * Opening: the Vila do Compasso folds itself up out of the page (castle, trees, houses, monument), a train runs
- * past, Tomo races in with Rosinha, and the camera pulls back over the cartographer's desk into the title.
+ * past, Tomo races in with Rosinha, and the page turns into the title.
  * Any key or tap skips it.
  */
 import * as THREE from 'three';
 import { View, moodFor } from './view';
 import { Puppet } from './puppet';
-import { paperGround, paperBackdrop, part } from './paper';
+import { paperGround } from './paper';
+import { CAM, Vista, floorThickness } from './vista';
 import { propNode, animatedParts, animateParts } from './models';
 import { ROOMS, type PropDef } from '../data/rooms';
 import { DRESSING } from '../data/dressing';
 import { tw, type EaseName } from '../core/tween';
+import { game, effectiveQuality } from '../core/state';
 import { audio, sfx } from '../core/audio';
 import { ui, el, markup } from '../ui/ui';
 
@@ -24,6 +26,8 @@ export class Opening {
   private trem: THREE.Object3D | null = null;
   private tremX = -30;
   private anim: THREE.Object3D[] = [];
+  private vista: Vista | null = null;
+  private eye = new THREE.Vector3();
   private t = 0;
 
   constructor(private view: View) {
@@ -33,6 +37,8 @@ export class Opening {
   update(dt: number): void {
     for (const p of this.puppets) p.update(dt);
     this.t += dt; animateParts(this.anim, this.t);
+    const c = this.view.camera.position;   // the lower the camera, the higher it sees: the painting goes up with it
+    this.vista?.update(dt, this.eye.set(c.x, CAM.y + 1.2 + Math.max(0, 6 - c.y) * 0.55, c.z), this.puppets[0]?.root.position ?? this.eye, this.puppets.length ? 0 : Number.NaN);
     if (this.trem && this.tremX < 34) { this.tremX += dt * 7; this.trem.position.x = this.tremX; this.trem.position.y = Math.abs(Math.sin(this.tremX * 2)) * 0.03; }
   }
 
@@ -42,19 +48,13 @@ export class Opening {
   private build(): void {
     const s = this.scene;
     const room = ROOMS.praca;
-    s.background = new THREE.Color('#cfe0e8');
-    s.fog = new THREE.Fog('#e8e0c8', 30, 70);
-    View.light(s, moodFor('vila'));
-    const desk = paperBackdrop('batalha/mesa', 80);
-    desk.rotation.x = -Math.PI / 2;
-    desk.position.set(0, -0.6, 4);
-    desk.material = new THREE.MeshStandardMaterial({ map: part('batalha/mesa').tex, roughness: 0.85 });
-    desk.receiveShadow = true;
-    s.add(desk);
-    s.add(paperGround(room.ground));
-    const bd = paperBackdrop(room.backdrop.id, room.backdrop.w);
-    bd.position.set(0, room.backdrop.y + (bd.userData.height as number) / 2, room.backdrop.z);
-    s.add(bd);
+    const mood = moodFor('vila');
+    s.background = new THREE.Color(mood.back);
+    View.light(s, mood);
+    s.add(paperGround(room.ground, floorThickness(room)));
+    // no corner pieces, and the painting goes on further than in the game: the camera starts from the side
+    this.vista = new Vista({ ...room, cam: [-14, 14] }, this.view.camera.aspect, effectiveQuality(game.options.quality) === 'leve');
+    s.add(this.vista.group);
   }
 
   private prop(p: PropDef): THREE.Group {
@@ -96,9 +96,9 @@ export class Opening {
     audio.play('titulo');
 
     // the camera starts low between the pages and rises with the pop-ups
-    const from = { p: new THREE.Vector3(-9, 1.6, 7), l: new THREE.Vector3(-3, 1.6, -3) };
-    const mid = { p: new THREE.Vector3(0, 7.4, 13.4), l: new THREE.Vector3(0, 0.9, -1.6) };
-    const end = { p: new THREE.Vector3(0, 16, 21), l: new THREE.Vector3(0, 0, -2) };
+    const from = { p: new THREE.Vector3(-5.6, 2, 8.6), l: new THREE.Vector3(-1.8, 1.9, -4) };
+    const mid = { p: new THREE.Vector3(0, 6, 13.4), l: new THREE.Vector3(0, 1.6, -1.4) };
+    const end = { p: new THREE.Vector3(0, 7, 15.2), l: new THREE.Vector3(0, 1.5, -1.2) };
     const setCam = (a: typeof from, b: typeof from, k: number): void => { cam.position.lerpVectors(a.p, b.p, k); cam.lookAt(new THREE.Vector3().lerpVectors(a.l, b.l, k)); };
     setCam(from, from, 0);
 
@@ -139,6 +139,7 @@ export class Opening {
     await view.pageTurn(() => {
       for (const p of this.puppets) p.dispose();
       this.puppets = []; this.trem = null;
+      this.vista?.dispose(); this.vista = null;
       next();
     }, this.skipped ? 0.4 : 0.85);
   }

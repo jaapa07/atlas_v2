@@ -16,7 +16,7 @@ const MOODS: Record<string, Mood> = {
   casa: { sky: '#fff7e9', ground: '#e4cba8', fill: 1.85, sun: '#ffeccc', key: 1.85, back: '#3a2a22' },
   // rooms lit by candles and lamps: still readable, with the flames doing the rest
   'escuro:porao': { sky: '#efe2cc', ground: '#8f7458', fill: 1.42, sun: '#ffdcaa', key: 1.3, back: '#1d1512' },
-  'escuro:bosque': { sky: '#dcebcf', ground: '#6f7a4e', fill: 1.42, sun: '#ffe6ac', key: 1.25, back: '#14100c' },
+  'escuro:bosque': { sky: '#e8f5de', ground: '#9aa872', fill: 1.82, sun: '#ffe9b4', key: 1.5, back: '#14100c' },
   'escuro:arquipelago': { sky: '#cdeef4', ground: '#5a8a96', fill: 1.5, sun: '#e6fbff', key: 1.25, back: '#0c2230' },
   'escuro:deserto': { sky: '#f8e2bc', ground: '#a07c4c', fill: 1.45, sun: '#ffdf9e', key: 1.35, back: '#2a1a0c' },
   'escuro:teatro': { sky: '#f3ddd2', ground: '#8f5a4c', fill: 1.42, sun: '#ffdfae', key: 1.35, back: '#1c0a0c' },

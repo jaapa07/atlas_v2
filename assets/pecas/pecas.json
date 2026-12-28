@@ -933,6 +933,226 @@
   },
   "w": 300.0
  },
+ "enemies/esqueleto_escriba": {
+  "h": 400.0,
+  "parts": {
+   "arm_l": {
+    "file": "enemies-esqueleto_escriba.arm_l.webp",
+    "h": 132.11,
+    "w": 102.11,
+    "x": 17.89,
+    "y": 180.53
+   },
+   "arm_r": {
+    "file": "enemies-esqueleto_escriba.arm_r.webp",
+    "h": 397.89,
+    "w": 116.84,
+    "x": 177.89,
+    "y": -4.21
+   },
+   "body": {
+    "file": "enemies-esqueleto_escriba.body.webp",
+    "h": 235.79,
+    "w": 141.58,
+    "x": 79.47,
+    "y": 165.79
+   },
+   "face_angry": {
+    "file": "enemies-esqueleto_escriba.face_angry.webp",
+    "h": 38.95,
+    "w": 81.05,
+    "x": 116.32,
+    "y": 98.42
+   },
+   "face_hurt": {
+    "file": "enemies-esqueleto_escriba.face_hurt.webp",
+    "h": 45.26,
+    "w": 92.11,
+    "x": 118.42,
+    "y": 89.47
+   },
+   "face_neutral": {
+    "file": "enemies-esqueleto_escriba.face_neutral.webp",
+    "h": 38.95,
+    "w": 82.11,
+    "x": 115.79,
+    "y": 98.42
+   },
+   "head": {
+    "file": "enemies-esqueleto_escriba.head.webp",
+    "h": 175.79,
+    "w": 175.26,
+    "x": 71.58,
+    "y": 10.0
+   }
+  },
+  "w": 310.0
+ },
+ "enemies/esqueleto_guarda": {
+  "h": 400.0,
+  "parts": {
+   "arm_l": {
+    "file": "enemies-esqueleto_guarda.arm_l.webp",
+    "h": 163.16,
+    "w": 115.79,
+    "x": 12.11,
+    "y": 173.68
+   },
+   "arm_r": {
+    "file": "enemies-esqueleto_guarda.arm_r.webp",
+    "h": 222.63,
+    "w": 116.84,
+    "x": 171.58,
+    "y": 75.79
+   },
+   "body": {
+    "file": "enemies-esqueleto_guarda.body.webp",
+    "h": 230.0,
+    "w": 135.79,
+    "x": 82.11,
+    "y": 169.47
+   },
+   "face_angry": {
+    "file": "enemies-esqueleto_guarda.face_angry.webp",
+    "h": 38.95,
+    "w": 81.05,
+    "x": 116.32,
+    "y": 98.42
+   },
+   "face_hurt": {
+    "file": "enemies-esqueleto_guarda.face_hurt.webp",
+    "h": 45.26,
+    "w": 92.11,
+    "x": 118.42,
+    "y": 89.47
+   },
+   "face_neutral": {
+    "file": "enemies-esqueleto_guarda.face_neutral.webp",
+    "h": 38.95,
+    "w": 82.11,
+    "x": 115.79,
+    "y": 98.42
+   },
+   "head": {
+    "file": "enemies-esqueleto_guarda.head.webp",
+    "h": 164.21,
+    "w": 166.32,
+    "x": 63.68,
+    "y": 30.53
+   }
+  },
+  "w": 310.0
+ },
+ "enemies/esqueleto_ladino": {
+  "h": 400.0,
+  "parts": {
+   "arm_l": {
+    "file": "enemies-esqueleto_ladino.arm_l.webp",
+    "h": 118.42,
+    "w": 80.0,
+    "x": 44.74,
+    "y": 177.89
+   },
+   "arm_r": {
+    "file": "enemies-esqueleto_ladino.arm_r.webp",
+    "h": 163.16,
+    "w": 106.84,
+    "x": 170.0,
+    "y": 143.68
+   },
+   "body": {
+    "file": "enemies-esqueleto_ladino.body.webp",
+    "h": 239.47,
+    "w": 188.95,
+    "x": 45.79,
+    "y": 162.11
+   },
+   "face_angry": {
+    "file": "enemies-esqueleto_ladino.face_angry.webp",
+    "h": 34.74,
+    "w": 71.58,
+    "x": 124.21,
+    "y": 109.47
+   },
+   "face_hurt": {
+    "file": "enemies-esqueleto_ladino.face_hurt.webp",
+    "h": 41.58,
+    "w": 81.58,
+    "x": 125.79,
+    "y": 101.05
+   },
+   "face_neutral": {
+    "file": "enemies-esqueleto_ladino.face_neutral.webp",
+    "h": 34.74,
+    "w": 72.11,
+    "x": 123.68,
+    "y": 109.47
+   },
+   "head": {
+    "file": "enemies-esqueleto_ladino.head.webp",
+    "h": 184.74,
+    "w": 176.84,
+    "x": 60.0,
+    "y": 5.79
+   }
+  },
+  "w": 310.0
+ },
+ "enemies/esqueleto_papiro": {
+  "h": 400.0,
+  "parts": {
+   "arm_l": {
+    "file": "enemies-esqueleto_papiro.arm_l.webp",
+    "h": 109.47,
+    "w": 63.16,
+    "x": 55.26,
+    "y": 184.74
+   },
+   "arm_r": {
+    "file": "enemies-esqueleto_papiro.arm_r.webp",
+    "h": 202.11,
+    "w": 130.53,
+    "x": 177.89,
+    "y": 137.89
+   },
+   "body": {
+    "file": "enemies-esqueleto_papiro.body.webp",
+    "h": 232.11,
+    "w": 130.0,
+    "x": 82.11,
+    "y": 167.37
+   },
+   "face_angry": {
+    "file": "enemies-esqueleto_papiro.face_angry.webp",
+    "h": 40.53,
+    "w": 86.32,
+    "x": 112.11,
+    "y": 91.58
+   },
+   "face_hurt": {
+    "file": "enemies-esqueleto_papiro.face_hurt.webp",
+    "h": 48.42,
+    "w": 98.95,
+    "x": 113.68,
+    "y": 81.58
+   },
+   "face_neutral": {
+    "file": "enemies-esqueleto_papiro.face_neutral.webp",
+    "h": 40.53,
+    "w": 87.37,
+    "x": 111.58,
+    "y": 91.58
+   },
+   "head": {
+    "file": "enemies-esqueleto_papiro.head.webp",
+    "h": 196.84,
+    "w": 183.16,
+    "x": 33.68,
+    "y": -14.74
+   }
+  },
+  "w": 310.0
+ },
  "enemies/estalactite": {
   "h": 240.0,
   "parts": {

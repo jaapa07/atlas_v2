@@ -5,10 +5,10 @@ import * as THREE from 'three';
 import { RIGS } from '../data/rigs';
 import { unlockBeast } from '../core/gallery';
 import { View } from '../render/view';
-import { Livro } from '../render/livro';
+import { Livro, inkSea } from '../render/livro';
 import { Puppet } from '../render/puppet';
 import { Vfx } from '../render/vfx';
-import { paperSprite, paperDecal, part, PPU } from '../render/paper';
+import { paperSprite, part, asset, PPU } from '../render/paper';
 import { ENEMIES, type EnemyDef, type AttackDef } from '../data/enemies';
 import { ITEMS } from '../data/items';
 import { TECHNIQUES, ATLAS_TECHNIQUES, BASIC } from '../data/techniques';
@@ -56,18 +56,26 @@ type Action =
 
 /** Enemy intent badge (next blow, damage, steals Tinta / tactic) is hidden by request. */
 const SHOW_INTENT = false;
-const TOMO_HOME = new THREE.Vector3(-3.7, 0, 0.9);
 /** From the Cidade Suspensa on, regular foes are sturdier (+30% vigor), so fights stop ending in one or two blows. */
 export function foeHp(def: { hp: number; tier?: number; boss?: boolean; miniboss?: boolean }): number {
   if (def.boss || def.miniboss || (def.tier ?? 1) < 4) return def.hp;
   return Math.ceil(def.hp * 1.3);
 }
 
-const SLOTS = [new THREE.Vector3(1.5, 0, 0.9), new THREE.Vector3(3.4, 0, 0.2), new THREE.Vector3(5.2, 0, 1.0)];
-/** Where the camera stands during a fight: low enough for the painted view to show behind the pages. */
-const STAND = { pos: new THREE.Vector3(0, 5.7, 12.2), look: new THREE.Vector3(0, 0.95, -0.2) };
+const at = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
+/** Where everybody stands: side by side on a wide screen; on an upright phone, closer together and one behind the other. */
+interface Layout { tomo: THREE.Vector3; buddy: THREE.Vector3; ros: THREE.Vector3; rosBuddy: THREE.Vector3; slots: THREE.Vector3[]; boss: THREE.Vector3[]; half: number; near: number; fov: number; pitch: number; look: THREE.Vector3 }
+const WIDE: Layout = {
+  tomo: at(-3.7, 0, 0.9), buddy: at(-5.5, 0.05, 0.3), ros: at(-5.3, 1.7, 0.2), rosBuddy: at(-6.3, 2.5, -0.6),
+  slots: [at(1.5, 0, 0.9), at(3.4, 0, 0.2), at(5.2, 0, 1.0)], boss: [at(3.2, 0, 0.3), at(0.9, 0, 1.2), at(5.6, 0, 1.2)],
+  half: 6.9, near: 1, fov: 34, pitch: 0.366, look: at(0, 0.95, -0.2),
+};
+const TALL: Layout = {
+  tomo: at(-1.45, 0, 2.2), buddy: at(-2.5, 0.05, -1.4), ros: at(-2.6, 2.1, 0.8), rosBuddy: at(-1.2, 2.3, -2.4),
+  slots: [at(1.1, 0, 2.2), at(2.3, 0, -0.2), at(0.8, 0, -2.5)], boss: [at(1.35, 0, 0.1), at(0.5, 0, 2.7), at(2.4, 0, 2.7)],
+  half: 3.45, near: 0.5, fov: 46, pitch: 0.42, look: at(0, 0.8, 0.5),
+};
 const BLOB = new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2);
-const BOSS_SLOTS = [new THREE.Vector3(3.2, 0, 0.3), new THREE.Vector3(0.9, 0, 1.2), new THREE.Vector3(5.6, 0, 1.2)];
 
 export class Battle {
   readonly scene = new THREE.Scene();
@@ -87,7 +95,8 @@ export class Battle {
   private tipsShown = new Set<string>();
   private turn = 0;
   private fled = false;
-  private camGoal = { pos: STAND.pos.clone(), look: STAND.look.clone() };
+  private lay = WIDE;
+  private camGoal = { pos: at(0, 5.7, 12.2), look: WIDE.look.clone() };
   private livro: Livro | null = null;
   private blobs = new Map<Puppet, THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>>();
   private popups: THREE.Object3D[] = [];
@@ -130,7 +139,8 @@ export class Battle {
     this.scene.add(this.root);
     this.scene.fog = null;
     this.livro?.dispose();
-    this.livro = new Livro(req.stage, { here: game.state.room, aspect: this.view.camera.aspect, lite: effectiveQuality(game.options.quality) === 'leve' });
+    this.lay = this.view.camera.aspect < 1 ? TALL : WIDE;
+    this.livro = new Livro(req.stage, { here: game.state.room, aspect: this.view.camera.aspect, near: this.lay.near, lite: effectiveQuality(game.options.quality) === 'leve' });
     this.livro.fold(1, 1);
     this.root.add(this.livro.group);
     this.scene.background = new THREE.Color(this.livro.mood.back ?? '#2b1d13');
@@ -141,12 +151,13 @@ export class Battle {
       this.scene.add(lamp);
     }
     this.popups = this.livro.pops;
+    this.tidePlane = null; this.tide = null;
     for (const o of this.popups) o.visible = false;
 
     // marginalia: drawings lying in the margins that stand up as the crowd warms up
     this.doodles = [];
     const names = ['boneco', 'peixe', 'coruja', 'gato', 'estrela'];
-    const spots: [number, number][] = [[-6.6, -2.4], [6.6, -1.6], [-6.7, 0.4], [6.6, 1.2], [-6.5, 2.6], [6.7, 3.0], [-6.8, -0.9], [6.5, -0.2]];
+    const spots: [number, number][] = this.lay === TALL ? [[-3.1, -3.9], [3.1, -3.9], [-1.9, -4.05], [1.9, -4.05], [-0.7, -4.1], [0.7, -4.1], [-3.3, -2.6], [3.3, -2.6]] : [[-6.6, -2.4], [6.6, -1.6], [-6.7, 0.4], [6.6, 1.2], [-6.5, 2.6], [6.7, 3.0], [-6.8, -0.9], [6.5, -0.2]];
     spots.forEach(([x, z], i) => {
       const g = paperSprite('batalha/marginalia', names[i % names.length]);
       g.scale.setScalar(0.62);
@@ -159,14 +170,14 @@ export class Battle {
 
     // party
     this.tomo = new Puppet('tomo');
-    this.tomo.root.position.copy(TOMO_HOME);
+    this.tomo.root.position.copy(this.lay.tomo);
     this.tomo.root.position.y = 0.05;
     this.tomo.face(1, true);
     this.tomo.root.visible = false;
     this.root.add(this.tomo.root);
     this.ros = new Puppet('rosinha');
     this.ros.root.scale.setScalar(0.62);
-    this.ros.root.position.set(-5.3, 1.7, 0.2);
+    this.ros.root.position.copy(this.lay.ros);
     this.ros.root.visible = false;
     if (flag('rosinha')) this.root.add(this.ros.root);
     this.buddy = null;
@@ -175,12 +186,12 @@ export class Battle {
     if (pt) {
       const b = new Puppet(pt.def.rig);
       for (const [lv, part] of Object.entries(pt.def.levelPart ?? {})) b.showProp(part, pt.level >= Number(lv));
-      b.root.position.set(-5.5, 0.05, 0.3);
+      b.root.position.copy(this.lay.buddy);
       b.face(1, true);
       b.root.visible = false;
       this.root.add(b.root);
       this.buddy = b;
-      this.ros.root.position.set(-6.3, 2.5, -0.6);
+      this.ros.root.position.copy(this.lay.rosBuddy);
       this.buddyTag = el('div', 'partner-hud');
       this.layer.appendChild(this.buddyTag);
       this.refreshBuddy();
@@ -198,7 +209,7 @@ export class Battle {
     const def = ENEMIES[id];
     const p = new Puppet(def.rig);
     if (def.scale && def.scale !== 1) p.root.scale.setScalar(def.scale); // variant minibosses reuse a rig at a bigger size
-    const slots = this.req.boss ? BOSS_SLOTS : SLOTS;
+    const slots = this.req.boss ? this.lay.boss : this.lay.slots;
     const home = slots[slot % slots.length].clone();
     const y = def.flying ? 0.9 : 0.05;
     p.root.position.set(home.x, y, home.z);
@@ -301,14 +312,15 @@ export class Battle {
     if (this.turn % 2 !== 0 && this.tide) return;
     const next = this.tide === 'tomo' ? 'boss' : 'tomo';
     if (!this.tidePlane) {
-      const pl = paperDecal('scenery/arquipelago/mar_nanquim', 'main', 7);
-      pl.scale.z = 0.45; this.root.add(pl); this.tidePlane = pl;
+      const pl = inkSea();
+      pl.scale.x = this.lay.half / WIDE.half; for (const o of pl.children) if ('x' in o.userData) o.scale.y *= pl.scale.x;
+      this.root.add(pl); this.tidePlane = pl;
     }
     const pl: THREE.Object3D = this.tidePlane!;
     pl.visible = true;
     sfx('respingo'); sfx('chuva');
-    const x0 = pl.position.x, x1 = next === 'tomo' ? -3.4 : 3.4;
-    await tw.run(0.6, (k) => { pl.position.set(x0 + (x1 - x0) * k, 0.12 + Math.sin(k * Math.PI) * 0.3, 0.3); });
+    const x0 = pl.position.x, x1 = (next === 'tomo' ? -3.6 : 3.6) * pl.scale.x;
+    await tw.run(0.6, (k) => { pl.position.set(x0 + (x1 - x0) * k, 0.07 + Math.sin(k * Math.PI) * 0.3, 0.1); });
     this.tide = next;
     f.open = next === 'boss' ? 99 : 0;
     if (next === 'boss') { void tw.to(f.p.root.position, { y: -0.5 }, 0.5, 'outQuad'); this.number(f, 'A maré cobriu ele: sem defesa!', 'info'); }
@@ -362,21 +374,28 @@ export class Battle {
     this.vfx.update(dt);
     this.livro?.update(dt, this.view.camera.position, this.tomo?.root.position ?? this.root.position);
     this.updateBlobs();
+    this.tidePlane?.children.forEach((o, i) => { if ('x' in o.userData) o.position.x = o.userData.x + Math.sin(tw.time * 1.4 + i * 1.9) * 0.22; });
     for(const m of this.halos.values()){
       m.rotation.z+=dt*.48;
       m.material.opacity=.52+.13*Math.cos(tw.time*4);
     }
     const c = this.view.camera;
+    if (c.fov !== this.lay.fov) { c.fov = this.lay.fov; c.updateProjectionMatrix(); }
     c.position.lerp(this.camGoal.pos, Math.min(1, dt * 3));
     if(this.zoom>0){
       this.zoom=Math.max(0,this.zoom-dt);
       if(!game.options.reduceShake)c.position.z-=Math.sin(Math.PI*this.zoom/.48)*Math.min(.25,dt*5.4);
     }
     c.lookAt(this.lookCur.lerp(this.camGoal.look, Math.min(1, dt * 3)));
-    for (const f of this.foes) {
-      if (!f.alive) { f.tag.style.display = 'none'; continue; }
-      const s = this.screen(f.p.root.position.clone().add(new THREE.Vector3(0, -0.25, 0.6)));
-      f.tag.style.display = '';
+    // name tags under the foes, never one over another
+    const placed: { x: number; y: number; w: number; h: number }[] = [], foot = this.low() ? at(0, -0.1, 0.2) : at(0, -0.25, 0.6);
+    for (const f of [...this.foes].sort((a, b) => a.p.root.position.z - b.p.root.position.z)) {
+      const on = f.alive && f.p.root.visible;
+      f.tag.style.visibility = on ? '' : 'hidden';
+      if (!on) continue;
+      const s = this.screen(f.p.root.position.clone().add(foot)), w = f.tag.offsetWidth, h = f.tag.offsetHeight;
+      for (const q of placed) if (Math.abs(q.x - s.x) < (q.w + w) / 2 + 4 && s.y < q.y + q.h && s.y + h > q.y) s.y = q.y + q.h + 3;
+      placed.push({ ...s, w, h });
       f.tag.style.left = `${s.x}px`; f.tag.style.top = `${s.y}px`;
     }
     const t = tw.time;
@@ -420,10 +439,9 @@ export class Battle {
     this.view.scene = this.scene;
     this.vfx.setScene(this.scene, this.view.camera);
     // camera starts high over the closed book
-    this.view.camera.position.set(0, 13, 6);
-    this.lookCur.set(0, 0, 0);
-    this.camGoal.pos.set(0, 12, 6.5);
-    this.camGoal.look.set(0, 0, 0);
+    this.overBook(1);
+    this.view.camera.position.copy(this.camGoal.pos);
+    this.lookCur.copy(this.camGoal.look);
     audio.play(req.music ?? 'batalha', 0.4);
     await this.openBook();
 
@@ -493,11 +511,11 @@ export class Battle {
   private async openBook(): Promise<void> {
     sfx('livro_abre');
     await wait(0.25);
+    this.overBook(0);
     await tw.run(0.75, (k) => { this.livro?.fold(1 - k, 1); }, 'inOutCubic', 'battle');
     sfx('pagina');
     await tw.run(0.45, (k) => { this.livro?.fold(0, 1 - k); }, 'outCubic', 'battle');
-    this.camGoal.pos.copy(STAND.pos);
-    this.camGoal.look.copy(STAND.look);
+    this.stand();
     // pop-ups rise
     this.popups.forEach((o, i) => {
       o.rotation.x = -Math.PI / 2; o.visible = true;
@@ -517,9 +535,26 @@ export class Battle {
     await wait(0.7);
   }
 
+  /** Camera of the fight: as far back as it takes for everybody to fit across the screen. */
+  private stand(): void {
+    const l = this.lay, d = Math.max(13.3, l.half / this.view.camera.aspect / Math.tan(THREE.MathUtils.degToRad(l.fov / 2)));
+    const y = l.look.y - (this.low() ? 0.7 : 0);
+    this.camGoal.look.set(0, y, l.look.z);
+    this.camGoal.pos.set(0, y + Math.sin(l.pitch) * d, l.look.z + Math.cos(l.pitch) * d);
+  }
+
+  /** A phone on its side: the cards of the turn cover a good part of the screen, so the scene goes up. */
+  private low(): boolean { return ui.root.clientHeight < 480; }
+
+  /** Camera high over the book; `closed` 1 centres it on the closed cover, which lies on the left side. */
+  private overBook(closed: number): void {
+    const l = this.lay, d = l === TALL ? 19 : Math.max(13, 24 / this.view.camera.aspect), x = l === TALL ? -3.8 : -2.4;
+    this.camGoal.look.set(x * closed, 0, 0);
+    this.camGoal.pos.set(x * closed, d * 0.9, d * 0.44);
+  }
+
   private async closeBook(): Promise<void> {
-    this.camGoal.pos.set(0, 12, 6.5);
-    this.camGoal.look.set(0, 0, 0);
+    this.overBook(1);
     for (const o of [this.tomo.root, this.ros.root, ...(this.buddy ? [this.buddy.root] : []), ...this.foes.map((f) => f.p.root), ...this.popups, ...this.doodles.map((d) => d.g)]) {
       void tw.run(0.3, (k) => { o.scale.y = Math.max(0.01, Math.abs(o.scale.y) * (1 - k * 0.9)); });
     }
@@ -802,7 +837,7 @@ export class Battle {
     sfx('carimbo');
     if ((f.def.spiky || f.face === 'riso') && !hasBadge('sola_grossa')) {
       await this.hurtTomo(1, 'Espinhos!');
-      await this.hop(t.root, TOMO_HOME.clone().setY(0.05), 0.5, 1.4);
+      await this.hop(t.root, this.lay.tomo.clone().setY(0.05), 0.5, 1.4);
       return;
     }
     const stomp = 1 + tomoPower().carimbo + (hasBadge('pe_de_areia') ? 1 : 0) + (hasBadge('sal_grosso') && f.flipped ? 1 : 0);
@@ -828,7 +863,7 @@ export class Battle {
       }
     }
     t.play('stamp_air');
-    await this.hop(t.root, TOMO_HOME.clone().setY(0.05), 0.5, 1.6);
+    await this.hop(t.root, this.lay.tomo.clone().setY(0.05), 0.5, 1.6);
     t.play('land', { restart: true, onEnd: () => t.play('ready') });
   }
 
@@ -975,10 +1010,10 @@ export class Battle {
     if (!target) return;
     this.tomo.play('draw');
     const r = await cmd.mira(this.above(target.p.root, 1.6));
-    const train = paperSprite('enemies/locomotiva', 'body');
-    train.scale.setScalar(0.45); this.root.add(train);
+    const train = paperSprite('plates/locomotiva'), ts = 2.7 / (asset('plates/locomotiva').h / PPU), span = this.lay.half + 2.4;
+    train.scale.set(-ts, ts, 1); this.root.add(train);
     sfx('assobio'); sfx('investida');
-    await tw.run(0.8, (k) => { train.position.set(-7 + k * 14, 0.1, target.p.root.position.z + 0.3); });
+    await tw.run(0.8, (k) => { train.position.set((k * 2 - 1) * span, 0.05 + Math.abs(Math.sin(k * 30)) * 0.05, target.p.root.position.z + 0.5); });
     train.removeFromParent();
     this.view.shake(0.3, 0.4);
     const main = r.grade === 'exato' ? 6 : r.grade === 'ok' ? 4 : 2;
@@ -994,10 +1029,10 @@ export class Battle {
     this.tomo.play('draw');
     const r = await cmd.segurar(this.above(this.tomo.root, 2.6), 'Solte a onda na hora certa!');
     const dmg = r.grade === 'exato' ? 5 : r.grade === 'ok' ? 4 : 2;
-    const wave = paperDecal('scenery/arquipelago/mar_nanquim', 'main', 4);
-    wave.scale.z = 0.5; this.root.add(wave);
+    const wave = paperSprite('plates/palco/onda'), span = this.lay.half + 1.6;
+    this.root.add(wave);
     sfx('chuva'); sfx('respingo');
-    await tw.run(0.7, (k) => { wave.position.set(-6 + k * 12, 0.2 + Math.sin(k * Math.PI) * 0.8, 0.3); });
+    await tw.run(0.7, (k) => { wave.position.set((k * 2 - 1) * span, Math.sin(k * Math.PI) * 0.25 - 0.1, 1.6); wave.scale.setScalar(0.75 + 0.35 * Math.sin(k * Math.PI)); });
     wave.removeFromParent();
     this.view.shake(0.25, 0.4);
     for (const f of this.foes.filter((x) => x.alive)) await this.damage(f, f.flipped ? dmg * 2 : dmg, r.grade, { noDef: true, noMeter: true, knock: true });
@@ -2153,7 +2188,7 @@ export class Battle {
     const np = partner()!;
     const b = new Puppet(np.def.rig);
     for (const [lv, part] of Object.entries(np.def.levelPart ?? {})) b.showProp(part, np.level >= Number(lv));
-    b.root.position.set(-5.5, 0.05, 0.3);
+    b.root.position.copy(this.lay.buddy);
     b.face(1, true);
     this.root.add(b.root);
     this.buddy = b;

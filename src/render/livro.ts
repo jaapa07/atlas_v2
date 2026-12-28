@@ -3,7 +3,7 @@
  * all around, the same painted place the rooms are set in. Battles are staged on it; the title shows it closed.
  */
 import * as THREE from 'three';
-import { asset, hasAsset, paperSprite, part, PPU } from './paper';
+import { asset, hasAsset, loaded, paperSprite, part, PPU } from './paper';
 import { Vista } from './vista';
 import { moodFor, type Mood } from './view';
 import { ROOMS, type RoomDef } from '../data/rooms';
@@ -41,6 +41,8 @@ const POPS: Record<string, readonly Pop[]> = {
   porao: [[S + 'porao/estante', -5.9, -3.6, 2.8], [S + 'porao/vela', -4.4, -3.6, 1.1], [S + 'porao/livros', 4.4, -3.8, 1.0], [S + 'porao/arquivo', 5.9, -3.6, 2.2], [S + 'porao/vela', 5.0, -3.2, 1.1]],
 };
 POPS.torre = POPS.cidade;
+
+const spreadOf = (stage: string): string => `plates/palco/${hasAsset(`plates/palco/${stage}`) ? stage : stage === 'torre' ? 'cidade' : 'vila'}`;
 
 /** The place a stage stands in: `here` when the fight starts in a room of that kind. */
 function stageRoom(stage: string, here?: string): RoomDef {
@@ -83,9 +85,11 @@ export class Livro {
   private board = new THREE.Group();
   private leaves = new THREE.Group();
   private vista: Vista | null = null;
+  private tops: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>[] = [];
+  private eye = new THREE.Vector3();
 
-  constructor(stage: string, o: { here?: string; aspect?: number; lite?: boolean; around?: boolean } = {}) {
-    const id = `plates/palco/${hasAsset(`plates/palco/${stage}`) ? stage : stage === 'torre' ? 'cidade' : 'vila'}`;
+  /** `near` < 1 brings the pop-ups towards the middle, for upright screens. */
+  constructor(stage: string, o: { here?: string; aspect?: number; lite?: boolean; around?: boolean; near?: number } = {}) {
     const { w, h } = PAGES, bw = w + 0.7, bh = h + 0.62;
     const room = stageRoom(stage, o.here);
     this.dark = !!room.dark;
@@ -105,10 +109,15 @@ export class Livro {
       bd.add(base, inside);
       const block = new THREE.Mesh(new THREE.BoxGeometry(w / 2 - 0.24, BLOCK - 0.012, h - 0.36), side);
       block.position.set(s * (w / 4 - 0.12), TOP - BLOCK / 2 - 0.008 + y, 0); block.receiveShadow = true;
-      const top = sheet(id, w / 2, h, s < 0 ? 0 : 0.5, s < 0 ? 0.5 : 1);
+      const top = sheet(spreadOf(stage), w / 2, h, s < 0 ? 0 : 0.5, s < 0 ? 0.5 : 1);
       top.position.set(s * w / 4, TOP + y, 0);
       pg.add(block, top);
+      this.tops.push(top);
     }
+    // the first leaf, on the underside of the pages that turn
+    const leaf = sheet('plates/palco/folha', w / 2 - 0.16, h - 0.24, 0.5, 0);
+    leaf.rotation.z = Math.PI; leaf.position.set(w / 4 - 0.1, -BLOCK - 0.012, 0);
+    this.leaves.add(leaf);
     // the front of the binding, on the outer face of the board that turns
     const front = sheet('plates/palco/frente', bw / 2, bh, 0.5, 0);
     front.rotation.z = Math.PI;
@@ -122,9 +131,15 @@ export class Livro {
       names.forEach((n, i) => { const p = paperSprite(pid, n); p.position.z = i * 0.006; g.add(p); });
       g.scale.setScalar(ph / (a.h / PPU));
       if (x > 0) g.scale.x *= -1;
-      g.position.set(x, TOP, z);
+      g.position.set(x * (o.near ?? 1), TOP, z);
       this.pops.push(g); this.group.add(g);
     }
+  }
+
+  /** Opens on the pages of another stage. */
+  async show(stage: string): Promise<void> {
+    const map = await loaded(spreadOf(stage));
+    for (const m of this.tops) m.material.map = map;
   }
 
   /** 0 = open, 1 = closed, for the front board and for the pages. */
@@ -135,7 +150,8 @@ export class Livro {
     this.board.position.y = TOP + 0.008 * board;
   }
 
-  update(dt: number, cam: THREE.Vector3, hero: THREE.Vector3): void { this.vista?.update(dt, cam, hero, Number.NaN); }
+  /** The painted view keeps its place while the camera looks down on the book. */
+  update(dt: number, cam: THREE.Vector3, hero: THREE.Vector3): void { this.vista?.update(dt, this.eye.set(cam.x, 0, cam.z), hero, Number.NaN); }
 
   dispose(): void {
     this.vista?.dispose();
@@ -146,6 +162,18 @@ export class Livro {
 
 /** The pictures a stage needs, to be fetched before the book opens. */
 export function stageFiles(stage: string, here?: string): { ids: string[]; room: RoomDef } {
-  const s = hasAsset(`plates/palco/${stage}`) ? stage : stage === 'torre' ? 'cidade' : 'vila';
-  return { ids: [`plates/palco/${s}`, 'plates/palco/capa', 'plates/palco/frente', ...(POPS[stage] ?? POPS.vila).map((p) => p[0])], room: stageRoom(stage, here) };
+  return { ids: [spreadOf(stage), 'plates/palco/capa', 'plates/palco/frente', 'plates/palco/folha', ...(POPS[stage] ?? POPS.vila).map((p) => p[0])], room: stageRoom(stage, here) };
+}
+
+/** Half of the stage under ink: the painted sheet and rows of small waves around whoever stands in it. */
+export function inkSea(): THREE.Group {
+  const g = new THREE.Group(), q = part('plates/palco/mare');
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 8.9).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: q.tex, transparent: true, alphaTest: 0.05, roughness: 0.7 }));
+  m.receiveShadow = true; g.add(m);
+  for (const [x, z, k] of [[0.2, -2.9, 0.8], [-0.4, -1.1, 0.92], [0.3, 1.9, 1.05], [-0.2, 3.3, 1]]) {
+    const s = paperSprite('plates/palco/fila', 'main', { back: false, shadow: false });
+    s.scale.setScalar(1.25 * k); s.position.set(x, 0.01, z);
+    s.userData.x = x; g.add(s);
+  }
+  return g;
 }

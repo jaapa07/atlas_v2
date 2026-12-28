@@ -1,13 +1,15 @@
 """Paints the open Atlas that every battle is staged on: assets/plates/palco/*.webp (run: python tools/palco.py [names]).
 
 `<stage>.webp` is a spread of pages (15 × 9.375 world units, 1600 × 1000 px): old paper with the ground of a region glued on it, torn all
-around, plus whatever grows on its rim. `capa.webp` is the binding seen from inside and `frente.webp` the front of the closed book.
+around, plus whatever grows on its rim. `capa.webp` is the binding seen from inside, `frente.webp` the front of the closed book and
+`folha.webp` its first leaf; `mare`, `fila` and `onda` are the ink that floods a stage.
 """
 import sys
 from concurrent.futures import ProcessPoolExecutor
 import pisos_lib as L
 
 import paredes as P
+import pecas as Q
 L.size(1600, 1000)
 from pisos_lib import *
 
@@ -202,7 +204,7 @@ def spread(name):
         tape(img, x, y, ang, 118, 36, c, sd)
     # the fold in the middle: the pages dive into the spine
     dx = L.xx - CX
-    mul(img, 1 - 0.50 * np.exp(-(dx / 9) ** 2) - 0.20 * np.exp(-(dx / 40) ** 2) - 0.10 * np.exp(-(np.maximum(dx, 0) / 120) ** 2) * (dx > 0))
+    mul(img, 1 - 0.36 * np.exp(-(dx / 2.6) ** 2) - 0.17 * np.exp(-(dx / 17) ** 2) - 0.07 * np.exp(-(np.maximum(dx, 0) / 110) ** 2) * (dx > 0))
     mix(img, (255, 248, 226), 0.13 * np.exp(-((dx + 74) / 44) ** 2))
     return save(name, img, a)
 
@@ -295,13 +297,143 @@ def frente(_):
     return save('frente', img, a)
 
 
+NAVY = ('#080c26', '#141f56', '#2a4390', '#5f86cf', '#c9defa')
+
+
+def folha(_):
+    """The first leaf, seen while the book opens: an old chart of the winds, in sepia."""
+    a = rr(20, 16, W - 20, H - 16, 16)
+    img = np.ones((H, W, 3), np.float32) * rgb('#efe0bb')
+    skin(img, 12, 1.1)
+    for i in range(1, 9):                                                  # meridians and parallels
+        line(img, [(60, 60 + i * 98 + 6 * np.sin(i)), (740, 60 + i * 98 - 4)], 1.6, '#c9a873', i, 0.3, shadow=0, edge=0.1)
+        line(img, [(60 + i * 76, 60), (60 + i * 76 + 3 * np.sin(i), 940)], 1.6, '#c9a873', i, 0.3, shadow=0, edge=0.1)
+    for g, w, c in ((44, 7, '#a8763c'), (58, 2.4, '#c49a58')):
+        line(img, [(g, g), (800 - g, g), (800 - g, H - g), (g, H - g), (g, g)], w, c, 3, 0.8, shadow=0.1)
+    r = np.random.default_rng(4)
+    for x, y, R in ((170, 190, 90), (640, 250, 110), (180, 800, 120), (620, 820, 84), (400, 150, 56)):      # coasts
+        q = [(x + np.cos(t) * R * k, y + np.sin(t) * R * 0.72 * k) for t, k in zip(np.linspace(0, 2 * np.pi, 15)[:-1], r.uniform(0.7, 1.15, 14))]
+        q += [q[0]]
+        shape(img, q, '#e3c58a', 5, 2.4, 0.3, 0.4)
+        line(img, q, 3, '#9a6a34', 6, 0.5, shadow=0, edge=0.1)
+    x, y = 400, 520
+    for R, w in ((236, 6), (222, 2), (176, 2), (98, 3)):
+        line(img, [(x + np.cos(t) * R, y + np.sin(t) * R) for t in np.linspace(0, 2 * np.pi, 90)], w, '#9a6a34', 4, 0.6, shadow=0.1)
+    for n, R, c1, c2, o in ((16, 176, '#d9bb82', '#b98a4e', np.pi / 16), (8, 206, '#c98a5a', '#e9cf9c', np.pi / 8), (4, 236, '#8f1f28', '#f4e2b8', 0), (4, 232, '#2f5f86', '#f4e2b8', np.pi / 4)):
+        for i in range(n):
+            t = i * 2 * np.pi / n + o - np.pi / 2
+            for s, c in ((-1, c1), (1, c2)):
+                shape(img, [(x, y), (x + np.cos(t + s * np.pi / n) * R * 0.24, y + np.sin(t + s * np.pi / n) * R * 0.24), (x + np.cos(t) * R, y + np.sin(t) * R)], c, i, 1.6, 0.25)
+    disc(img, x, y, 26, 26, '#9a6a34', 5, 3)
+    disc(img, x, y, 19, 19, '#f4e2b8', 5, 1)
+    img[:, 800:] = img[:, :800][:, ::-1]
+    d = cv2.distanceTransform((a > 0.5).astype(np.uint8), cv2.DIST_L2, 5)
+    mul(img, (1 - np.exp(-d / 60) * 0.25) * (1 - 0.3 * np.exp(-(np.abs(L.xx - CX) / 40) ** 2)))
+    return save('folha', img, a)
+
+
+def ramp(v, pal):
+    """Colours of `pal` along v in 0..1."""
+    c = np.stack([rgb(p) for p in pal])
+    u = np.clip(v, 0, 1) * (len(pal) - 1)
+    i = np.clip(u.astype(int), 0, len(pal) - 2)
+    return (c[i] + (c[i + 1] - c[i]) * (u - i)[..., None]).astype(np.float32)
+
+
+def mare(_):
+    """Half a spread under a sheet of ink, with a torn and foamy rim."""
+    w, h = 800, 960
+    src = cv2.imread(f'{ROOT}/assets/plates/kit/terra_mar.webp').astype(np.float32)[:h, 200:200 + w].mean(-1) / 255
+    img = ramp((src - 0.24) * 1.55, NAVY)
+    x, y = L.xx[:h, :w], L.yy[:h, :w]
+    dx, dy = np.maximum(46 - x, x - (w - 46)), np.maximum(46 - y, y - (h - 46))
+    d = np.where((dx > -90) & (dy > -90), np.hypot(np.maximum(dx + 90, 0), np.maximum(dy + 90, 0)) - 90, np.maximum(dx, dy)) + noise(3, 60)[:h, :w] * 20 + noise(5, 16)[:h, :w] * 6
+    foam = np.exp(-((d + 9) / 5.0) ** 2)
+    img = img * (1 - foam[..., None] * 0.85) + rgb('#dbe9ff') * foam[..., None] * 0.85
+    dark = np.exp(-((d + 1) / 4) ** 2)
+    img = img * (1 - dark[..., None] * 0.7) + rgb('#070a20') * dark[..., None] * 0.7
+    a = np.clip(0.5 - d / 1.8, 0, 1) * 0.96
+    out = np.dstack([img[..., ::-1], a * 255]).clip(0, 255).astype(np.uint8)
+    cv2.imwrite(f'{OUT}/mare.webp', out, [cv2.IMWRITE_WEBP_QUALITY, 80])
+    return 'mare', (0, 0, w, h)
+
+
+def twice(name, w, h, fn):
+    """Paints over black and over white to find what is transparent."""
+    Q.tela(w, h)
+    res = []
+    for bg in (0, 255):
+        img = np.full((h, w, 3), bg, np.float32)
+        fn(img)
+        res.append(np.clip(img, 0, 255))
+    Q.cutout(res, f'../plates/palco/{name}.webp', 1, 0)
+    Q.tela(1600, 1000)
+    return name, (0, 0, w, h)
+
+
+def arc(x, y, rx, ry, a0, a1, n=16):
+    t = np.linspace(a0, a1, n)
+    return np.stack([x + np.cos(t) * rx, y + np.sin(t) * ry], 1)
+
+
+def fila(_):
+    """A row of ink waves that sinks towards its ends."""
+    w, h = 800, 150
+    src = cv2.imread(f'{ROOT}/assets/plates/kit/banco_mar.webp', -1).astype(np.float32)[:, 300:300 + w]
+    v, al = src[..., :3].mean(-1) / 255, src[..., 3] / 255
+    img = ramp((v - 0.22) * 1.6, NAVY)
+    x = np.arange(w, dtype=np.float32)
+    e = np.clip(np.minimum(x - 3, w - 4 - x) / (w * 0.15), 0, 1)
+    sink = (1 - np.sin(e * np.pi / 2) ** 0.8) * h * 0.92
+    gx = np.repeat(x[None], h, 0)
+    gy = np.arange(h, dtype=np.float32)[:, None] - sink[None]
+    img, al = (cv2.remap(m, gx, gy.astype(np.float32), cv2.INTER_LINEAR, borderValue=0) for m in (img, al))
+    al *= np.clip((h - np.arange(h)) / 26, 0, 1)[:, None] ** 0.7
+    out = np.dstack([img[..., ::-1], al * 255]).clip(0, 255).astype(np.uint8)
+    cv2.imwrite(f'{OUT}/fila.webp', out, [cv2.IMWRITE_WEBP_QUALITY, 82])
+    return 'fila', (0, 0, w, h)
+
+
+def onda(_):
+    """The great ink wave of the Atlas technique, breaking to the right."""
+    from inimigos import spline, curve
+    C = [(6, 470), (40, 360), (110, 230), (220, 120), (350, 62), (480, 66), (580, 122), (628, 206), (622, 276), (584, 306), (590, 252), (556, 208), (498, 192), (448, 212), (424, 262), (436, 330), (490, 396), (580, 440), (690, 470)]
+
+    def go(img):
+        shape(img, spline([(180, 474), (240, 300), (330, 190), (440, 150), (560, 190), (610, 270), (560, 252), (500, 268), (480, 330), (540, 410), (640, 474)]), NAVY[3], 4, 6, 0.5)
+        shape(img, spline(C), NAVY[0], 3, 8, 0.6)
+        P0 = np.array(C, np.float32)
+        for k, c, s in ((0.93, NAVY[1], 4), (0.80, NAVY[2], 5)):
+            shape(img, spline((P0 - (330, 330)) * k + (330 - (1 - k) * 60, 330 + (1 - k) * 330)), c, s, 1.8, 0.25)
+        for i, (o, w, c) in enumerate(((26, 7, NAVY[3]), (54, 5, NAVY[3]), (84, 4, NAVY[4]), (120, 4, NAVY[3]))):      # the water climbs the wave
+            line(img, curve([(60 + o * 1.2, 450), (120 + o, 300 + o * 0.3), (226 + o * 0.8, 176 + o * 0.7), (350 + o * 0.4, 112 + o * 0.7), (470, 110 + o * 0.6), (560 - o * 0.3, 160 + o * 0.5)]), w, c, 5 + i, 1, shadow=0.15)
+        r = np.random.default_rng(5)
+        E = curve([(60, 330), (120, 214), (222, 110), (350, 52), (482, 56), (588, 116), (640, 206), (624, 292), (584, 318)], 5)
+        for j, (x, y) in enumerate(E):                                    # foam
+            R = 12 + 13 * np.sin(j / len(E) * np.pi) + r.uniform(-3, 4)
+            disc(img, x, y, R, R * 0.94, '#8fb0ea', j, 3.4, shadow=0.35)
+        for j, (x, y) in enumerate(E):
+            R = 8 + 10 * np.sin(j / len(E) * np.pi) + r.uniform(-2, 3)
+            disc(img, x - 2, y - 3, R, R * 0.92, '#f2f8ff', j, 1.6, shadow=0.15)
+        for x, y, R in ((664, 262, 9), (676, 320, 7), (650, 356, 11), (618, 352, 7), (690, 224, 6), (640, 402, 6)):
+            shape(img, spline([(x, y - R * 1.5), (x + R * 0.8, y + R * 0.2), (x, y + R), (x - R * 0.8, y + R * 0.2)]), NAVY[2], 5, 2.6)
+        for i in range(9):                                                 # small waves at its foot
+            x = 40 + i * 78
+            shape(img, np.concatenate([arc(x, 476, 46, 58, np.pi, 1.85 * np.pi), [(x + 58, 446), (x + 36, 458), (x + 44, 476)]]), NAVY[1 + i % 2], i, 3.4, 0.5)
+            line(img, arc(x, 476, 42, 54, 1.14 * np.pi, 1.82 * np.pi), 4.6, NAVY[4], i, 1, shadow=0.1)
+    return twice('onda', 720, 480, go)
+
+
 def job(n):
     cv2.setNumThreads(1)
-    return (capa if n == 'capa' else frente if n == 'frente' else spread)(n)
+    return OTHER[n](n) if n in OTHER else spread(n)
+
+
+OTHER = dict(capa=capa, frente=frente, folha=folha, mare=mare, fila=fila, onda=onda)
 
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     with ProcessPoolExecutor(4) as ex:
-        for n, b in ex.map(job, sys.argv[1:] or ['capa', 'frente', *STAGES]):
+        for n, b in ex.map(job, sys.argv[1:] or [*OTHER, *STAGES]):
             print(n, *map(int, b))

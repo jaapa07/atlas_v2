@@ -581,11 +581,47 @@ export const RIGS: Record<string, RigDef> = {
     ],
   },
 
-  // ------------------------------------------------------------ 3D paper skeletons (Pirâmide, KayKit Skeletons CC0)
-  esqueleto_papiro: { asset: 'modelo/esqueleto_papiro', anchor: [0, 0], parts: [], clips: 'humano', height: 1.7, model: { file: 'skeleton_minion', tint: '#fffaf0', weapons: [{ file: 'arma_axe', bone: 'handslotr' }] } },
-  esqueleto_guarda: { asset: 'modelo/esqueleto_guarda', anchor: [0, 0], parts: [], clips: 'humano', height: 1.95, model: { file: 'skeleton_warrior', tint: '#fbf3e6', weapons: [{ file: 'arma_blade', bone: 'handslotr' }, { file: 'arma_shield_small_a', bone: 'handslotl' }] } },
-  esqueleto_escriba: { asset: 'modelo/esqueleto_escriba', anchor: [0, 0], parts: [], clips: 'humano', height: 1.85, model: { file: 'skeleton_mage', tint: '#fffaf2', weapons: [{ file: 'arma_staff', bone: 'handslotr' }] } },
-  esqueleto_ladino: { asset: 'modelo/esqueleto_ladino', anchor: [0, 0], parts: [], clips: 'humano', height: 1.75, model: { file: 'skeleton_rogue', tint: '#f8f1e6', weapons: [{ file: 'arma_blade', bone: 'handslotr' }] } },
+  // ------------------------------------------------------------ skeletons of paper (Pirâmide)
+  esqueleto_papiro: {
+    asset: 'enemies/esqueleto_papiro', anchor: [147, 396], clips: 'esqueleto', height: 2.0, voice: 'gaspar',
+    parts: [
+      { name: 'body', pivot: [147, 384], z: 2 },
+      { name: 'arm_l', parent: 'body', pivot: [106, 196], z: 1 },
+      { name: 'head', parent: 'body', pivot: [146, 178], z: 3 },
+      ...face('head', [146, 178], 4, ['face_neutral', 'face_angry', 'face_hurt']),
+      { name: 'arm_r', parent: 'body', pivot: [190, 196], z: 5 },
+    ],
+  },
+  esqueleto_guarda: {
+    asset: 'enemies/esqueleto_guarda', anchor: [147, 396], clips: 'esqueleto', height: 2.25, voice: 'gaspar',
+    parts: [
+      { name: 'body', pivot: [147, 384], z: 2 },
+      { name: 'arm_l', parent: 'body', pivot: [102, 196], z: 1 },
+      { name: 'head', parent: 'body', pivot: [148, 182], z: 3 },
+      ...face('head', [148, 182], 4, ['face_neutral', 'face_angry', 'face_hurt']),
+      { name: 'arm_r', parent: 'body', pivot: [196, 196], z: 5 },
+    ],
+  },
+  esqueleto_escriba: {
+    asset: 'enemies/esqueleto_escriba', anchor: [147, 396], clips: 'esqueleto', height: 2.2, voice: 'gaspar',
+    parts: [
+      { name: 'body', pivot: [147, 384], z: 2 },
+      { name: 'arm_l', parent: 'body', pivot: [112, 190], z: 1 },
+      { name: 'head', parent: 'body', pivot: [148, 178], z: 3 },
+      ...face('head', [148, 178], 4, ['face_neutral', 'face_angry', 'face_hurt']),
+      { name: 'arm_r', parent: 'body', pivot: [188, 190], z: 5 },
+    ],
+  },
+  esqueleto_ladino: {
+    asset: 'enemies/esqueleto_ladino', anchor: [147, 396], clips: 'esqueleto', height: 2.05, voice: 'gaspar',
+    parts: [
+      { name: 'body', pivot: [147, 384], z: 2 },
+      { name: 'arm_l', parent: 'body', pivot: [108, 194], z: 1 },
+      { name: 'head', parent: 'body', pivot: [150, 184], z: 3 },
+      ...face('head', [150, 184], 4, ['face_neutral', 'face_angry', 'face_hurt']),
+      { name: 'arm_r', parent: 'body', pivot: [188, 194], z: 5 },
+    ],
+  },
 };
 
 // The alternate faces share the original eye line and puppet pivots.

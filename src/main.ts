@@ -10,15 +10,15 @@ import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/800.css';
 import './style.css';
 import grainUrl from '../assets/art/paper/grain_css.svg?url';
-import * as THREE from 'three';
-import { View, moodFor } from './render/view';
-import { loadManifest, paperBackdrop, part, paperSprite } from './render/paper';
+import { View } from './render/view';
+import { loadManifest } from './render/paper';
+import { Titulo } from './render/titulo';
 import { World, type BattleReq, type BattleResult } from './world/world';
 import { Battle } from './battle/battle';
 import { input } from './core/input';
 import { audio, sfx } from './core/audio';
 import { tw, wait } from './core/tween';
-import { game, newGame, readSlot, SLOTS, lastSlot } from './core/state';
+import { game, newGame, readSlot, SLOTS, lastSlot, effectiveQuality } from './core/state';
 import { ui, el, menu, card, confirm, fade, markup } from './ui/ui';
 import { hud } from './ui/hud';
 import { pauseMenu, optionsMenu, saveSlots, slotLabel, applyOptions, initTouch, display } from './ui/menus';
@@ -41,9 +41,8 @@ class Game {
   mode: Mode = 'loading';
   /** Exposed for automated playtests (read-only use). */
   readonly game = game;
-  private titleScene = new THREE.Scene();
+  private titulo: Titulo | null = null;
   private opening: Opening | null = null;
-  private titleCover: THREE.Group | null = null;
   private logo: HTMLElement;
   private last = performance.now();
   private fpsAcc = 0; private fpsN = 0; fps = 0;
@@ -149,48 +148,14 @@ class Game {
   // ------------------------------------------------------------------ title
 
   private buildTitle(): void {
-    const s = this.titleScene;
-    s.clear();
-    s.background = new THREE.Color('#24180f');
-    View.light(s, moodFor('vila'), 10);
-    const lamp = new THREE.PointLight('#ffbf6a', 40, 30, 1.5);
-    lamp.position.set(-3, 6, 4);
-    s.add(lamp);
-    const desk = paperBackdrop('batalha/mesa', 36);
-    desk.rotation.x = -Math.PI / 2;
-    desk.material = new THREE.MeshStandardMaterial({ map: part('batalha/mesa').tex, roughness: 0.8 });
-    desk.receiveShadow = true;
-    s.add(desk);
-    // the closed Atlas: cover lying on the desk, with a page edge stack under it
-    const cov = part('batalha/livro', 'cover');
-    const g = new THREE.Group();
-    const geo = new THREE.BoxGeometry(7.6, 0.5, 9.4);
-    const mats = [0, 1, 2, 3, 4, 5].map((i) => i === 2 ? new THREE.MeshStandardMaterial({ map: cov.tex, roughness: 0.7 }) : new THREE.MeshStandardMaterial({ color: i === 4 || i === 5 ? '#efe4c8' : '#e7dcc0', roughness: 1 }));
-    // crop the right half of the cover texture onto the top face
-    const tex = cov.tex.clone(); tex.needsUpdate = true; tex.repeat.set(0.5, 1); tex.offset.set(0.5, 0);
-    mats[2] = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 });
-    const book = new THREE.Mesh(geo, mats);
-    book.position.y = 0.25;
-    book.castShadow = true; book.receiveShadow = true;
-    g.add(book);
-    g.rotation.y = -0.12;
-    g.position.set(0.6, 0, -0.4);
-    s.add(g);
-    this.titleCover = g;
-    // Rosinha resting on the cover as a hint of what's inside
-    const r = paperSprite('characters/rosinha', 'star');
-    r.rotation.x = -Math.PI / 2;
-    r.scale.setScalar(0.7);
-    r.position.set(2.2, 0.53, 2.6);
-    s.add(r);
+    this.titulo?.dispose();
+    this.titulo = new Titulo(this.view, effectiveQuality(game.options.quality) === 'leve');
+    this.view.scene = this.titulo.scene;
   }
 
   async title(): Promise<void> {
     this.mode = 'title';
     this.buildTitle();
-    this.view.scene = this.titleScene;
-    this.view.camera.position.set(0, 11, 8.5);
-    this.view.camera.lookAt(0, 0, 0.6);
     hud.show(false);
     audio.play('titulo');
     ui.root.appendChild(this.logo);
@@ -292,12 +257,8 @@ class Game {
   /** The title's closed book flips open into the world. */
   private async openAtlas(room: string, spawn: [number, number], face: number): Promise<void> {
     this.logo.classList.add('out');
-    sfx('livro_abre');
-    if (this.titleCover) {
-      const c = this.view.camera;
-      const from = c.position.clone();
-      await tw.run(0.8, (k) => { c.position.lerpVectors(from, new THREE.Vector3(0.6, 4.2, 2.2), k); c.lookAt(0.6, 0, -0.2); }, 'inOutCubic', 'ui');
-    }
+    document.querySelector('.lang-switch')?.remove();
+    await this.titulo?.open(ROOMS[room].stage);
     this.logo.remove();
     await this.view.pageTurn(() => {
       this.world.load(room, spawn, face);
@@ -307,6 +268,7 @@ class Game {
       hud.refresh();
       audio.play(ROOMS[room].music);
     }, 1.1);
+    this.titulo?.dispose(); this.titulo = null;
     this.world.active = true;
     this.world.busy = true;
     try { await this.world.onEnterRoom(); } finally { this.world.busy = false; }
@@ -412,7 +374,7 @@ class Game {
 
   // ------------------------------------------------------------------ loop
 
-  private step(dt: number, t: number): void {
+  private step(dt: number): void {
     tw.update(dt);
     ui.update(dt);
     this.view.reduceShake = game.options.reduceShake;
@@ -424,9 +386,7 @@ class Game {
       }
     } else if (this.mode === 'battle') this.battle.update(dt);
     else if (this.mode === 'opening') this.opening?.update(dt);
-    else if (this.mode === 'title' && this.titleCover) {
-      this.titleCover.position.y = Math.sin(t / 1400) * 0.02;
-    }
+    else if (this.mode === 'title') this.titulo?.update(dt);
   }
 
   private frame(t: number): void {
@@ -440,7 +400,7 @@ class Game {
     const steps = TIME_SCALE;
     for (let i = 0; i < steps; i++) {
       if (i === 0) input.poll(); else input.consume();
-      this.step(dt, t);
+      this.step(dt);
     }
     this.view.render(dt);
     this.weather.draw(this.mode==="world"?this.world.room:undefined,this.view.scene,this.view.camera,t);
