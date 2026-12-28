@@ -43,8 +43,8 @@ img=sharp(await img.png().toBuffer()).trim({threshold:18})
 let {width,height}=await img.webp({quality:90}).toFile('public/gen/'+file)
 m.assets['plates/'+id]={w:width,h:height,parts:{main:{file,x:0,y:0,w:width,h:height}}}
 }}}
-// Ready-made pieces: the paintings enlarged by super-resolution (hd) and cut-outs taken from them (kit).
-for(const dir of ['hd','kit','parede']){
+// Ready-made pieces: the paintings enlarged by super-resolution (hd), cut-outs taken from them (kit), walls and the open book of the battles (palco).
+for(const dir of ['hd','kit','parede','palco']){
 const from='assets/plates/'+dir
 if(!fs.existsSync(from))continue
 for(const f of fs.readdirSync(from).sort()){

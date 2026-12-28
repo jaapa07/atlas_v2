@@ -206,7 +206,12 @@ def paste(img, m, col, seed=1, thick=3.0, shadow=0.36, edge=0.5, grain='papel', 
         return img
     p = int(thick * 5 + 6)
     box = (slice(max(0, rows[0] - p), min(m.shape[0], rows[-1] + p + 1)), slice(max(0, cols[0] - p), min(m.shape[1], cols[-1] + p + 1)))
-    m = np.clip(m[box], 0, 1).astype(np.float32)
+    return stick(img, box, m[box], col, seed, thick, shadow, edge, grain, force, tex, hue)
+
+
+def stick(img, box, m, col, seed=1, thick=3.0, shadow=0.36, edge=0.5, grain='papel', force=1.0, tex=None, hue=1.0):
+    """The same as paste for a mask that only covers a box of the picture (small pieces are cheap this way)."""
+    m = np.clip(m, 0, 1).astype(np.float32)
     sub = img[box]
     sh = np.clip(blur(shift(m, thick * 1.1, thick * 1.5), thick * 0.9), 0, 1) * (1 - m)
     sub *= 1 - (sh * shadow)[..., None] * np.array([0.92, 1, 0.9], np.float32)

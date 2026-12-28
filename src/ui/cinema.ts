@@ -20,7 +20,7 @@ export function interlude(n:number):Promise<void>{
  unlockScene(n)
  const [actor,title,first,last]=page
  return new Promise(resolve=>{
-  const box=el('div','cineAtlas',`<img class="panorama" src="${texUrl('plates/scene'+n)}"><img class="guest" src="${texUrl('plates/'+actor)}"><section><strong>${title}</strong><div>${first}</div></section><button>Pular ›</button>`)
+  const box=el('div','cineAtlas',`<img class="panorama" src="${texUrl('plates/hd/scene'+n)}"><img class="guest" src="${texUrl('plates/'+actor)}"><section><strong>${title}</strong><div>${first}</div></section><button>Pular ›</button>`)
   let time=0,second=false
   const finish=()=>{ui.pop(layer);resolve()}
   const layer:Layer={blocking:true,el:box,update(dt){

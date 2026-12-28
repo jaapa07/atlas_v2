@@ -13,14 +13,14 @@ import { EXTRA_BUILDERS } from './extras';
 
 const INK = '#2a2230';
 
+/** Painted variants of a sprite: a row of trees should not be the same tree. */
+const VARIANTS: Record<string, string[]> = { 'scenery/bosque/arvore_musgo': ['', '_b', '_c'], 'scenery/espelhos/pinheiro_gelo': ['', '_b'], 'scenery/arquipelago/coral_prop': ['', '_b'] };
+const variant = (p: PropDef): string => { const v = VARIANTS[p.sprite]; return v ? p.sprite + v[Math.abs(Math.round(p.x * 7.3 + p.z * 13.1)) % v.length] : p.sprite; };
+
 /** Sprite ids that are now drawn as 3D models. */
 export const MODEL_FOR_SPRITE: Record<string, string> = {
   'scenery/vila/arvore': 'arvore',
-  'scenery/vila/arvore_b': 'arvore_b',
   'scenery/vila/pinheiro': 'pinheiro',
-  'scenery/bosque/arvore_musgo': 'arvore_musgo',
-  'scenery/deserto/palmeira': 'palmeira',
-  'scenery/espelhos/pinheiro_gelo': 'pinheiro_gelo',
   'scenery/vila/castelo': 'castelo_colina',
   'scenery/castelo/fachada': 'castelo_fachada',
   'scenery/castelo/arco': 'arco_castelo',
@@ -975,7 +975,7 @@ export function buildModel(id: string): THREE.Group {
 export function propNode(p: PropDef, visiblePart: (name: string) => boolean = () => true): THREE.Group {
   const modelId = p.model ?? MODEL_FOR_SPRITE[p.sprite];
   let g: THREE.Group;
-  const key='plates/'+p.sprite.split('/').pop()?.replace(/^arvore_b$/, 'arvore');
+  const key='plates/'+p.sprite.split('/').pop();
   if(hasAsset(key)&&hasAsset(p.sprite)&&!p.parts&&/\/(casa_a|casa_b|papelaria|oficina|biblioteca|castelo|arvore|pinheiro|barco)$/.test(key)){
     g=new THREE.Group();
     const cut=paperSprite(key);
@@ -986,7 +986,7 @@ export function propNode(p: PropDef, visiblePart: (name: string) => boolean = ()
   else {
     g = new THREE.Group();
     (p.parts ?? ['main']).forEach((name, i) => {
-      const spr = paperSprite(p.sprite, name, { back: true });
+      const spr = paperSprite(variant(p), name, { back: true });
       spr.name = name;
       spr.position.z = i * 0.006; // later parts sit a hair in front: coplanar layers never fight
       spr.visible = visiblePart(name);

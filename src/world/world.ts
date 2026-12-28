@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { View, moodFor } from '../render/view';
 import { Puppet } from '../render/puppet';
 import { Vfx } from '../render/vfx';
-import { paperSprite, paperGround, paperBackdrop, paperDecal, asset, PPU, part } from '../render/paper';
+import { paperSprite, paperGround, paperDecal, asset, PPU, part } from '../render/paper';
 import { ROOMS, type RoomDef, type ObjDef, type PropDef, type Rect, type EnemySpawn } from '../data/rooms';
 import { ENEMIES } from '../data/enemies';
 import { SCRIPTS } from '../data/scripts';
@@ -201,15 +201,6 @@ export class World {
     this.vista?.dispose();
     this.vista = new Vista(room, this.view.camera.aspect, effectiveQuality(game.options.quality) === 'leve');
     this.roomGroup.add(this.vista.group);
-    if (!open) {
-      const bd = paperBackdrop(room.backdrop.id, room.backdrop.w);
-      bd.position.set(0, room.backdrop.y + (bd.userData.height as number) / 2, room.backdrop.z);
-      this.roomGroup.add(bd);
-      const desk = paperBackdrop('batalha/mesa', 80);
-      desk.rotation.x = -Math.PI / 2; desk.position.set(0, -0.6, 4);
-      desk.material = new THREE.MeshStandardMaterial({ map: part('batalha/mesa').tex, roughness: 0.85 });
-      this.roomGroup.add(desk);
-    }
 
     // props
     const dress = DRESSING[room.id];

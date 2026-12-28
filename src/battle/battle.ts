@@ -4,16 +4,17 @@ import {ROOMS} from '../data/rooms';
 import * as THREE from 'three';
 import { RIGS } from '../data/rigs';
 import { unlockBeast } from '../core/gallery';
-import { View, moodFor } from '../render/view';
+import { View } from '../render/view';
+import { Livro } from '../render/livro';
 import { Puppet } from '../render/puppet';
 import { Vfx } from '../render/vfx';
-import { paperSprite, paperBackdrop, paperDecal, part, asset, hasAsset, PPU } from '../render/paper';
+import { paperSprite, paperDecal, part, PPU } from '../render/paper';
 import { ENEMIES, type EnemyDef, type AttackDef } from '../data/enemies';
 import { ITEMS } from '../data/items';
 import { TECHNIQUES, ATLAS_TECHNIQUES, BASIC } from '../data/techniques';
 import { input } from '../core/input';
 import { audio, sfx } from '../core/audio';
-import { game, flag, setFlag } from '../core/state';
+import { game, flag, setFlag, effectiveQuality } from '../core/state';
 import { tw, wait, clamp } from '../core/tween';
 import { ui, el, say, menu, markup, btnLabels, type Layer, type MenuItem } from '../ui/ui';
 import { icon } from '../ui/icons';
@@ -63,6 +64,9 @@ export function foeHp(def: { hp: number; tier?: number; boss?: boolean; miniboss
 }
 
 const SLOTS = [new THREE.Vector3(1.5, 0, 0.9), new THREE.Vector3(3.4, 0, 0.2), new THREE.Vector3(5.2, 0, 1.0)];
+/** Where the camera stands during a fight: low enough for the painted view to show behind the pages. */
+const STAND = { pos: new THREE.Vector3(0, 5.7, 12.2), look: new THREE.Vector3(0, 0.95, -0.2) };
+const BLOB = new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2);
 const BOSS_SLOTS = [new THREE.Vector3(3.2, 0, 0.3), new THREE.Vector3(0.9, 0, 1.2), new THREE.Vector3(5.6, 0, 1.2)];
 
 export class Battle {
@@ -83,9 +87,9 @@ export class Battle {
   private tipsShown = new Set<string>();
   private turn = 0;
   private fled = false;
-  private camGoal = { pos: new THREE.Vector3(0, 6.6, 11.6), look: new THREE.Vector3(0, 1.0, 0) };
-  private coverR!: THREE.Group;
-  private pagesR!: THREE.Group;
+  private camGoal = { pos: STAND.pos.clone(), look: STAND.look.clone() };
+  private livro: Livro | null = null;
+  private blobs = new Map<Puppet, THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>>();
   private popups: THREE.Object3D[] = [];
   private furia = false;
   private examined = new Set<string>();
@@ -119,86 +123,25 @@ export class Battle {
   private build(req: BattleReq): void {
     for(const m of this.halos.values()){m.geometry.dispose();m.material.dispose()}
     this.halos.clear();
+    for (const m of this.blobs.values()) m.material.dispose();
+    this.blobs.clear();
     this.scene.clear();
     this.root = new THREE.Group();
     this.scene.add(this.root);
-    this.scene.background = new THREE.Color('#2b1d13');
     this.scene.fog = null;
-    View.light(this.scene, moodFor('vila'), 12);
-    const lamp = new THREE.PointLight('#ffc070', 30, 30, 1.4);
-    lamp.position.set(-4, 7, 5);
-    this.scene.add(lamp);
-
-    // desk
-    const desk = paperBackdrop('batalha/mesa', 40);
-    desk.rotation.x = -Math.PI / 2;
-    desk.position.set(0, -0.06, 0);
-    (desk.material as THREE.MeshBasicMaterial).dispose();
-    desk.material = new THREE.MeshStandardMaterial({ map: part('batalha/mesa').tex, roughness: 0.8 });
-    desk.receiveShadow = true;
-    this.root.add(desk);
-
-    // book: halves split by UV so the right half can swing open around the spine
-    const W = 15, H = W * (1500 / 2400);
-    const half = (name: 'cover' | 'pages', side: 0 | 1, y: number): THREE.Mesh => {
-      const pt = part('batalha/livro', name);
-      const a = asset('batalha/livro');
-      const geo = new THREE.PlaneGeometry(W / 2, H);
-      const uv = geo.attributes.uv as THREE.BufferAttribute;
-      // map the half of the full svg width into the cropped part texture
-      for (let i = 0; i < uv.count; i++) {
-        const u = uv.getX(i), v = uv.getY(i);
-        const xs = (side * 0.5 + u * 0.5) * a.w, ys = (1 - v) * a.h;
-        uv.setXY(i, (xs - pt.x) / pt.w, 1 - (ys - pt.y) / pt.h);
-      }
-      geo.rotateX(-Math.PI / 2);
-      geo.translate(side === 0 ? -W / 4 : W / 4, y, 0);
-      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: pt.tex, roughness: 0.9, side: THREE.DoubleSide, alphaTest: 0.3 }));
-      m.receiveShadow = true;
-      return m;
-    };
-    this.root.add(half('cover', 0, 0), half('pages', 0, 0.04));
-    this.coverR = new THREE.Group(); this.coverR.add(half('cover', 1, 0)); this.root.add(this.coverR);
-    this.pagesR = new THREE.Group(); this.pagesR.add(half('pages', 1, 0.04)); this.root.add(this.pagesR);
-    this.coverR.rotation.z = Math.PI; this.pagesR.rotation.z = Math.PI;
-
-    // pop-up scenery for the stage
-    this.popups = [];
-    const pop = (o: THREE.Object3D): void => { o.visible = false; this.popups.push(o); this.root.add(o); };
-    const POPUP: Record<string, string> = { porao: 'porao', bosque: 'bosque', raiz: 'bosque', deserto: 'deserto', piramide: 'deserto', cidade: 'cidade', torre: 'cidade', teatro: 'teatro', coxias: 'teatro', espelhos: 'espelhos', salao: 'espelhos', arquivo: 'arquivo', estantes: 'arquivo', arquipelago: 'arquipelago', gruta: 'arquipelago', ferrovia: 'ferrovia', vagao: 'ferrovia' };
-    const region=POPUP[req.stage]??'vila';
-    const plate=['vila','bosque','deserto','cidade','teatro','arquipelago','ferrovia','espelhos','arquivo'].indexOf(region);
-    const key=plate<0?'batalha/popup_porao':'plates/scene'+plate;
-    const back=paperSprite(key);
-    back.scale.setScalar(plate<0?.95:14*PPU/asset(key).w);
-    back.position.set(0, 0.05, -2.5);
-    pop(back);
-    const sides: Record<string, (readonly [string, number, number, number])[]> = {
-      arquivo: [['scenery/arquivo/estante', -5.8, -1.8, 0.6], ['scenery/arquivo/pilha_livros', 5.6, -1.6, 0.7], ['scenery/arquivo/mesa_costura', 4.4, -0.8, 0.5]],
-      estantes: [['scenery/arquivo/pilha_livros', -5.6, -1.4, 0.8], ['scenery/arquivo/estante', 5.6, -1.8, 0.55], ['scenery/arquivo/pilha_livros', 4.4, -2.0, 0.6]],
-      espelhos: [['scenery/espelhos/pinheiro_gelo', -5.8, -1.8, 0.6], ['scenery/espelhos/casa_iglu', 5.6, -1.8, 0.5], ['scenery/espelhos/prisma_pedestal', 4.4, -0.8, 0.6]],
-      salao: [['scenery/espelhos/prisma_pedestal', -5.6, -1.4, 0.7], ['scenery/espelhos/parede_gelo', 5.6, -1.8, 0.45], ['scenery/espelhos/pinheiro_gelo', 4.4, -2.0, 0.5]],
-      ferrovia: [['scenery/ferrovia/relogio_estacao', -5.8, -1.8, 0.6], ['scenery/ferrovia/cristal', 5.6, -1.6, 0.8], ['scenery/ferrovia/mala', 4.4, -0.8, 0.6]],
-      vagao: [['scenery/ferrovia/mala', -5.6, -1.4, 0.8], ['scenery/ferrovia/banco_estacao', 5.6, -1.8, 0.6], ['scenery/ferrovia/cristal', 4.4, -2.0, 0.6]],
-      arquipelago: [['scenery/arquipelago/coral_prop', -5.8, -1.6, 0.8], ['scenery/arquipelago/palafita', 5.6, -1.8, 0.55], ['scenery/arquipelago/poste_cais', 4.4, -0.8, 0.7]],
-      gruta: [['scenery/arquipelago/rocha_tinta', -5.6, -1.6, 0.8], ['scenery/arquipelago/coral_prop', 5.6, -1.6, 0.7], ['scenery/arquipelago/rocha_tinta', 4.4, -2.0, 0.6]],
-      teatro: [['scenery/teatro/refletor', -5.8, -1.8, 0.8], ['scenery/teatro/lua_cenario', 5.6, -1.8, 0.6], ['scenery/teatro/caixa_ponto', 4.4, -0.8, 0.6]],
-      coxias: [['scenery/teatro/cortina_prop', -5.8, -1.8, 0.7], ['scenery/teatro/arara', 5.6, -1.6, 0.6], ['scenery/teatro/refletor', 4.4, -2.0, 0.7]],
-      cidade: [['scenery/cidade/pipa', -5.8, -1.8, 0.7], ['scenery/cidade/nuvem_prop', 5.4, -1.6, 0.8], ['scenery/cidade/pipa', 4.6, -2.0, 0.6]],
-      deserto: [['scenery/deserto/palmeira', -5.8, -1.8, 0.6], ['scenery/deserto/coluna', 5.6, -1.6, 0.6], ['scenery/deserto/relogio_sol', 4.4, -0.8, 0.6]],
-      porao: [['scenery/porao/vela', -5.4, -1.4, 0.9], ['scenery/porao/livros', 5.5, -1.6, 0.8], ['scenery/porao/vela', 4.6, -2.0, 0.8]],
-      vila: [['scenery/vila/arvore', -5.6, -1.6, 0.75], ['scenery/vila/poste', 5.9, -1.6, 0.8], ['scenery/vila/arbusto', 4.6, -1.0, 0.8]],
-      bosque: [['scenery/bosque/arvore_musgo', -5.8, -1.8, 0.6], ['scenery/bosque/samambaia', 5.4, -1.2, 0.9], ['scenery/bosque/toco', 4.4, -2.0, 0.7]],
-      raiz: [['scenery/bosque/samambaia', -5.4, -1.4, 0.9], ['scenery/bosque/pedra_musgo', 5.5, -1.6, 0.8], ['scenery/bosque/toco', 4.6, -2.0, 0.7]],
-    };
-    const side = sides[req.stage] ?? sides.vila;
-    for (const [id, x, z, s] of side) {
-      // multi-part pieces (the sundial has base/stuck/moving) are assembled from their parts
-      const parts = hasAsset(id, 'main') ? ['main'] : Object.keys(asset(id).parts).filter((n) => n !== 'stuck');
-      const g = new THREE.Group();
-      parts.forEach((n, i) => { const sp = paperSprite(id, n); sp.position.z = i * 0.006; g.add(sp); });
-      g.scale.setScalar(s); g.position.set(x, 0.05, z); pop(g);
+    this.livro?.dispose();
+    this.livro = new Livro(req.stage, { here: game.state.room, aspect: this.view.camera.aspect, lite: effectiveQuality(game.options.quality) === 'leve' });
+    this.livro.fold(1, 1);
+    this.root.add(this.livro.group);
+    this.scene.background = new THREE.Color(this.livro.mood.back ?? '#2b1d13');
+    View.light(this.scene, this.livro.mood, 12);
+    if (this.livro.dark) {                                                 // a warm lamp over the pages of the closed places
+      const lamp = new THREE.PointLight('#ffc98a', 26, 30, 1.4);
+      lamp.position.set(-3, 6.5, 5);
+      this.scene.add(lamp);
     }
+    this.popups = this.livro.pops;
+    for (const o of this.popups) o.visible = false;
 
     // marginalia: drawings lying in the margins that stand up as the crowd warms up
     this.doodles = [];
@@ -417,6 +360,8 @@ export class Battle {
     this.buddy?.update(dt);
     for (const f of this.foes) f.p.update(dt);
     this.vfx.update(dt);
+    this.livro?.update(dt, this.view.camera.position, this.tomo?.root.position ?? this.root.position);
+    this.updateBlobs();
     for(const m of this.halos.values()){
       m.rotation.z+=dt*.48;
       m.material.opacity=.52+.13*Math.cos(tw.time*4);
@@ -440,6 +385,24 @@ export class Battle {
     this.meterEl.classList.toggle('full', this.meter >= 100);
   }
   private lookCur = new THREE.Vector3(0, 1, 0);
+
+  /** Soft round shadows under everybody: they keep the cut-outs on the page, on phones too. */
+  private updateBlobs(): void {
+    const all = [this.tomo, this.ros, this.buddy, ...this.foes.map((f) => f.p)].filter((p): p is Puppet => !!p);
+    for (const p of all) {
+      let m = this.blobs.get(p);
+      if (!m) {
+        m = new THREE.Mesh(BLOB, new THREE.MeshBasicMaterial({ color: 0x2a1630, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+        this.blobs.set(p, m); this.root.add(m);
+      }
+      const r = p.root, up = Math.max(0, r.position.y - 0.05), k = Math.min(1.6, 0.3 + p.rig.height * 0.17) * Math.abs(r.scale.y) / (1 + up * 0.25);
+      m.visible = r.visible && r.parent === this.root && r.scale.y > 0.2;
+      m.position.set(r.position.x, 0.052, r.position.z + 0.04);
+      m.scale.set(k, 1, k * 0.5);
+      m.material.opacity = 0.34 / (1 + up * 0.7);
+    }
+    for (const [p, m] of this.blobs) if (!all.includes(p)) m.visible = false;
+  }
 
   // ================================================================== flow
 
@@ -530,11 +493,11 @@ export class Battle {
   private async openBook(): Promise<void> {
     sfx('livro_abre');
     await wait(0.25);
-    await tw.run(0.75, (k) => { this.coverR.rotation.z = Math.PI * (1 - k); }, 'inOutCubic', 'battle');
+    await tw.run(0.75, (k) => { this.livro?.fold(1 - k, 1); }, 'inOutCubic', 'battle');
     sfx('pagina');
-    await tw.run(0.45, (k) => { this.pagesR.rotation.z = Math.PI * (1 - k); }, 'outCubic', 'battle');
-    this.camGoal.pos.set(0, 6.6, 11.6);
-    this.camGoal.look.set(0, 1.0, 0);
+    await tw.run(0.45, (k) => { this.livro?.fold(0, 1 - k); }, 'outCubic', 'battle');
+    this.camGoal.pos.copy(STAND.pos);
+    this.camGoal.look.copy(STAND.look);
     // pop-ups rise
     this.popups.forEach((o, i) => {
       o.rotation.x = -Math.PI / 2; o.visible = true;
@@ -562,7 +525,7 @@ export class Battle {
     }
     await wait(0.3);
     sfx('livro_fecha');
-    await tw.run(0.55, (k) => { this.pagesR.rotation.z = Math.PI * k; this.coverR.rotation.z = Math.PI * k; }, 'inCubic', 'battle');
+    await tw.run(0.55, (k) => { this.livro?.fold(k, k); }, 'inCubic', 'battle');
   }
 
   private showDoodles(n: number): void {

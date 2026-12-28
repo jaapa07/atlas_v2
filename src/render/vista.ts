@@ -55,12 +55,29 @@ const ROOM: Record<string, Partial<Look> & { region?: string; pan?: number }> = 
   cais: { terrain: 'terra_mar', bank: undefined, sea: true, base: 0.62, pan: -0.16, thick: 0.34, drift: [{ id: 'veleiro_1', n: 2, w: [1.5, 1.9], y: [0.45, 0.45], speed: 0.14, bob: 0.05 }, { id: 'veleiro_2', n: 1, w: [1.1, 1.1], y: [0.5, 0.5], speed: -0.1, bob: 0.05 }, ...CLOUDS], front: [] },
   serra_1: { region: 'espelhos', pan: 0.02 }, serra_2: { region: 'espelhos', pan: -0.1 }, serra_3: { region: 'espelhos', pan: 0.12 },
 };
+/** Closed rooms: the wall behind the floor, what shows through its openings, or a painting that is the room itself. */
+interface Inside { wall?: string; paint?: number; base?: number; zoom?: number; pan?: number; ride?: number; tint?: string; water?: boolean }
+const INSIDE: Record<string, (id: string) => Inside | null> = {
+  'porao/parede': (id) => ({ wall: /azul/.test(id) ? 'azul' : /ouro/.test(id) ? 'ouro' : 'porao' }),
+  'bosque/parede_raiz': () => ({ wall: 'raiz' }),
+  'arquipelago/parede_gruta': () => ({ wall: 'gruta', paint: 5, base: 0.6, zoom: 0.9, water: true }),
+  'deserto/parede_piramide': () => ({ wall: 'piramide' }),
+  'espelhos/parede_salao': (id) => id === 'caverna' ? { wall: 'caverna', paint: 7, base: 0.62, zoom: 0.8 } : { wall: 'espelhos' },
+  'ferrovia/fundo_estacao': () => ({ wall: 'estacao', paint: 6, base: 0.62, zoom: 0.8 }),
+  'ferrovia/fundo_tunel': () => ({ wall: 'tunel' }),
+  'ferrovia/fundo_vagao': () => ({ wall: 'vagao', paint: 6, base: 0.44, zoom: 0.9, ride: 1.5 }),
+  'teatro/fundo_teatro': (id) => /palco|plateia|urdimento|giratorio/.test(id) ? { paint: 4, base: 0.8, zoom: 1.02, pan: 0 } : { wall: 'bastidores' },
+  'arquivo/fundo_arquivo': (id) => /trono|saguao|torre|portal|cela/.test(id) ? { paint: 8, base: 0.8, zoom: 1.06 } : { wall: 'estantes' },
+};
+const insideOf = (room: RoomDef): Inside | null => INSIDE[room.backdrop.id.replace('scenery/', '')]?.(room.id) ?? null;
+const WALL = 105;        // pixels of a wall per world unit
+
 const lookOf = (room: RoomDef): (Partial<Look> & Pick<Look, 'paint' | 'base'> & { pan?: number }) | null => {
   const over = ROOM[room.id] ?? {}, look = REGION[over.region ?? room.region];
   return look && /ceu/.test(room.backdrop.id) ? { ...look, ...over } : null;
 };
 /** How thick the sheet of a room's floor is: a single sheet over the land, a real slab over water or clouds. */
-export const floorThickness = (room: RoomDef): number => lookOf(room)?.thick ?? 0.07;
+export const floorThickness = (room: RoomDef): number => lookOf(room)?.thick ?? (insideOf(room)?.water ? 0.34 : 0.07);
 
 function rng(seed: string): () => number {
   let h = 2166136261;
@@ -92,6 +109,7 @@ export class Vista {
     this.group.add(this.shade);
     const look = lookOf(room);
     if (look) { this.outdoors(look, look.pan); if (look.grow) this.plants(look.grow, look.every ?? 6); }
+    else this.indoors(insideOf(room));
   }
 
   private add(m: THREE.Mesh, x: number, y: number, z: number, fx: number, fy: number, more: Partial<Layer> = {}): Layer {
@@ -101,20 +119,44 @@ export class Vista {
     return l;
   }
 
+  /** The painting: about one of its pixels per pixel of a Full HD screen, mirrored where the view goes past its sides. */
+  private view(n: number, base: number, zoom: number, pan: number, ride = 0, tint = '#ffffff'): void {
+    const r = rng(this.room.id), [c0, c1] = this.room.cam, wide = Math.max(1, this.aspect / (16 / 9));
+    const p = part(`plates/hd/scene${n}`), full = 2 * (CAM.z - FAR) * TAN * (16 / 9);
+    p.tex.wrapS = THREE.MirroredRepeatWrapping;
+    const w = full * zoom * (1 + r() * 0.1) * Math.sqrt(wide), h = w * p.h / p.w, span = ride ? 2 * w : 0;
+    const W = full * wide + (c1 - c0 + 4.8) * 0.2 + 3 + span;
+    const far = new THREE.Mesh(strip(W, h, w, 0.5 - W / w / 2 + pan), paint(p.tex, { color: tint }));
+    far.renderOrder = -10;
+    this.add(far, 0, -0.35 + h * (base - 0.5), FAR, 0.8, 0.6, ride ? { roll: -ride, span } : {});
+  }
+
+  private indoors(look: Inside | null): void {
+    const room = this.room, tall = room.platforms?.length ? 1.3 : 1;
+    // the floor carries on in the dark past its edges (over water in the sea caves)
+    const own = !look?.water, id = own ? room.ground : 'plates/kit/terra_mar', q = part(id), a = asset(id);
+    q.tex.wrapS = q.tex.wrapT = THREE.MirroredRepeatWrapping;
+    const tw = own ? a.w / PPU : a.w / 77, th = own ? a.h / PPU : a.h / 77, g = new THREE.PlaneGeometry(78, 15), uv = g.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 + (uv.getX(i) - 0.5) * 78 / tw, 1 - (1 - uv.getY(i)) * 15 / th);
+    const land = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: q.tex, color: own ? '#b2adb0' : '#8fb4be' }));
+    land.rotation.x = -Math.PI / 2; land.receiveShadow = true;
+    this.add(land, 0, own ? -0.075 : -0.34, BACK + 7.5, 0, 0);
+    if (!look) return;
+    if (look.paint !== undefined) this.view(look.paint, look.base ?? 0.6, look.zoom ?? 1, look.pan ?? (rng(room.id)() - 0.5) * 0.3, look.ride, look.tint);
+    if (look.wall) {
+      const p = part(`plates/parede/${look.wall}`), w = p.w / WALL * tall, h = p.h / WALL * tall;
+      p.tex.wrapS = THREE.MirroredRepeatWrapping;
+      // the wall has its own painted lamps; the candles of the room still warm it
+      const m = new THREE.Mesh(strip(60, h, w, 0.5 - 60 / w / 2 + (rng(room.id)() < 0.5 ? 0 : 1)), new THREE.MeshLambertMaterial({ map: p.tex, color: '#8f8a86', emissive: '#ffffff', emissiveMap: p.tex, emissiveIntensity: 0.62, transparent: look.paint !== undefined, fog: false }));
+      m.renderOrder = -9;
+      this.add(m, 0, h / 2 - (look.water ? 0.42 : 0.09), BACK - 0.03, 0, 0);
+    }
+  }
+
   private outdoors(look: Look, pan?: number): void {
     const r = rng(this.room.id), [c0, c1] = this.room.cam;
-    const wide = Math.max(1, this.aspect / (16 / 9));
-    // --- the painting: about one of its pixels per pixel of a Full HD screen, mirrored where the view goes past its sides
-    const p = part(`plates/hd/scene${look.paint}`);
-    p.tex.wrapS = THREE.MirroredRepeatWrapping;
-    const dist = CAM.z - FAR, view = 2 * dist * TAN * (16 / 9);
-    const w = view * (look.zoom ?? 1) * (1 + r() * 0.12) * Math.sqrt(wide), h = w * p.h / p.w;
-    const W = view * wide + (c1 - c0 + 4.8) * 0.2 + 3;
-    const side = pan ?? (r() - 0.5) * (look.zoom! > 0.9 ? 0.05 : 0.14);
-    const far = new THREE.Mesh(strip(W, h, w, 0.5 - W / w / 2 + side), paint(p.tex));
-    far.renderOrder = -10;
-    this.add(far, 0, -0.35 + h * (look.base - 0.5), FAR, 0.8, 0.6);
-
+    this.view(look.paint, look.base, look.zoom ?? 1, pan ?? (r() - 0.5) * (look.zoom! > 0.9 ? 0.05 : 0.14));
+    const wide = Math.max(1, this.aspect / (16 / 9)), view = 2 * (CAM.z - FAR) * TAN * (16 / 9);
     // --- the land around the floor
     if (look.terrain) {
       const t = part(`plates/kit/${look.terrain}`);
@@ -194,7 +236,7 @@ export class Vista {
         l.x += l.speed * dt;
         if (l.x > l.span / 2) l.x -= l.span; else if (l.x < -l.span / 2) l.x += l.span;
       }
-      const roll = l.roll && l.span ? (this.time * l.roll) % l.span : 0;
+      const roll = l.roll && l.span ? (((this.time * l.roll) % l.span) + l.span) % l.span - l.span / 2 : 0;
       l.m.position.x = l.x + cam.x * l.fx + roll;
       l.m.position.y = l.y + up * l.fy + (l.bob ? Math.sin(ts * 0.9 + l.ph) * l.bob : 0);
     }

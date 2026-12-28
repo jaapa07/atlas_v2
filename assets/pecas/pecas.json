@@ -1,0 +1,3256 @@
+{
+ "enemies/agua_viva": {
+  "h": 240.0,
+  "parts": {
+   "body": {
+    "file": "enemies-agua_viva.body.webp",
+    "h": 239.0,
+    "w": 168.5,
+    "x": 16.0,
+    "y": -2.0
+   },
+   "face_hurt": {
+    "file": "enemies-agua_viva.face_hurt.webp",
+    "h": 57.5,
+    "w": 87.5,
+    "x": 63.5,
+    "y": 49.5
+   },
+   "face_neutral": {
+    "file": "enemies-agua_viva.face_neutral.webp",
+    "h": 44.5,
+    "w": 78.5,
+    "x": 61.0,
+    "y": 58.0
+   }
+  },
+  "w": 200.0
+ },
+ "enemies/agulha": {
+  "h": 200.0,
+  "parts": {
+   "body": {
+    "file": "enemies-agulha.body.webp",
+    "h": 43.04,
+    "w": 170.0,
+    "x": 4.35,
+    "y": 83.91
+   },
+   "face_hurt": {
+    "file": "enemies-agulha.face_hurt.webp",
+    "h": 34.78,
+    "w": 62.17,
+    "x": 92.17,
+    "y": 78.26
+   },
+   "face_neutral": {
+    "file": "enemies-agulha.face_neutral.webp",
+    "h": 34.35,
+    "w": 54.78,
+    "x": 90.43,
+    "y": 80.43
+   },
+   "wing_back": {
+    "file": "enemies-agulha.wing_back.webp",
+    "h": 84.78,
+    "w": 76.09,
+    "x": 144.35,
+    "y": 21.3
+   },
+   "wing_front": {
+    "file": "enemies-agulha.wing_front.webp",
+    "h": 93.91,
+    "w": 66.96,
+    "x": 151.3,
+    "y": 97.39
+   }
+  },
+  "w": 220.0
+ },
+ "enemies/ampulheta": {
+  "h": 220.0,
+  "parts": {
+   "body": {
+    "file": "enemies-ampulheta.body.webp",
+    "h": 202.38,
+    "w": 124.29,
+    "x": 18.1,
+    "y": 10.0
+   },
+   "face_hurt": {
+    "file": "enemies-ampulheta.face_hurt.webp",
+    "h": 50.95,
+    "w": 60.95,
+    "x": 55.24,
+    "y": 44.29
+   },
+   "face_neutral": {
+    "file": "enemies-ampulheta.face_neutral.webp",
+    "h": 41.9,
+    "w": 53.81,
+    "x": 53.33,
+    "y": 50.95
+   }
+  },
+  "w": 160.0
+ },
+ "enemies/balao": {
+  "h": 240.0,
+  "parts": {
+   "body": {
+    "file": "enemies-balao.body.webp",
+    "h": 237.0,
+    "w": 159.0,
+    "x": 6.0,
+    "y": 5.0
+   },
+   "face_hurt": {
+    "file": "enemies-balao.face_hurt.webp",
+    "h": 69.0,
+    "w": 85.5,
+    "x": 49.5,
+    "y": 71.5
+   },
+   "face_neutral": {
+    "file": "enemies-balao.face_neutral.webp",
+    "h": 57.0,
+    "w": 76.5,
+    "x": 47.0,
+    "y": 80.0
+   }
+  },
+  "w": 170.0
+ },
+ "enemies/bilhete": {
+  "h": 200.0,
+  "parts": {
+   "body": {
+    "file": "enemies-bilhete.body.webp",
+    "h": 89.13,
+    "w": 151.74,
+    "x": 34.35,
+    "y": 66.09
+   },
+   "face_hurt": {
+    "file": "enemies-bilhete.face_hurt.webp",
+    "h": 56.52,
+    "w": 74.35,
+    "x": 67.39,
+    "y": 82.61
+   },
+   "face_neutral": {
+    "file": "enemies-bilhete.face_neutral.webp",
+    "h": 43.91,
+    "w": 65.22,
+    "x": 65.65,
+    "y": 90.43
+   },
+   "wing_back": {
+    "file": "enemies-bilhete.wing_back.webp",
+    "h": 71.74,
+    "w": 71.74,
+    "x": 133.48,
+    "y": 31.3
+   },
+   "wing_front": {
+    "file": "enemies-bilhete.wing_front.webp",
+    "h": 71.3,
+    "w": 60.87,
+    "x": 33.91,
+    "y": 136.96
+   }
+  },
+  "w": 220.0
+ },
+ "enemies/boneco_neve": {
+  "h": 270.0,
+  "parts": {
+   "body": {
+    "file": "enemies-boneco_neve.body.webp",
+    "h": 271.5,
+    "w": 193.0,
+    "x": 4.0,
+    "y": -2.0
+   },
+   "face_hurt": {
+    "file": "enemies-boneco_neve.face_hurt.webp",
+    "h": 65.5,
+    "w": 73.5,
+    "x": 69.5,
+    "y": 39.0
+   },
+   "face_neutral": {
+    "file": "enemies-boneco_neve.face_neutral.webp",
+    "h": 53.0,
+    "w": 65.5,
+    "x": 67.5,
+    "y": 46.5
+   }
+  },
+  "w": 200.0
+ },
+ "enemies/borracha_viva": {
+  "h": 180.0,
+  "parts": {
+   "body": {
+    "file": "enemies-borracha_viva.body.webp",
+    "h": 150.0,
+    "w": 222.27,
+    "x": -2.73,
+    "y": 36.36
+   },
+   "face_hurt": {
+    "file": "enemies-borracha_viva.face_hurt.webp",
+    "h": 85.0,
+    "w": 151.36,
+    "x": 53.18,
+    "y": 71.82
+   },
+   "face_neutral": {
+    "file": "enemies-borracha_viva.face_neutral.webp",
+    "h": 64.09,
+    "w": 138.18,
+    "x": 50.0,
+    "y": 84.09
+   }
+  },
+  "w": 220.0
+ },
+ "enemies/borrao": {
+  "h": 160.0,
+  "parts": {
+   "body": {
+    "file": "enemies-borrao.body.webp",
+    "h": 149.17,
+    "w": 170.42,
+    "x": 6.25,
+    "y": 6.67
+   },
+   "face_hurt": {
+    "file": "enemies-borrao.face_hurt.webp",
+    "h": 68.75,
+    "w": 87.5,
+    "x": 55.42,
+    "y": 56.67
+   },
+   "face_neutral": {
+    "file": "enemies-borrao.face_neutral.webp",
+    "h": 52.5,
+    "w": 76.67,
+    "x": 52.92,
+    "y": 66.67
+   },
+   "gloss": {
+    "file": "enemies-borrao.gloss.webp",
+    "h": 25.83,
+    "w": 41.67,
+    "x": 60.42,
+    "y": 48.75
+   }
+  },
+  "w": 180.0
+ },
+ "enemies/caco": {
+  "h": 220.0,
+  "parts": {
+   "body": {
+    "file": "enemies-caco.body.webp",
+    "h": 175.0,
+    "w": 159.09,
+    "x": 17.27,
+    "y": 31.36
+   },
+   "face_hurt": {
+    "file": "enemies-caco.face_hurt.webp",
+    "h": 74.09,
+    "w": 95.91,
+    "x": 62.27,
+    "y": 73.64
+   },
+   "face_neutral": {
+    "file": "enemies-caco.face_neutral.webp",
+    "h": 60.91,
+    "w": 84.55,
+    "x": 60.0,
+    "y": 83.64
+   },
+   "wing_back": {
+    "file": "enemies-caco.wing_back.webp",
+    "h": 65.91,
+    "w": 62.27,
+    "x": 114.09,
+    "y": 32.27
+   },
+   "wing_front": {
+    "file": "enemies-caco.wing_front.webp",
+    "h": 54.09,
+    "w": 64.09,
+    "x": 14.09,
+    "y": 142.27
+   }
+  },
+  "w": 200.0
+ },
+ "enemies/cacto": {
+  "h": 220.0,
+  "parts": {
+   "body": {
+    "file": "enemies-cacto.body.webp",
+    "h": 211.5,
+    "w": 148.5,
+    "x": 13.0,
+    "y": 9.0
+   },
+   "face_hurt": {
+    "file": "enemies-cacto.face_hurt.webp",
+    "h": 57.0,
+    "w": 67.5,
+    "x": 57.5,
+    "y": 68.0
+   },
+   "face_neutral": {
+    "file": "enemies-cacto.face_neutral.webp",
+    "h": 44.5,
+    "w": 59.5,
+    "x": 55.5,
+    "y": 75.5
+   }
+  },
+  "w": 170.0
+ },
+ "enemies/carimbo_mor": {
+  "h": 420.0,
+  "parts": {
+   "arm_l": {
+    "file": "enemies-carimbo_mor.arm_l.webp",
+    "h": 108.12,
+    "w": 83.75,
+    "x": 15.62,
+    "y": 245.0
+   },
+   "arm_r": {
+    "file": "enemies-carimbo_mor.arm_r.webp",
+    "h": 108.12,
+    "w": 83.75,
+    "x": 221.25,
+    "y": 245.0
+   },
+   "body": {
+    "file": "enemies-carimbo_mor.body.webp",
+    "h": 206.25,
+    "w": 218.12,
+    "x": 51.25,
+    "y": 213.75
+   },
+   "face_angry": {
+    "file": "enemies-carimbo_mor.face_angry.webp",
+    "h": 71.25,
+    "w": 90.62,
+    "x": 115.0,
+    "y": 76.25
+   },
+   "face_hurt": {
+    "file": "enemies-carimbo_mor.face_hurt.webp",
+    "h": 83.75,
+    "w": 103.75,
+    "x": 117.5,
+    "y": 65.0
+   },
+   "face_neutral": {
+    "file": "enemies-carimbo_mor.face_neutral.webp",
+    "h": 64.38,
+    "w": 90.62,
+    "x": 115.0,
+    "y": 76.25
+   },
+   "head": {
+    "file": "enemies-carimbo_mor.head.webp",
+    "h": 215.0,
+    "w": 118.12,
+    "x": 101.25,
+    "y": 15.62
+   }
+  },
+  "w": 320.0
+ },
+ "enemies/carvao": {
+  "h": 200.0,
+  "parts": {
+   "body": {
+    "file": "enemies-carvao.body.webp",
+    "h": 188.7,
+    "w": 180.87,
+    "x": 5.22,
+    "y": -4.35
+   },
+   "face_hurt": {
+    "file": "enemies-carvao.face_hurt.webp",
+    "h": 74.78,
+    "w": 102.61,
+    "x": 57.39,
+    "y": 76.09
+   },
+   "face_neutral": {
+    "file": "enemies-carvao.face_neutral.webp",
+    "h": 60.43,
+    "w": 90.87,
+    "x": 54.78,
+    "y": 86.52
+   }
+  },
+  "w": 200.0
+ },
+ "enemies/catavento": {
+  "h": 240.0,
+  "parts": {
+   "body": {
+    "file": "enemies-catavento.body.webp",
+    "h": 151.5,
+    "w": 73.5,
+    "x": 60.5,
+    "y": 90.0
+   },
+   "face_hurt": {
+    "file": "enemies-catavento.face_hurt.webp",
+    "h": 37.0,
+    "w": 45.0,
+    "x": 78.5,
+    "y": 71.5
+   },
+   "face_neutral": {
+    "file": "enemies-catavento.face_neutral.webp",
+    "h": 30.5,
+    "w": 39.5,
+    "x": 77.5,
+    "y": 77.0
+   },
+   "head": {
+    "file": "enemies-catavento.head.webp",
+    "h": 152.5,
+    "w": 152.5,
+    "x": 21.0,
+    "y": 14.0
+   }
+  },
+  "w": 180.0
+ },
+ "enemies/cavalo_marinho": {
+  "h": 260.0,
+  "parts": {
+   "body": {
+    "file": "enemies-cavalo_marinho.body.webp",
+    "h": 235.24,
+    "w": 153.81,
+    "x": 22.38,
+    "y": 20.0
+   },
+   "face_hurt": {
+    "file": "enemies-cavalo_marinho.face_hurt.webp",
+    "h": 30.95,
+    "w": 30.48,
+    "x": 82.86,
+    "y": 61.9
+   },
+   "face_neutral": {
+    "file": "enemies-cavalo_marinho.face_neutral.webp",
+    "h": 35.71,
+    "w": 38.1,
+    "x": 77.14,
+    "y": 59.05
+   }
+  },
+  "w": 180.0
+ },
+ "enemies/clipe": {
+  "h": 200.0,
+  "parts": {
+   "body": {
+    "file": "enemies-clipe.body.webp",
+    "h": 95.45,
+    "w": 98.18,
+    "x": 32.27,
+    "y": 112.27
+   },
+   "face_hurt": {
+    "file": "enemies-clipe.face_hurt.webp",
+    "h": 60.45,
+    "w": 85.45,
+    "x": 39.55,
+    "y": 45.45
+   },
+   "face_neutral": {
+    "file": "enemies-clipe.face_neutral.webp",
+    "h": 48.64,
+    "w": 75.91,
+    "x": 37.27,
+    "y": 54.09
+   },
+   "tag": {
+    "file": "enemies-clipe.tag.webp",
+    "h": 132.27,
+    "w": 145.91,
+    "x": 7.27,
+    "y": -1.82
+   }
+  },
+  "w": 160.0
+ },
+ "enemies/cobra_fita": {
+  "h": 180.0,
+  "parts": {
+   "body": {
+    "file": "enemies-cobra_fita.body.webp",
+    "h": 128.5,
+    "w": 209.5,
+    "x": 54.5,
+    "y": 61.0
+   },
+   "face_hurt": {
+    "file": "enemies-cobra_fita.face_hurt.webp",
+    "h": 25.5,
+    "w": 25.0,
+    "x": 38.5,
+    "y": 119.5
+   },
+   "face_neutral": {
+    "file": "enemies-cobra_fita.face_neutral.webp",
+    "h": 30.0,
+    "w": 31.5,
+    "x": 33.5,
+    "y": 117.0
+   },
+   "head": {
+    "file": "enemies-cobra_fita.head.webp",
+    "h": 63.5,
+    "w": 87.5,
+    "x": -1.0,
+    "y": 108.0
+   }
+  },
+  "w": 260.0
+ },
+ "enemies/cofre": {
+  "h": 380.0,
+  "parts": {
+   "arm_l": {
+    "file": "enemies-cofre.arm_l.webp",
+    "h": 110.0,
+    "w": 73.53,
+    "x": 9.41,
+    "y": 188.82
+   },
+   "arm_r": {
+    "file": "enemies-cofre.arm_r.webp",
+    "h": 110.0,
+    "w": 73.53,
+    "x": 237.65,
+    "y": 188.82
+   },
+   "armor": {
+    "file": "enemies-cofre.armor.webp",
+    "h": 241.76,
+    "w": 185.29,
+    "x": 67.65,
+    "y": 89.41
+   },
+   "body": {
+    "file": "enemies-cofre.body.webp",
+    "h": 297.06,
+    "w": 213.53,
+    "x": 53.53,
+    "y": 77.65
+   },
+   "face_angry": {
+    "file": "enemies-cofre.face_angry.webp",
+    "h": 114.12,
+    "w": 138.24,
+    "x": 91.18,
+    "y": 131.76
+   },
+   "face_hurt": {
+    "file": "enemies-cofre.face_hurt.webp",
+    "h": 124.12,
+    "w": 140.59,
+    "x": 101.18,
+    "y": 117.65
+   },
+   "face_neutral": {
+    "file": "enemies-cofre.face_neutral.webp",
+    "h": 114.12,
+    "w": 138.24,
+    "x": 91.18,
+    "y": 131.76
+   },
+   "head": {
+    "file": "enemies-cofre.head.webp",
+    "h": 54.71,
+    "w": 101.76,
+    "x": 109.41,
+    "y": 40.0
+   }
+  },
+  "w": 320.0
+ },
+ "enemies/cola": {
+  "h": 180.0,
+  "parts": {
+   "body": {
+    "file": "enemies-cola.body.webp",
+    "h": 186.36,
+    "w": 203.18,
+    "x": 9.55,
+    "y": -5.91
+   },
+   "face_hurt": {
+    "file": "enemies-cola.face_hurt.webp",
+    "h": 74.55,
+    "w": 102.73,
+    "x": 67.27,
+    "y": 83.64
+   },
+   "face_neutral": {
+    "file": "enemies-cola.face_neutral.webp",
+    "h": 57.27,
+    "w": 91.36,
+    "x": 64.55,
+    "y": 94.55
+   }
+  },
+  "w": 220.0
+ },
+ "enemies/concha": {
+  "h": 200.0,
+  "parts": {
+   "body": {
+    "file": "enemies-concha.body.webp",
+    "h": 179.05,
+    "w": 233.81,
+    "x": -6.67,
+    "y": 23.33
+   },
+   "face_hurt": {
+    "file": "enemies-concha.face_hurt.webp",
+    "h": 70.48,
+    "w": 100.0,
+    "x": 68.1,
+    "y": 85.71
+   },
+   "face_neutral": {
+    "file": "enemies-concha.face_neutral.webp",
+    "h": 57.14,
+    "w": 89.05,
+    "x": 65.71,
+    "y": 95.71
+   }
+  },
+  "w": 220.0
+ },
+ "enemies/contrarregra": {
+  "h": 420.0,
+  "parts": {
+   "arm_l": {
+    "file": "enemies-contrarregra.arm_l.webp",
+    "h": 296.88,
+    "w": 94.38,
+    "x": 33.75,
+    "y": 24.38
+   },
+   "arm_r": {
+    "file": "enemies-contrarregra.arm_r.webp",
+    "h": 250.62,
+    "w": 130.62,
+    "x": 194.38,
+    "y": 24.38
+   },
+   "body": {
+    "file": "enemies-contrarregra.body.webp",
+    "h": 425.62,
+    "w": 213.12,
+    "x": 53.75,
+    "y": -6.25
+   },
+   "face_angry": {
+    "file": "enemies-contrarregra.face_angry.webp",
+    "h": 40.62,
+    "w": 81.88,
+    "x": 119.38,
+    "y": 103.75
+   },
+   "face_hurt": {
+    "file": "enemies-contrarregra.face_hurt.webp",
+    "h": 48.12,
+    "w": 93.75,
+    "x": 121.25,
+    "y": 93.75
+   },
+   "face_neutral": {
+    "file": "enemies-contrarregra.face_neutral.webp",
+    "h": 40.62,
+    "w": 83.12,
+    "x": 118.75,
+    "y": 103.75
+   },
+   "head": {
+    "file": "enemies-contrarregra.head.webp",
+    "h": 151.25,
+    "w": 129.38,
+    "x": 95.62,
+    "y": 36.88
+   }
+  },
+  "w": 320.0
+ },
+ "enemies/coruja": {
+  "h": 200.0,
+  "parts": {
+   "body": {
+    "file": "enemies-coruja.body.webp",
+    "h": 193.04,
+    "w": 102.17,
+    "x": 49.57,
+    "y": 8.26
+   },
+   "face_hurt": {
+    "file": "enemies-coruja.face_hurt.webp",
+    "h": 49.13,
+    "w": 90.87,
+    "x": 63.04,
+    "y": 34.78
+   },
+   "face_neutral": {
+    "file": "enemies-coruja.face_neutral.webp",
+    "h": 41.3,
+    "w": 79.57,
+    "x": 60.43,
+    "y": 45.22
+   },
+   "lamp": {
+    "file": "enemies-coruja.lamp.webp",
+    "h": 72.61,
+    "w": 43.91,
+    "x": 78.26,
+    "y": 89.57
+   },
+   "wing_back": {
+    "file": "enemies-coruja.wing_back.webp",
+    "h": 63.91,
+    "w": 101.3,
+    "x": 90.87,
+    "y": 72.61
+   },
+   "wing_front": {
+    "file": "enemies-coruja.wing_front.webp",
+    "h": 63.91,
+    "w": 61.3,
+    "x": 8.26,
+    "y": 72.61
+   }
+  },
+  "w": 200.0
+ },
+ "enemies/cuco": {
+  "h": 320.0,
+  "parts": {
+   "bird": {
+    "file": "enemies-cuco.bird.webp",
+    "h": 60.0,
+    "w": 100.0,
+    "x": 103.12,
+    "y": 46.88
+   },
+   "body": {
+    "file": "enemies-cuco.body.webp",
+    "h": 323.12,
+    "w": 272.5,
+    "x": 4.38,
+    "y": -1.25
+   },
+   "face_angry": {
+    "file": "enemies-cuco.face_angry.webp",
+    "h": 25.62,
+    "w": 26.88,
+    "x": 145.62,
+    "y": 64.38
+   },
+   "face_hurt": {
+    "file": "enemies-cuco.face_hurt.webp",
+    "h": 22.5,
+    "w": 21.88,
+    "x": 146.88,
+    "y": 66.25
+   },
+   "face_neutral": {
+    "file": "enemies-cuco.face_neutral.webp",
+    "h": 25.62,
+    "w": 27.5,
+    "x": 145.0,
+    "y": 64.38
+   }
+  },
+  "w": 280.0
+ },
+ "enemies/eco": {
+  "h": 380.0,
+  "parts": {
+   "arm_l": {
+    "file": "enemies-eco.arm_l.webp",
+    "h": 142.5,
+    "w": 73.75,
+    "x": 75.0,
+    "y": 162.5
+   },
+   "arm_r": {
+    "file": "enemies-eco.arm_r.webp",
+    "h": 143.12,
+    "w": 125.62,
+    "x": 175.62,
+    "y": 162.5
+   },
+   "body": {
+    "file": "enemies-eco.body.webp",
+    "h": 226.88,
+    "w": 148.12,
+    "x": 91.25,
+    "y": 152.5
+   },
+   "face_angry": {
+    "file": "enemies-eco.face_angry.webp",
+    "h": 25.0,
+    "w": 81.25,
+    "x": 110.62,
+    "y": 104.38
+   },
+   "face_hurt": {
+    "file": "enemies-eco.face_hurt.webp",
+    "h": 43.75,
+    "w": 93.12,
+    "x": 111.88,
+    "y": 90.0
+   },
+   "face_neutral": {
+    "file": "enemies-eco.face_neutral.webp",
+    "h": 19.38,
+    "w": 81.25,
+    "x": 110.62,
+    "y": 106.88
+   },
+   "head": {
+    "file": "enemies-eco.head.webp",
+    "h": 179.38,
+    "w": 133.75,
+    "x": 84.38,
+    "y": -4.38
+   }
+  },
+  "w": 300.0
+ },
+ "enemies/escaravelho": {
+  "h": 180.0,
+  "parts": {
+   "body": {
+    "file": "enemies-escaravelho.body.webp",
+    "h": 154.5,
+    "w": 175.5,
+    "x": 37.5,
+    "y": 29.0
+   },
+   "face_hurt": {
+    "file": "enemies-escaravelho.face_hurt.webp",
+    "h": 48.5,
+    "w": 55.5,
+    "x": 14.5,
+    "y": 91.0
+   },
+   "face_neutral": {
+    "file": "enemies-escaravelho.face_neutral.webp",
+    "h": 37.0,
+    "w": 48.5,
+    "x": 13.0,
+    "y": 97.5
+   },
+   "head": {
+    "file": "enemies-escaravelho.head.webp",
+    "h": 103.0,
+    "w": 66.0,
+    "x": 3.5,
+    "y": 47.5
+   }
+  },
+  "w": 220.0
+ },
+ "enemies/espelho_falante": {
+  "h": 400.0,
+  "parts": {
+   "arm_l": {
+    "file": "enemies-espelho_falante.arm_l.webp",
+    "h": 89.41,
+    "w": 75.29,
+    "x": 4.12,
+    "y": 183.53
+   },
+   "arm_r": {
+    "file": "enemies-espelho_falante.arm_r.webp",
+    "h": 89.41,
+    "w": 72.94,
+    "x": 221.18,
+    "y": 183.53
+   },
+   "body": {
+    "file": "enemies-espelho_falante.body.webp",
+    "h": 380.59,
+    "w": 231.18,
+    "x": 34.71,
+    "y": 21.76
+   },
+   "face_angry": {
+    "file": "enemies-espelho_falante.face_angry.webp",
+    "h": 98.24,
+    "w": 118.24,
+    "x": 91.18,
+    "y": 138.24
+   },
+   "face_hurt": {
+    "file": "enemies-espelho_falante.face_hurt.webp",
+    "h": 119.41,
+    "w": 135.29,
+    "x": 94.12,
+    "y": 124.12
+   },
+   "face_neutral": {
+    "file": "enemies-espelho_falante.face_neutral.webp",
+    "h": 98.24,
+    "w": 119.41,
+    "x": 90.59,
+    "y": 138.24
+   },
+   "head": {
+    "file": "enemies-espelho_falante.head.webp",
+    "h": 47.06,
+    "w": 81.18,
+    "x": 110.0,
+    "y": -4.12
+   }
+  },
+  "w": 300.0
+ },
+ "enemies/estalactite": {
+  "h": 240.0,
+  "parts": {
+   "body": {
+    "file": "enemies-estalactite.body.webp",
+    "h": 224.76,
+    "w": 125.24,
+    "x": 27.62,
+    "y": 11.43
+   },
+   "face_hurt": {
+    "file": "enemies-estalactite.face_hurt.webp",
+    "h": 60.95,
+    "w": 78.1,
+    "x": 60.95,
+    "y": 46.19
+   },
+   "face_neutral": {
+    "file": "enemies-estalactite.face_neutral.webp",
+    "h": 49.52,
+    "w": 69.05,
+    "x": 58.57,
+    "y": 54.76
+   },
+   "wing_back": {
+    "file": "enemies-estalactite.wing_back.webp",
+    "h": 64.29,
+    "w": 66.67,
+    "x": 111.9,
+    "y": 18.1
+   },
+   "wing_front": {
+    "file": "enemies-estalactite.wing_front.webp",
+    "h": 64.29,
+    "w": 66.67,
+    "x": 1.9,
+    "y": 18.1
+   }
+  },
+  "w": 180.0
+ },
+ "enemies/etiqueta": {
+  "h": 200.0,
+  "parts": {
+   "body": {
+    "file": "enemies-etiqueta.body.webp",
+    "h": 107.73,
+    "w": 190.0,
+    "x": 34.09,
+    "y": 46.36
+   },
+   "face_hurt": {
+    "file": "enemies-etiqueta.face_hurt.webp",
+    "h": 66.82,
+    "w": 86.82,
+    "x": 68.18,
+    "y": 68.64
+   },
+   "face_neutral": {
+    "file": "enemies-etiqueta.face_neutral.webp",
+    "h": 55.0,
+    "w": 77.27,
+    "x": 65.45,
+    "y": 77.27
+   },
+   "wing_back": {
+    "file": "enemies-etiqueta.wing_back.webp",
+    "h": 62.27,
+    "w": 54.09,
+    "x": 142.27,
+    "y": 24.09
+   },
+   "wing_front": {
+    "file": "enemies-etiqueta.wing_front.webp",
+    "h": 56.36,
+    "w": 71.82,
+    "x": 22.27,
+    "y": 140.0
+   }
+  },
+  "w": 220.0
+ },
+ "enemies/faisca_trilho": {
+  "h": 200.0,
+  "parts": {
+   "body": {
+    "file": "enemies-faisca_trilho.body.webp",
+    "h": 171.74,
+    "w": 148.26,
+    "x": 26.09,
+    "y": 14.35
+   },
+   "face_hurt": {
+    "file": "enemies-faisca_trilho.face_hurt.webp",
+    "h": 48.7,
+    "w": 63.04,
+    "x": 74.35,
+    "y": 75.65
+   },
+   "face_neutral": {
+    "file": "enemies-faisca_trilho.face_neutral.webp",
+    "h": 38.26,
+    "w": 55.22,
+    "x": 72.61,
+    "y": 82.61
+   },
+   "wing_back": {
+    "file": "enemies-faisca_trilho.wing_back.webp",
+    "h": 38.26,
+    "w": 71.74,
+    "x": 130.43,
+    "y": 76.09
+   },
+   "wing_front": {
+    "file": "enemies-faisca_trilho.wing_front.webp",
+    "h": 38.26,
+    "w": 71.74,
+    "x": -1.74,
+    "y": 76.09
+   }
+  },
+  "w": 200.0
+ },
+ "enemies/fantoche": {
+  "h": 240.0,
+  "parts": {
+   "body": {
+    "file": "enemies-fantoche.body.webp",
+    "h": 247.0,
+    "w": 143.5,
+    "x": 50.0,
+    "y": -1.0
+   },
+   "face_hurt": {
+    "file": "enemies-fantoche.face_hurt.webp",
+    "h": 41.5,
+    "w": 72.5,
+    "x": 94.5,
+    "y": 46.0
+   },
+   "face_neutral": {
+    "file": "enemies-fantoche.face_neutral.webp",
+    "h": 41.5,
+    "w": 72.5,
+    "x": 94.5,
+    "y": 46.0
+   }
+  },
+  "w": 200.0
+ },
+ "enemies/fiscal": {
+  "h": 400.0,
+  "parts": {
+   "arm_l": {
+    "file": "enemies-fiscal.arm_l.webp",
+    "h": 174.12,
+    "w": 78.24,
+    "x": 43.53,
+    "y": 172.94
+   },
+   "arm_r": {
+    "file": "enemies-fiscal.arm_r.webp",
+    "h": 128.24,
+    "w": 118.24,
+    "x": 186.47,
+    "y": 172.94
+   },
+   "body": {
+    "file": "enemies-fiscal.body.webp",
+    "h": 252.35,
+    "w": 166.47,
+    "x": 83.53,
+    "y": 149.41
+   },
+   "face_angry": {
+    "file": "enemies-fiscal.face_angry.webp",
+    "h": 41.76,
+    "w": 87.06,
+    "x": 114.71,
+    "y": 87.06
+   },
+   "face_hurt": {
+    "file": "enemies-fiscal.face_hurt.webp",
+    "h": 49.41,
+    "w": 99.41,
+    "x": 116.47,
+    "y": 77.06
+   },
+   "face_neutral": {
+    "file": "enemies-fiscal.face_neutral.webp",
+    "h": 41.76,
+    "w": 88.24,
+    "x": 114.12,
+    "y": 87.06
+   },
+   "head": {
+    "file": "enemies-fiscal.head.webp",
+    "h": 141.18,
+    "w": 195.88,
+    "x": 60.0,
+    "y": 27.65
+   }
+  },
+  "w": 300.0
+ },
+ "enemies/floco": {
+  "h": 220.0,
+  "parts": {
+   "body": {
+    "file": "enemies-floco.body.webp",
+    "h": 226.19,
+    "w": 196.67,
+    "x": 11.9,
+    "y": -2.86
+   },
+   "face_hurt": {
+    "file": "enemies-floco.face_hurt.webp",
+    "h": 64.76,
+    "w": 80.0,
+    "x": 77.14,
+    "y": 77.62
+   },
+   "face_neutral": {
+    "file": "enemies-floco.face_neutral.webp",
+    "h": 52.86,
+    "w": 70.0,
+    "x": 75.24,
+    "y": 86.19
+   },
+   "wing_back": {
+    "file": "enemies-floco.wing_back.webp",
+    "h": 58.57,
+    "w": 58.1,
+    "x": 144.29,
+    "y": 40.0
+   },
+   "wing_front": {
+    "file": "enemies-floco.wing_front.webp",
+    "h": 58.57,
+    "w": 58.1,
+    "x": 18.1,
+    "y": 121.9
+   }
+  },
+  "w": 220.0
+ },
+ "enemies/gaivota": {
+  "h": 220.0,
+  "parts": {
+   "body": {
+    "file": "enemies-gaivota.body.webp",
+    "h": 120.0,
+    "w": 203.68,
+    "x": 83.16,
+    "y": 73.68
+   },
+   "face_hurt": {
+    "file": "enemies-gaivota.face_hurt.webp",
+    "h": 25.79,
+    "w": 24.74,
+    "x": 78.42,
+    "y": 77.37
+   },
+   "face_neutral": {
+    "file": "enemies-gaivota.face_neutral.webp",
+    "h": 28.42,
+    "w": 30.53,
+    "x": 74.21,
+    "y": 75.79
+   },
+   "head": {
+    "file": "enemies-gaivota.head.webp",
+    "h": 79.47,
+    "w": 123.16,
+    "x": 10.0,
+    "y": 48.95
+   },
+   "wing_back": {
+    "file": "enemies-gaivota.wing_back.webp",
+    "h": 121.05,
+    "w": 157.89,
+    "x": 122.11,
+    "y": 3.68
+   },
+   "wing_front": {
+    "file": "enemies-gaivota.wing_front.webp",
+    "h": 142.63,
+    "w": 77.37,
+    "x": 83.68,
+    "y": -21.05
+   }
+  },
+  "w": 300.0
+ },
+ "enemies/galho": {
+  "h": 200.0,
+  "parts": {
+   "body": {
+    "file": "enemies-galho.body.webp",
+    "h": 178.18,
+    "w": 130.0,
+    "x": 16.36,
+    "y": 22.27
+   },
+   "face_hurt": {
+    "file": "enemies-galho.face_hurt.webp",
+    "h": 52.73,
+    "w": 58.18,
+    "x": 58.18,
+    "y": 88.18
+   },
+   "face_neutral": {
+    "file": "enemies-galho.face_neutral.webp",
+    "h": 41.36,
+    "w": 50.91,
+    "x": 56.36,
+    "y": 95.0
+   }
+  },
+  "w": 160.0
+ },
+ "enemies/gota": {
+  "h": 220.0,
+  "parts": {
+   "body": {
+    "file": "enemies-gota.body.webp",
+    "h": 213.18,
+    "w": 175.91,
+    "x": 2.27,
+    "y": 4.09
+   },
+   "face_hurt": {
+    "file": "enemies-gota.face_hurt.webp",
+    "h": 71.82,
+    "w": 94.09,
+    "x": 50.91,
+    "y": 120.45
+   },
+   "face_neutral": {
+    "file": "enemies-gota.face_neutral.webp",
+    "h": 56.82,
+    "w": 83.18,
+    "x": 48.64,
+    "y": 130.45
+   }
+  },
+  "w": 180.0
+ },
+ "enemies/grampo_vivo": {
+  "h": 220.0,
+  "parts": {
+   "body": {
+    "file": "enemies-grampo_vivo.body.webp",
+    "h": 190.48,
+    "w": 156.19,
+    "x": 22.38,
+    "y": 30.0
+   },
+   "face_hurt": {
+    "file": "enemies-grampo_vivo.face_hurt.webp",
+    "h": 62.38,
+    "w": 88.57,
+    "x": 63.33,
+    "y": 31.43
+   },
+   "face_neutral": {
+    "file": "enemies-grampo_vivo.face_neutral.webp",
+    "h": 47.62,
+    "w": 78.57,
+    "x": 60.95,
+    "y": 40.95
+   }
+  },
+  "w": 200.0
+ },
+ "enemies/guilhotina": {
+  "h": 260.0,
+  "parts": {
+   "blade": {
+    "file": "enemies-guilhotina.blade.webp",
+    "h": 90.0,
+    "w": 263.33,
+    "x": 0.56,
+    "y": 47.78
+   },
+   "body": {
+    "file": "enemies-guilhotina.body.webp",
+    "h": 108.33,
+    "w": 229.44,
+    "x": 35.56,
+    "y": 100.56
+   },
+   "face_angry": {
+    "file": "enemies-guilhotina.face_angry.webp",
+    "h": 65.0,
+    "w": 97.22,
+    "x": 101.67,
+    "y": 135.0
+   },
+   "face_hurt": {
+    "file": "enemies-guilhotina.face_hurt.webp",
+    "h": 78.33,
+    "w": 111.11,
+    "x": 103.89,
+    "y": 123.33
+   },
+   "face_neutral": {
+    "file": "enemies-guilhotina.face_neutral.webp",
+    "h": 56.11,
+    "w": 98.33,
+    "x": 101.11,
+    "y": 135.0
+   },
+   "legs": {
+    "file": "enemies-guilhotina.legs.webp",
+    "h": 65.0,
+    "w": 157.22,
+    "x": 71.67,
+    "y": 197.78
+   }
+  },
+  "w": 300.0
+ },
+ "enemies/holofote": {
+  "h": 220.0,
+  "parts": {
+   "body": {
+    "file": "enemies-holofote.body.webp",
+    "h": 153.33,
+    "w": 171.9,
+    "x": 29.05,
+    "y": 56.19
+   },
+   "face_hurt": {
+    "file": "enemies-holofote.face_hurt.webp",
+    "h": 59.05,
+    "w": 56.19,
+    "x": 41.43,
+    "y": 81.9
+   },
+   "face_neutral": {
+    "file": "enemies-holofote.face_neutral.webp",
+    "h": 50.0,
+    "w": 49.05,
+    "x": 40.0,
+    "y": 88.1
+   },
+   "wing_back": {
+    "file": "enemies-holofote.wing_back.webp",
+    "h": 86.19,
+    "w": 88.1,
+    "x": 114.29,
+    "y": 14.29
+   },
+   "wing_front": {
+    "file": "enemies-holofote.wing_front.webp",
+    "h": 66.19,
+    "w": 61.9,
+    "x": 64.29,
+    "y": 146.19
+   }
+  },
+  "w": 220.0
+ },
+ "enemies/ieti": {
+  "h": 400.0,
+  "parts": {
+   "arm_l": {
+    "file": "enemies-ieti.arm_l.webp",
+    "h": 171.18,
+    "w": 67.65,
+    "x": 44.12,
+    "y": 163.53
+   },
+   "arm_r": {
+    "file": "enemies-ieti.arm_r.webp",
+    "h": 171.18,
+    "w": 77.06,
+    "x": 198.82,
+    "y": 163.53
+   },
+   "armor": {
+    "file": "enemies-ieti.armor.webp",
+    "h": 189.41,
+    "w": 165.29,
+    "x": 77.65,
+    "y": 149.41
+   },
+   "body": {
+    "file": "enemies-ieti.body.webp",
+    "h": 264.12,
+    "w": 181.18,
+    "x": 68.82,
+    "y": 141.18
+   },
+   "face_angry": {
+    "file": "enemies-ieti.face_angry.webp",
+    "h": 72.35,
+    "w": 85.29,
+    "x": 117.65,
+    "y": 87.06
+   },
+   "face_hurt": {
+    "file": "enemies-ieti.face_hurt.webp",
+    "h": 85.29,
+    "w": 96.47,
+    "x": 120.0,
+    "y": 77.06
+   },
+   "face_neutral": {
+    "file": "enemies-ieti.face_neutral.webp",
+    "h": 72.35,
+    "w": 86.47,
+    "x": 117.06,
+    "y": 87.06
+   },
+   "head": {
+    "file": "enemies-ieti.head.webp",
+    "h": 184.71,
+    "w": 169.41,
+    "x": 75.29,
+    "y": 9.41
+   }
+  },
+  "w": 320.0
+ },
+ "enemies/lagarta": {
+  "h": 160.0,
+  "parts": {
+   "body": {
+    "file": "enemies-lagarta.body.webp",
+    "h": 100.0,
+    "w": 117.5,
+    "x": 73.0,
+    "y": 58.0
+   },
+   "face_hurt": {
+    "file": "enemies-lagarta.face_hurt.webp",
+    "h": 65.0,
+    "w": 74.5,
+    "x": 31.5,
+    "y": 53.5
+   },
+   "face_neutral": {
+    "file": "enemies-lagarta.face_neutral.webp",
+    "h": 54.0,
+    "w": 65.5,
+    "x": 29.0,
+    "y": 62.0
+   },
+   "head": {
+    "file": "enemies-lagarta.head.webp",
+    "h": 124.0,
+    "w": 90.5,
+    "x": 17.0,
+    "y": 3.5
+   },
+   "tail": {
+    "file": "enemies-lagarta.tail.webp",
+    "h": 82.0,
+    "w": 89.5,
+    "x": 160.0,
+    "y": 80.0
+   }
+  },
+  "w": 260.0
+ },
+ "enemies/lanterna_sinal": {
+  "h": 260.0,
+  "parts": {
+   "body": {
+    "file": "enemies-lanterna_sinal.body.webp",
+    "h": 257.14,
+    "w": 136.67,
+    "x": 21.9,
+    "y": 3.33
+   },
+   "face_hurt": {
+    "file": "enemies-lanterna_sinal.face_hurt.webp",
+    "h": 67.14,
+    "w": 75.71,
+    "x": 59.05,
+    "y": 90.48
+   },
+   "face_neutral": {
+    "file": "enemies-lanterna_sinal.face_neutral.webp",
+    "h": 55.71,
+    "w": 67.14,
+    "x": 56.67,
+    "y": 98.57
+   }
+  },
+  "w": 180.0
+ },
+ "enemies/leque": {
+  "h": 260.0,
+  "parts": {
+   "body": {
+    "file": "enemies-leque.body.webp",
+    "h": 249.5,
+    "w": 256.5,
+    "x": -18.0,
+    "y": 11.5
+   },
+   "face_hurt": {
+    "file": "enemies-leque.face_hurt.webp",
+    "h": 63.0,
+    "w": 75.0,
+    "x": 79.0,
+    "y": 98.0
+   },
+   "face_neutral": {
+    "file": "enemies-leque.face_neutral.webp",
+    "h": 50.5,
+    "w": 66.5,
+    "x": 77.0,
+    "y": 106.0
+   }
+  },
+  "w": 220.0
+ },
+ "enemies/mariposa_lampiao": {
+  "h": 260.0,
+  "parts": {
+   "body": {
+    "file": "enemies-mariposa_lampiao.body.webp",
+    "h": 151.18,
+    "w": 108.82,
+    "x": 105.88,
+    "y": 67.65
+   },
+   "face_hurt": {
+    "file": "enemies-mariposa_lampiao.face_hurt.webp",
+    "h": 55.88,
+    "w": 75.29,
+    "x": 129.41,
+    "y": 31.76
+   },
+   "face_neutral": {
+    "file": "enemies-mariposa_lampiao.face_neutral.webp",
+    "h": 45.29,
+    "w": 65.29,
+    "x": 127.65,
+    "y": 40.0
+   },
+   "head": {
+    "file": "enemies-mariposa_lampiao.head.webp",
+    "h": 87.65,
+    "w": 124.12,
+    "x": 98.24,
+    "y": 11.18
+   },
+   "wing_back": {
+    "file": "enemies-mariposa_lampiao.wing_back.webp",
+    "h": 200.59,
+    "w": 320.59,
+    "x": 0.0,
+    "y": 25.29
+   },
+   "wing_front": {
+    "file": "enemies-mariposa_lampiao.wing_front.webp",
+    "h": 76.47,
+    "w": 266.47,
+    "x": 27.06,
+    "y": 68.82
+   }
+  },
+  "w": 320.0
+ },
+ "enemies/mascara_riso": {
+  "h": 220.0,
+  "parts": {
+   "body": {
+    "file": "enemies-mascara_riso.body.webp",
+    "h": 182.5,
+    "w": 141.5,
+    "x": 39.5,
+    "y": 22.0
+   },
+   "face_hurt": {
+    "file": "enemies-mascara_riso.face_hurt.webp",
+    "h": 97.5,
+    "w": 111.5,
+    "x": 63.0,
+    "y": 63.5
+   },
+   "face_neutral": {
+    "file": "enemies-mascara_riso.face_neutral.webp",
+    "h": 92.0,
+    "w": 105.5,
+    "x": 57.5,
+    "y": 76.5
+   },
+   "wing_back": {
+    "file": "enemies-mascara_riso.wing_back.webp",
+    "h": 70.5,
+    "w": 80.0,
+    "x": 141.5,
+    "y": 57.0
+   },
+   "wing_front": {
+    "file": "enemies-mascara_riso.wing_front.webp",
+    "h": 70.5,
+    "w": 80.5,
+    "x": -1.0,
+    "y": 57.0
+   }
+  },
+  "w": 220.0
+ },
+ "enemies/mata_borrao": {
+  "h": 400.0,
+  "parts": {
+   "arm_l": {
+    "file": "enemies-mata_borrao.arm_l.webp",
+    "h": 149.38,
+    "w": 72.5,
+    "x": 61.25,
+    "y": 170.62
+   },
+   "arm_r": {
+    "file": "enemies-mata_borrao.arm_r.webp",
+    "h": 128.75,
+    "w": 122.5,
+    "x": 186.88,
+    "y": 170.62
+   },
+   "body": {
+    "file": "enemies-mata_borrao.body.webp",
+    "h": 243.75,
+    "w": 161.88,
+    "x": 79.38,
+    "y": 163.75
+   },
+   "face_angry": {
+    "file": "enemies-mata_borrao.face_angry.webp",
+    "h": 76.88,
+    "w": 121.88,
+    "x": 99.38,
+    "y": 75.62
+   },
+   "face_hurt": {
+    "file": "enemies-mata_borrao.face_hurt.webp",
+    "h": 78.12,
+    "w": 121.88,
+    "x": 99.38,
+    "y": 75.62
+   },
+   "face_neutral": {
+    "file": "enemies-mata_borrao.face_neutral.webp",
+    "h": 72.5,
+    "w": 121.88,
+    "x": 99.38,
+    "y": 75.62
+   },
+   "head": {
+    "file": "enemies-mata_borrao.head.webp",
+    "h": 183.75,
+    "w": 177.5,
+    "x": 77.5,
+    "y": 9.38
+   }
+  },
+  "w": 320.0
+ },
+ "enemies/morcego": {
+  "h": 170.0,
+  "parts": {
+   "body": {
+    "file": "enemies-morcego.body.webp",
+    "h": 86.19,
+    "w": 69.05,
+    "x": 85.71,
+    "y": 71.9
+   },
+   "face_hurt": {
+    "file": "enemies-morcego.face_hurt.webp",
+    "h": 45.24,
+    "w": 50.0,
+    "x": 99.52,
+    "y": 56.19
+   },
+   "face_neutral": {
+    "file": "enemies-morcego.face_neutral.webp",
+    "h": 37.62,
+    "w": 44.29,
+    "x": 98.1,
+    "y": 61.9
+   },
+   "head": {
+    "file": "enemies-morcego.head.webp",
+    "h": 72.38,
+    "w": 60.48,
+    "x": 90.0,
+    "y": 31.9
+   },
+   "wing_back": {
+    "file": "enemies-morcego.wing_back.webp",
+    "h": 90.95,
+    "w": 108.57,
+    "x": 131.9,
+    "y": 23.33
+   },
+   "wing_front": {
+    "file": "enemies-morcego.wing_front.webp",
+    "h": 90.95,
+    "w": 108.57,
+    "x": 0.0,
+    "y": 23.33
+   }
+  },
+  "w": 240.0
+ },
+ "enemies/nuvem": {
+  "h": 170.0,
+  "parts": {
+   "body": {
+    "file": "enemies-nuvem.body.webp",
+    "h": 153.18,
+    "w": 188.64,
+    "x": 15.0,
+    "y": 27.27
+   },
+   "face_hurt": {
+    "file": "enemies-nuvem.face_hurt.webp",
+    "h": 58.18,
+    "w": 72.27,
+    "x": 81.36,
+    "y": 67.27
+   },
+   "face_neutral": {
+    "file": "enemies-nuvem.face_neutral.webp",
+    "h": 45.45,
+    "w": 64.09,
+    "x": 79.55,
+    "y": 74.55
+   }
+  },
+  "w": 220.0
+ },
+ "enemies/parafuso": {
+  "h": 240.0,
+  "parts": {
+   "body": {
+    "file": "enemies-parafuso.body.webp",
+    "h": 208.18,
+    "w": 135.91,
+    "x": 22.27,
+    "y": 32.27
+   },
+   "face_hurt": {
+    "file": "enemies-parafuso.face_hurt.webp",
+    "h": 58.64,
+    "w": 89.55,
+    "x": 52.27,
+    "y": 57.27
+   },
+   "face_neutral": {
+    "file": "enemies-parafuso.face_neutral.webp",
+    "h": 44.55,
+    "w": 79.55,
+    "x": 50.45,
+    "y": 65.91
+   }
+  },
+  "w": 180.0
+ },
+ "enemies/peixe_voador": {
+  "h": 200.0,
+  "parts": {
+   "body": {
+    "file": "enemies-peixe_voador.body.webp",
+    "h": 113.91,
+    "w": 188.26,
+    "x": 26.09,
+    "y": 56.09
+   },
+   "face_hurt": {
+    "file": "enemies-peixe_voador.face_hurt.webp",
+    "h": 27.39,
+    "w": 26.52,
+    "x": 50.87,
+    "y": 89.57
+   },
+   "face_neutral": {
+    "file": "enemies-peixe_voador.face_neutral.webp",
+    "h": 31.74,
+    "w": 33.48,
+    "x": 45.65,
+    "y": 86.96
+   },
+   "wing_back": {
+    "file": "enemies-peixe_voador.wing_back.webp",
+    "h": 77.83,
+    "w": 70.43,
+    "x": 113.91,
+    "y": 24.35
+   },
+   "wing_front": {
+    "file": "enemies-peixe_voador.wing_front.webp",
+    "h": 83.91,
+    "w": 62.61,
+    "x": 63.91,
+    "y": 112.17
+   }
+  },
+  "w": 220.0
+ },
+ "enemies/pinguim": {
+  "h": 250.0,
+  "parts": {
+   "body": {
+    "file": "enemies-pinguim.body.webp",
+    "h": 235.24,
+    "w": 168.1,
+    "x": 6.19,
+    "y": 20.0
+   },
+   "face_hurt": {
+    "file": "enemies-pinguim.face_hurt.webp",
+    "h": 42.38,
+    "w": 83.81,
+    "x": 55.24,
+    "y": 56.19
+   },
+   "face_neutral": {
+    "file": "enemies-pinguim.face_neutral.webp",
+    "h": 35.71,
+    "w": 73.81,
+    "x": 53.33,
+    "y": 65.24
+   }
+  },
+  "w": 180.0
+ },
+ "enemies/pipa_rasgada": {
+  "h": 240.0,
+  "parts": {
+   "body": {
+    "file": "enemies-pipa_rasgada.body.webp",
+    "h": 236.0,
+    "w": 164.5,
+    "x": 18.0,
+    "y": 6.0
+   },
+   "face_hurt": {
+    "file": "enemies-pipa_rasgada.face_hurt.webp",
+    "h": 58.5,
+    "w": 75.5,
+    "x": 68.5,
+    "y": 68.0
+   },
+   "face_neutral": {
+    "file": "enemies-pipa_rasgada.face_neutral.webp",
+    "h": 48.0,
+    "w": 67.5,
+    "x": 66.5,
+    "y": 75.5
+   }
+  },
+  "w": 200.0
+ },
+ "enemies/polvo": {
+  "h": 380.0,
+  "parts": {
+   "arm_l": {
+    "file": "enemies-polvo.arm_l.webp",
+    "h": 146.25,
+    "w": 106.88,
+    "x": 26.25,
+    "y": 218.12
+   },
+   "arm_r": {
+    "file": "enemies-polvo.arm_r.webp",
+    "h": 146.25,
+    "w": 106.25,
+    "x": 208.75,
+    "y": 218.12
+   },
+   "body": {
+    "file": "enemies-polvo.body.webp",
+    "h": 137.5,
+    "w": 184.38,
+    "x": 80.0,
+    "y": 248.75
+   },
+   "face_angry": {
+    "file": "enemies-polvo.face_angry.webp",
+    "h": 100.62,
+    "w": 124.38,
+    "x": 108.12,
+    "y": 133.12
+   },
+   "face_hurt": {
+    "file": "enemies-polvo.face_hurt.webp",
+    "h": 121.88,
+    "w": 142.5,
+    "x": 111.25,
+    "y": 118.12
+   },
+   "face_neutral": {
+    "file": "enemies-polvo.face_neutral.webp",
+    "h": 100.62,
+    "w": 125.62,
+    "x": 107.5,
+    "y": 133.12
+   },
+   "head": {
+    "file": "enemies-polvo.head.webp",
+    "h": 279.38,
+    "w": 198.12,
+    "x": 71.25,
+    "y": -6.25
+   }
+  },
+  "w": 340.0
+ },
+ "enemies/sineta": {
+  "h": 230.0,
+  "parts": {
+   "body": {
+    "file": "enemies-sineta.body.webp",
+    "h": 233.5,
+    "w": 196.5,
+    "x": 2.0,
+    "y": 0.0
+   },
+   "face_hurt": {
+    "file": "enemies-sineta.face_hurt.webp",
+    "h": 71.5,
+    "w": 88.5,
+    "x": 63.5,
+    "y": 89.5
+   },
+   "face_neutral": {
+    "file": "enemies-sineta.face_neutral.webp",
+    "h": 59.0,
+    "w": 78.5,
+    "x": 61.0,
+    "y": 98.5
+   }
+  },
+  "w": 200.0
+ },
+ "enemies/solara": {
+  "h": 380.0,
+  "parts": {
+   "armor": {
+    "file": "enemies-solara.armor.webp",
+    "h": 142.5,
+    "w": 168.12,
+    "x": 116.25,
+    "y": 171.88
+   },
+   "body": {
+    "file": "enemies-solara.body.webp",
+    "h": 235.0,
+    "w": 150.0,
+    "x": 125.62,
+    "y": 141.25
+   },
+   "face_angry": {
+    "file": "enemies-solara.face_angry.webp",
+    "h": 59.38,
+    "w": 76.88,
+    "x": 161.88,
+    "y": 84.38
+   },
+   "face_hurt": {
+    "file": "enemies-solara.face_hurt.webp",
+    "h": 70.0,
+    "w": 88.12,
+    "x": 163.75,
+    "y": 75.0
+   },
+   "face_neutral": {
+    "file": "enemies-solara.face_neutral.webp",
+    "h": 56.88,
+    "w": 78.12,
+    "x": 161.25,
+    "y": 84.38
+   },
+   "head": {
+    "file": "enemies-solara.head.webp",
+    "h": 160.62,
+    "w": 127.5,
+    "x": 136.88,
+    "y": -7.5
+   },
+   "scepter": {
+    "file": "enemies-solara.scepter.webp",
+    "h": 271.88,
+    "w": 93.12,
+    "x": 251.88,
+    "y": 77.5
+   },
+   "wing_back": {
+    "file": "enemies-solara.wing_back.webp",
+    "h": 238.12,
+    "w": 399.38,
+    "x": 0.62,
+    "y": 20.62
+   },
+   "wing_front": {
+    "file": "enemies-solara.wing_front.webp",
+    "h": 253.12,
+    "w": 369.38,
+    "x": 15.62,
+    "y": 43.12
+   }
+  },
+  "w": 400.0
+ },
+ "enemies/tatu": {
+  "h": 170.0,
+  "parts": {
+   "body": {
+    "file": "enemies-tatu.body.webp",
+    "h": 157.27,
+    "w": 165.91,
+    "x": 32.27,
+    "y": 14.55
+   },
+   "face_hurt": {
+    "file": "enemies-tatu.face_hurt.webp",
+    "h": 25.45,
+    "w": 25.0,
+    "x": 21.36,
+    "y": 109.55
+   },
+   "face_neutral": {
+    "file": "enemies-tatu.face_neutral.webp",
+    "h": 29.55,
+    "w": 31.36,
+    "x": 16.82,
+    "y": 107.27
+   },
+   "head": {
+    "file": "enemies-tatu.head.webp",
+    "h": 81.82,
+    "w": 56.82,
+    "x": 5.0,
+    "y": 75.91
+   }
+  },
+  "w": 200.0
+ },
+ "enemies/tesoura": {
+  "h": 180.0,
+  "parts": {
+   "body": {
+    "file": "enemies-tesoura.body.webp",
+    "h": 82.27,
+    "w": 77.73,
+    "x": 71.36,
+    "y": 88.18
+   },
+   "face_hurt": {
+    "file": "enemies-tesoura.face_hurt.webp",
+    "h": 36.82,
+    "w": 41.82,
+    "x": 93.18,
+    "y": 59.55
+   },
+   "face_neutral": {
+    "file": "enemies-tesoura.face_neutral.webp",
+    "h": 28.64,
+    "w": 36.82,
+    "x": 91.82,
+    "y": 64.09
+   },
+   "head": {
+    "file": "enemies-tesoura.head.webp",
+    "h": 57.27,
+    "w": 44.09,
+    "x": 88.18,
+    "y": 41.36
+   },
+   "wing_back": {
+    "file": "enemies-tesoura.wing_back.webp",
+    "h": 71.36,
+    "w": 109.09,
+    "x": 100.91,
+    "y": 40.0
+   },
+   "wing_front": {
+    "file": "enemies-tesoura.wing_front.webp",
+    "h": 71.36,
+    "w": 109.09,
+    "x": 10.45,
+    "y": 40.0
+   }
+  },
+  "w": 220.0
+ },
+ "enemies/tesourao": {
+  "h": 400.0,
+  "parts": {
+   "arm_l": {
+    "file": "enemies-tesourao.arm_l.webp",
+    "h": 130.59,
+    "w": 153.53,
+    "x": 9.41,
+    "y": 61.76
+   },
+   "arm_r": {
+    "file": "enemies-tesourao.arm_r.webp",
+    "h": 140.0,
+    "w": 146.47,
+    "x": 164.71,
+    "y": 61.76
+   },
+   "body": {
+    "file": "enemies-tesourao.body.webp",
+    "h": 235.29,
+    "w": 130.59,
+    "x": 95.29,
+    "y": 169.41
+   },
+   "face_angry": {
+    "file": "enemies-tesourao.face_angry.webp",
+    "h": 63.53,
+    "w": 84.12,
+    "x": 118.24,
+    "y": 116.47
+   },
+   "face_hurt": {
+    "file": "enemies-tesourao.face_hurt.webp",
+    "h": 75.29,
+    "w": 96.47,
+    "x": 120.59,
+    "y": 106.47
+   },
+   "face_neutral": {
+    "file": "enemies-tesourao.face_neutral.webp",
+    "h": 58.82,
+    "w": 85.29,
+    "x": 117.65,
+    "y": 116.47
+   },
+   "head": {
+    "file": "enemies-tesourao.head.webp",
+    "h": 119.41,
+    "w": 111.18,
+    "x": 104.71,
+    "y": 67.65
+   }
+  },
+  "w": 320.0
+ },
+ "enemies/traca": {
+  "h": 200.0,
+  "parts": {
+   "body": {
+    "file": "enemies-traca.body.webp",
+    "h": 70.87,
+    "w": 152.17,
+    "x": 40.87,
+    "y": 89.13
+   },
+   "face_hurt": {
+    "file": "enemies-traca.face_hurt.webp",
+    "h": 49.57,
+    "w": 60.87,
+    "x": 18.7,
+    "y": 79.13
+   },
+   "face_neutral": {
+    "file": "enemies-traca.face_neutral.webp",
+    "h": 38.26,
+    "w": 53.04,
+    "x": 16.96,
+    "y": 86.09
+   },
+   "head": {
+    "file": "enemies-traca.head.webp",
+    "h": 131.3,
+    "w": 87.39,
+    "x": 5.22,
+    "y": 8.7
+   },
+   "wing_back": {
+    "file": "enemies-traca.wing_back.webp",
+    "h": 139.57,
+    "w": 97.39,
+    "x": 116.09,
+    "y": 16.52
+   },
+   "wing_front": {
+    "file": "enemies-traca.wing_front.webp",
+    "h": 138.7,
+    "w": 83.91,
+    "x": 10.43,
+    "y": 18.26
+   }
+  },
+  "w": 220.0
+ },
+ "enemies/vagalume": {
+  "h": 170.0,
+  "parts": {
+   "body": {
+    "file": "enemies-vagalume.body.webp",
+    "h": 78.33,
+    "w": 65.0,
+    "x": 77.08,
+    "y": 77.5
+   },
+   "face_hurt": {
+    "file": "enemies-vagalume.face_hurt.webp",
+    "h": 48.33,
+    "w": 57.08,
+    "x": 47.08,
+    "y": 70.42
+   },
+   "face_neutral": {
+    "file": "enemies-vagalume.face_neutral.webp",
+    "h": 39.17,
+    "w": 50.0,
+    "x": 45.42,
+    "y": 77.08
+   },
+   "glow": {
+    "file": "enemies-vagalume.glow.webp",
+    "h": 42.92,
+    "w": 66.67,
+    "x": 110.42,
+    "y": 105.0
+   },
+   "head": {
+    "file": "enemies-vagalume.head.webp",
+    "h": 91.67,
+    "w": 63.75,
+    "x": 41.25,
+    "y": 30.42
+   },
+   "wing_back": {
+    "file": "enemies-vagalume.wing_back.webp",
+    "h": 65.0,
+    "w": 80.83,
+    "x": 91.67,
+    "y": 22.08
+   },
+   "wing_front": {
+    "file": "enemies-vagalume.wing_front.webp",
+    "h": 74.17,
+    "w": 75.83,
+    "x": 22.08,
+    "y": 17.92
+   }
+  },
+  "w": 180.0
+ },
+ "scenery/arquipelago/coral_prop": {
+  "h": 320.0,
+  "parts": {
+   "main": {
+    "file": "arquipelago-coral_prop.webp",
+    "h": 231.2,
+    "w": 274.4,
+    "x": 16.0,
+    "y": 96.0
+   }
+  },
+  "w": 300.0
+ },
+ "scenery/arquipelago/coral_prop_b": {
+  "h": 320.0,
+  "parts": {
+   "main": {
+    "file": "arquipelago-coral_prop_b.webp",
+    "h": 238.4,
+    "w": 288.0,
+    "x": 2.4,
+    "y": 88.8
+   }
+  },
+  "w": 300.0
+ },
+ "scenery/arquipelago/farol_prop": {
+  "h": 760.0,
+  "parts": {
+   "luz": {
+    "file": "arquipelago-farol_prop.luz.webp",
+    "h": 112.8,
+    "w": 327.2,
+    "x": -3.2,
+    "y": 72.0
+   },
+   "main": {
+    "file": "arquipelago-farol_prop.main.webp",
+    "h": 744.0,
+    "w": 299.2,
+    "x": 8.8,
+    "y": 20.8
+   }
+  },
+  "w": 320.0
+ },
+ "scenery/arquipelago/naufragio": {
+  "h": 460.0,
+  "parts": {
+   "main": {
+    "file": "arquipelago-naufragio.webp",
+    "h": 460.0,
+    "w": 714.4,
+    "x": 4.8,
+    "y": 12.0
+   }
+  },
+  "w": 720.0
+ },
+ "scenery/arquipelago/palafita": {
+  "h": 560.0,
+  "parts": {
+   "main": {
+    "file": "arquipelago-palafita.webp",
+    "h": 585.6,
+    "w": 455.2,
+    "x": 12.8,
+    "y": -18.4
+   }
+  },
+  "w": 480.0
+ },
+ "scenery/arquipelago/poste_cais": {
+  "h": 360.0,
+  "parts": {
+   "main": {
+    "file": "arquipelago-poste_cais.webp",
+    "h": 352.8,
+    "w": 144.0,
+    "x": 51.2,
+    "y": 13.6
+   }
+  },
+  "w": 200.0
+ },
+ "scenery/arquipelago/rocha_tinta": {
+  "h": 240.0,
+  "parts": {
+   "main": {
+    "file": "arquipelago-rocha_tinta.webp",
+    "h": 237.6,
+    "w": 363.2,
+    "x": 0.8,
+    "y": 8.8
+   }
+  },
+  "w": 360.0
+ },
+ "scenery/arquivo/estante": {
+  "h": 640.0,
+  "parts": {
+   "main": {
+    "file": "arquivo-estante.webp",
+    "h": 628.0,
+    "w": 372.8,
+    "x": 13.6,
+    "y": 20.8
+   }
+  },
+  "w": 400.0
+ },
+ "scenery/arquivo/mesa_costura": {
+  "h": 360.0,
+  "parts": {
+   "main": {
+    "file": "arquivo-mesa_costura.webp",
+    "h": 364.0,
+    "w": 502.4,
+    "x": 8.8,
+    "y": 0.0
+   }
+  },
+  "w": 520.0
+ },
+ "scenery/arquivo/pilha_livros": {
+  "h": 300.0,
+  "parts": {
+   "main": {
+    "file": "arquivo-pilha_livros.webp",
+    "h": 337.6,
+    "w": 312.0,
+    "x": 7.2,
+    "y": -32.8
+   }
+  },
+  "w": 320.0
+ },
+ "scenery/bosque/arvore_musgo": {
+  "h": 620.0,
+  "parts": {
+   "main": {
+    "file": "bosque-arvore_musgo.webp",
+    "h": 595.2,
+    "w": 528.0,
+    "x": -76.0,
+    "y": 34.4
+   }
+  },
+  "w": 380.0
+ },
+ "scenery/bosque/arvore_musgo_b": {
+  "h": 620.0,
+  "parts": {
+   "main": {
+    "file": "bosque-arvore_musgo_b.webp",
+    "h": 577.6,
+    "w": 502.4,
+    "x": -60.0,
+    "y": 52.8
+   }
+  },
+  "w": 380.0
+ },
+ "scenery/bosque/arvore_musgo_c": {
+  "h": 620.0,
+  "parts": {
+   "main": {
+    "file": "bosque-arvore_musgo_c.webp",
+    "h": 604.0,
+    "w": 539.2,
+    "x": -84.0,
+    "y": 24.8
+   }
+  },
+  "w": 380.0
+ },
+ "scenery/bosque/casa_lanterna": {
+  "h": 560.0,
+  "parts": {
+   "main": {
+    "file": "bosque-casa_lanterna.main.webp",
+    "h": 599.2,
+    "w": 343.2,
+    "x": 28.8,
+    "y": -32.0
+   }
+  },
+  "w": 400.0
+ },
+ "scenery/bosque/lanterna": {
+  "h": 360.0,
+  "parts": {
+   "off": {
+    "file": "bosque-lanterna.off.webp",
+    "h": 78.4,
+    "w": 72.0,
+    "x": 34.4,
+    "y": 52.8
+   },
+   "on": {
+    "file": "bosque-lanterna.on.webp",
+    "h": 78.4,
+    "w": 72.0,
+    "x": 34.4,
+    "y": 52.8
+   },
+   "post": {
+    "file": "bosque-lanterna.post.webp",
+    "h": 367.2,
+    "w": 112.8,
+    "x": 14.4,
+    "y": -0.8
+   }
+  },
+  "w": 140.0
+ },
+ "scenery/bosque/pedra_musgo": {
+  "h": 150.0,
+  "parts": {
+   "main": {
+    "file": "bosque-pedra_musgo.webp",
+    "h": 148.8,
+    "w": 218.4,
+    "x": 0.8,
+    "y": 6.4
+   }
+  },
+  "w": 220.0
+ },
+ "scenery/bosque/portao_galhos": {
+  "h": 400.0,
+  "parts": {
+   "arch": {
+    "file": "bosque-portao_galhos.arch.webp",
+    "h": 414.4,
+    "w": 400.8,
+    "x": -22.4,
+    "y": -3.2
+   },
+   "bars": {
+    "file": "bosque-portao_galhos.bars.webp",
+    "h": 295.2,
+    "w": 249.6,
+    "x": 55.2,
+    "y": 109.6
+   }
+  },
+  "w": 360.0
+ },
+ "scenery/bosque/raiz": {
+  "h": 480.0,
+  "parts": {
+   "main": {
+    "file": "bosque-raiz.webp",
+    "h": 376.8,
+    "w": 612.0,
+    "x": 20.0,
+    "y": 116.0
+   }
+  },
+  "w": 640.0
+ },
+ "scenery/bosque/samambaia": {
+  "h": 170.0,
+  "parts": {
+   "main": {
+    "file": "bosque-samambaia.webp",
+    "h": 129.6,
+    "w": 248.8,
+    "x": -5.6,
+    "y": 59.2
+   }
+  },
+  "w": 240.0
+ },
+ "scenery/bosque/toco": {
+  "h": 190.0,
+  "parts": {
+   "main": {
+    "file": "bosque-toco.webp",
+    "h": 179.2,
+    "w": 238.4,
+    "x": -8.8,
+    "y": 21.6
+   }
+  },
+  "w": 220.0
+ },
+ "scenery/bosque/tronco": {
+  "h": 170.0,
+  "parts": {
+   "main": {
+    "file": "bosque-tronco.webp",
+    "h": 166.4,
+    "w": 475.2,
+    "x": -5.6,
+    "y": 10.4
+   }
+  },
+  "w": 480.0
+ },
+ "scenery/bosque/vitoria_regia": {
+  "h": 160.0,
+  "parts": {
+   "main": {
+    "file": "bosque-vitoria_regia.webp",
+    "h": 132.0,
+    "w": 262.4,
+    "x": -0.8,
+    "y": 27.2
+   }
+  },
+  "w": 260.0
+ },
+ "scenery/castelo/armadura": {
+  "h": 340.0,
+  "parts": {
+   "main": {
+    "file": "castelo-armadura.webp",
+    "h": 374.4,
+    "w": 194.4,
+    "x": -8.8,
+    "y": -31.2
+   }
+  },
+  "w": 200.0
+ },
+ "scenery/cidade/casa_pipa": {
+  "h": 620.0,
+  "parts": {
+   "main": {
+    "file": "cidade-casa_pipa.webp",
+    "h": 607.2,
+    "w": 310.4,
+    "x": 54.4,
+    "y": 23.2
+   }
+  },
+  "w": 420.0
+ },
+ "scenery/cidade/nuvem_prop": {
+  "h": 180.0,
+  "parts": {
+   "main": {
+    "file": "cidade-nuvem_prop.webp",
+    "h": 136.0,
+    "w": 360.8,
+    "x": 0.0,
+    "y": 40.0
+   }
+  },
+  "w": 360.0
+ },
+ "scenery/cidade/pipa": {
+  "h": 420.0,
+  "parts": {
+   "cut": {
+    "file": "cidade-pipa.cut.webp",
+    "h": 92.8,
+    "w": 60.0,
+    "x": 70.4,
+    "y": 332.0
+   },
+   "main": {
+    "file": "cidade-pipa.main.webp",
+    "h": 419.2,
+    "w": 118.4,
+    "x": 41.6,
+    "y": 5.6
+   }
+  },
+  "w": 200.0
+ },
+ "scenery/cidade/torre_vento": {
+  "h": 720.0,
+  "parts": {
+   "main": {
+    "file": "cidade-torre_vento.webp",
+    "h": 667.2,
+    "w": 192.8,
+    "x": 53.6,
+    "y": 61.6
+   }
+  },
+  "w": 300.0
+ },
+ "scenery/deserto/areia_movedica": {
+  "h": 400.0,
+  "parts": {
+   "main": {
+    "file": "deserto-areia_movedica.webp",
+    "h": 399.2,
+    "w": 653.6,
+    "x": -6.4,
+    "y": 8.8
+   }
+  },
+  "w": 640.0
+ },
+ "scenery/deserto/coluna": {
+  "h": 460.0,
+  "parts": {
+   "main": {
+    "file": "deserto-coluna.webp",
+    "h": 450.4,
+    "w": 154.4,
+    "x": 3.2,
+    "y": 15.2
+   }
+  },
+  "w": 160.0
+ },
+ "scenery/deserto/duna": {
+  "h": 220.0,
+  "parts": {
+   "main": {
+    "file": "deserto-duna.webp",
+    "h": 200.8,
+    "w": 529.6,
+    "x": -5.6,
+    "y": 28.0
+   }
+  },
+  "w": 520.0
+ },
+ "scenery/deserto/laje": {
+  "h": 400.0,
+  "parts": {
+   "main": {
+    "file": "deserto-laje.webp",
+    "h": 387.2,
+    "w": 622.4,
+    "x": 12.0,
+    "y": 8.0
+   }
+  },
+  "w": 640.0
+ },
+ "scenery/deserto/palmeira": {
+  "h": 560.0,
+  "parts": {
+   "main": {
+    "file": "deserto-palmeira.webp",
+    "h": 503.2,
+    "w": 351.2,
+    "x": 44.8,
+    "y": 63.2
+   }
+  },
+  "w": 340.0
+ },
+ "scenery/deserto/relogio_sol": {
+  "h": 260.0,
+  "parts": {
+   "base": {
+    "file": "deserto-relogio_sol.base.webp",
+    "h": 171.2,
+    "w": 244.0,
+    "x": 8.8,
+    "y": 94.4
+   },
+   "moving": {
+    "file": "deserto-relogio_sol.moving.webp",
+    "h": 101.6,
+    "w": 100.8,
+    "x": 111.2,
+    "y": 34.4
+   },
+   "stuck": {
+    "file": "deserto-relogio_sol.stuck.webp",
+    "h": 88.0,
+    "w": 111.2,
+    "x": 50.4,
+    "y": 48.0
+   }
+  },
+  "w": 260.0
+ },
+ "scenery/deserto/tenda": {
+  "h": 400.0,
+  "parts": {
+   "main": {
+    "file": "deserto-tenda.webp",
+    "h": 419.2,
+    "w": 410.4,
+    "x": 15.2,
+    "y": -7.2
+   }
+  },
+  "w": 440.0
+ },
+ "scenery/espelhos/casa_iglu": {
+  "h": 380.0,
+  "parts": {
+   "main": {
+    "file": "espelhos-casa_iglu.webp",
+    "h": 344.8,
+    "w": 514.4,
+    "x": -3.2,
+    "y": 49.6
+   }
+  },
+  "w": 520.0
+ },
+ "scenery/espelhos/parede_gelo": {
+  "h": 400.0,
+  "parts": {
+   "main": {
+    "file": "espelhos-parede_gelo.webp",
+    "h": 390.4,
+    "w": 368.8,
+    "x": -4.0,
+    "y": 21.6
+   }
+  },
+  "w": 360.0
+ },
+ "scenery/espelhos/pinheiro_gelo": {
+  "h": 520.0,
+  "parts": {
+   "main": {
+    "file": "espelhos-pinheiro_gelo.webp",
+    "h": 545.6,
+    "w": 304.0,
+    "x": -1.6,
+    "y": -20.8
+   }
+  },
+  "w": 300.0
+ },
+ "scenery/espelhos/pinheiro_gelo_b": {
+  "h": 520.0,
+  "parts": {
+   "main": {
+    "file": "espelhos-pinheiro_gelo_b.webp",
+    "h": 520.0,
+    "w": 278.4,
+    "x": 11.2,
+    "y": 4.8
+   }
+  },
+  "w": 300.0
+ },
+ "scenery/espelhos/prisma_pedestal": {
+  "h": 380.0,
+  "parts": {
+   "main": {
+    "file": "espelhos-prisma_pedestal.webp",
+    "h": 389.6,
+    "w": 192.0,
+    "x": 44.8,
+    "y": -4.0
+   }
+  },
+  "w": 220.0
+ },
+ "scenery/ferrovia/banco_estacao": {
+  "h": 260.0,
+  "parts": {
+   "main": {
+    "file": "ferrovia-banco_estacao.webp",
+    "h": 263.2,
+    "w": 476.8,
+    "x": 1.6,
+    "y": 3.2
+   }
+  },
+  "w": 480.0
+ },
+ "scenery/ferrovia/cristal": {
+  "h": 340.0,
+  "parts": {
+   "main": {
+    "file": "ferrovia-cristal.webp",
+    "h": 268.8,
+    "w": 329.6,
+    "x": -14.4,
+    "y": 82.4
+   }
+  },
+  "w": 300.0
+ },
+ "scenery/ferrovia/mala": {
+  "h": 240.0,
+  "parts": {
+   "main": {
+    "file": "ferrovia-mala.webp",
+    "h": 280.8,
+    "w": 292.8,
+    "x": 4.0,
+    "y": -35.2
+   }
+  },
+  "w": 300.0
+ },
+ "scenery/ferrovia/relogio_estacao": {
+  "h": 640.0,
+  "parts": {
+   "main": {
+    "file": "ferrovia-relogio_estacao.webp",
+    "h": 651.2,
+    "w": 189.6,
+    "x": 16.0,
+    "y": -8.0
+   }
+  },
+  "w": 220.0
+ },
+ "scenery/ferrovia/trem": {
+  "h": 440.0,
+  "parts": {
+   "main": {
+    "file": "ferrovia-trem.webp",
+    "h": 341.6,
+    "w": 1503.2,
+    "x": -4.0,
+    "y": 97.6
+   }
+  },
+  "w": 1480.0
+ },
+ "scenery/porao/arquivo": {
+  "h": 420.0,
+  "parts": {
+   "main": {
+    "file": "porao-arquivo.webp",
+    "h": 447.2,
+    "w": 272.0,
+    "x": -6.4,
+    "y": -27.2
+   }
+  },
+  "w": 260.0
+ },
+ "scenery/porao/estante": {
+  "h": 560.0,
+  "parts": {
+   "main": {
+    "file": "porao-estante.webp",
+    "h": 568.8,
+    "w": 368.0,
+    "x": 6.4,
+    "y": -1.6
+   }
+  },
+  "w": 380.0
+ },
+ "scenery/porao/livros": {
+  "h": 220.0,
+  "parts": {
+   "main": {
+    "file": "porao-livros.webp",
+    "h": 212.0,
+    "w": 233.6,
+    "x": 2.4,
+    "y": 12.8
+   }
+  },
+  "w": 240.0
+ },
+ "scenery/porao/portao": {
+  "h": 440.0,
+  "parts": {
+   "arch": {
+    "file": "porao-portao.arch.webp",
+    "h": 444.8,
+    "w": 366.4,
+    "x": -3.2,
+    "y": -2.4
+   },
+   "bars": {
+    "file": "porao-portao.bars.webp",
+    "h": 381.6,
+    "w": 259.2,
+    "x": 50.4,
+    "y": 65.6
+   }
+  },
+  "w": 360.0
+ },
+ "scenery/porao/teia": {
+  "h": 260.0,
+  "parts": {
+   "main": {
+    "file": "porao-teia.webp",
+    "h": 250.4,
+    "w": 255.2,
+    "x": -3.2,
+    "y": -2.4
+   }
+  },
+  "w": 260.0
+ },
+ "scenery/porao/vela": {
+  "h": 220.0,
+  "parts": {
+   "main": {
+    "file": "porao-vela.webp",
+    "h": 221.6,
+    "w": 79.2,
+    "x": 5.6,
+    "y": 4.0
+   }
+  },
+  "w": 90.0
+ },
+ "scenery/teatro/arara": {
+  "h": 520.0,
+  "parts": {
+   "main": {
+    "file": "teatro-arara.webp",
+    "h": 516.0,
+    "w": 584.8,
+    "x": -16.0,
+    "y": 9.6
+   }
+  },
+  "w": 560.0
+ },
+ "scenery/teatro/caixa_ponto": {
+  "h": 260.0,
+  "parts": {
+   "main": {
+    "file": "teatro-caixa_ponto.webp",
+    "h": 258.4,
+    "w": 406.4,
+    "x": -3.2,
+    "y": 12.0
+   }
+  },
+  "w": 400.0
+ },
+ "scenery/teatro/cortina_prop": {
+  "h": 760.0,
+  "parts": {
+   "main": {
+    "file": "teatro-cortina_prop.webp",
+    "h": 755.2,
+    "w": 355.2,
+    "x": 2.4,
+    "y": 9.6
+   }
+  },
+  "w": 360.0
+ },
+ "scenery/teatro/espelho": {
+  "h": 560.0,
+  "parts": {
+   "main": {
+    "file": "teatro-espelho.webp",
+    "h": 552.8,
+    "w": 368.0,
+    "x": 16.0,
+    "y": 11.2
+   }
+  },
+  "w": 400.0
+ },
+ "scenery/teatro/lua_cenario": {
+  "h": 640.0,
+  "parts": {
+   "main": {
+    "file": "teatro-lua_cenario.webp",
+    "h": 624.0,
+    "w": 363.2,
+    "x": 28.8,
+    "y": -12.8
+   }
+  },
+  "w": 420.0
+ },
+ "scenery/teatro/painel": {
+  "h": 420.0,
+  "parts": {
+   "flat": {
+    "file": "teatro-painel.flat.webp",
+    "h": 375.2,
+    "w": 301.6,
+    "x": 29.6,
+    "y": 35.2
+   },
+   "frame": {
+    "file": "teatro-painel.frame.webp",
+    "h": 405.6,
+    "w": 396.8,
+    "x": -18.4,
+    "y": 20.0
+   }
+  },
+  "w": 360.0
+ },
+ "scenery/teatro/poltronas": {
+  "h": 300.0,
+  "parts": {
+   "main": {
+    "file": "teatro-poltronas.webp",
+    "h": 282.4,
+    "w": 652.8,
+    "x": -6.4,
+    "y": 20.0
+   }
+  },
+  "w": 640.0
+ },
+ "scenery/teatro/refletor": {
+  "h": 520.0,
+  "parts": {
+   "lit": {
+    "file": "teatro-refletor.lit.webp",
+    "h": 140.8,
+    "w": 100.8,
+    "x": -2.4,
+    "y": 87.2
+   },
+   "main": {
+    "file": "teatro-refletor.main.webp",
+    "h": 472.0,
+    "w": 243.2,
+    "x": -2.4,
+    "y": 52.8
+   }
+  },
+  "w": 260.0
+ },
+ "scenery/vila/arbusto": {
+  "h": 150.0,
+  "parts": {
+   "main": {
+    "file": "vila-arbusto.webp",
+    "h": 139.2,
+    "w": 253.6,
+    "x": -5.6,
+    "y": 29.6
+   }
+  },
+  "w": 240.0
+ },
+ "scenery/vila/arvore_b": {
+  "h": 470.0,
+  "parts": {
+   "main": {
+    "file": "vila-arvore_b.webp",
+    "h": 467.2,
+    "w": 398.4,
+    "x": -22.4,
+    "y": 12.8
+   }
+  },
+  "w": 360.0
+ },
+ "scenery/vila/banco": {
+  "h": 140.0,
+  "parts": {
+   "main": {
+    "file": "vila-banco.webp",
+    "h": 148.8,
+    "w": 268.8,
+    "x": 0.8,
+    "y": -3.2
+   }
+  },
+  "w": 270.0
+ },
+ "scenery/vila/barril": {
+  "h": 170.0,
+  "parts": {
+   "main": {
+    "file": "vila-barril.webp",
+    "h": 177.6,
+    "w": 132.8,
+    "x": -0.8,
+    "y": -5.6
+   }
+  },
+  "w": 130.0
+ },
+ "scenery/vila/caixote": {
+  "h": 150.0,
+  "parts": {
+   "main": {
+    "file": "vila-caixote.webp",
+    "h": 158.4,
+    "w": 156.8,
+    "x": -1.6,
+    "y": 0.0
+   }
+  },
+  "w": 150.0
+ },
+ "scenery/vila/cerca": {
+  "h": 130.0,
+  "parts": {
+   "main": {
+    "file": "vila-cerca.webp",
+    "h": 143.2,
+    "w": 486.4,
+    "x": -3.2,
+    "y": 6.4
+   }
+  },
+  "w": 480.0
+ },
+ "scenery/vila/estaca": {
+  "h": 160.0,
+  "parts": {
+   "main": {
+    "file": "vila-estaca.webp",
+    "h": 172.8,
+    "w": 92.0,
+    "x": -12.0,
+    "y": -5.6
+   }
+  },
+  "w": 70.0
+ },
+ "scenery/vila/placa": {
+  "h": 230.0,
+  "parts": {
+   "main": {
+    "file": "vila-placa.webp",
+    "h": 230.4,
+    "w": 168.8,
+    "x": 3.2,
+    "y": 6.4
+   }
+  },
+  "w": 170.0
+ },
+ "scenery/vila/poste": {
+  "h": 380.0,
+  "parts": {
+   "main": {
+    "file": "vila-poste.webp",
+    "h": 404.0,
+    "w": 82.4,
+    "x": 12.0,
+    "y": -18.4
+   }
+  },
+  "w": 100.0
+ },
+ "scenery/vila/quadro": {
+  "h": 320.0,
+  "parts": {
+   "main": {
+    "file": "vila-quadro.webp",
+    "h": 341.6,
+    "w": 288.0,
+    "x": -13.6,
+    "y": -12.8
+   }
+  },
+  "w": 260.0
+ },
+ "scenery/vila/vaso": {
+  "h": 130.0,
+  "parts": {
+   "main": {
+    "file": "vila-vaso.webp",
+    "h": 125.6,
+    "w": 126.4,
+    "x": -6.4,
+    "y": 8.0
+   }
+  },
+  "w": 110.0
+ }
+}

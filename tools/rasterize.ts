@@ -236,7 +236,22 @@ const painted = (id: string): string | null => { const f = join(ROOT, 'assets/pi
 
 const flat = (id: string): boolean => /(^|\/)(chao_[\w]*|ceu[\w]*|mar|fundo[\w]*|parede)$|^textures\/|^paper\//.test(id);
 
-const hashOf = (id: string, text: string): string => { const h = createHash('sha1').update(text), f = painted(id); if (f) h.update(readFileSync(f)); return h.digest('hex').slice(0, 12); };
+/** Objects painted apart (tools/pecas.py): each part listed there replaces the part of the same name in the drawing. */
+const PECAS = join(ROOT, 'assets/pecas');
+const pecas: Record<string, { w: number; h: number; parts: Record<string, PartEntry> }> = existsSync(join(PECAS, 'pecas.json')) ? JSON.parse(readFileSync(join(PECAS, 'pecas.json'), 'utf8')) : {};
+function peca(id: string, name: string, out: string): PartEntry | null {
+  const p = pecas[id]?.parts[name]; if (!p) return null;
+  const file = `${id.replaceAll('/', '__')}${name === 'main' ? '' : '.' + name}.webp`;
+  copyFileSync(join(PECAS, p.file), join(out, file));
+  return { ...p, file };
+}
+
+const hashOf = (id: string, text: string): string => {
+  const h = createHash('sha1').update(text), f = painted(id);
+  if (f) h.update(readFileSync(f));
+  for (const [n, p] of Object.entries(pecas[id]?.parts ?? {})) h.update(n + JSON.stringify(p)).update(readFileSync(join(PECAS, p.file)));
+  return h.digest('hex').slice(0, 12);
+};
 
 /** Renders one drawing with all of its parts. */
 export async function renderAsset(id: string, text: string, out = OUT): Promise<AssetEntry> {
@@ -253,6 +268,8 @@ export async function renderAsset(id: string, text: string, out = OUT): Promise<
     return entry;
   }
   for (const part of splitParts(text)) {
+    const ready = peca(id, part.name, out);
+    if (ready) { entry.parts[part.name] = ready; continue; }
     const file = `${id.replaceAll('/', '__')}${part.name === 'main' ? '' : '.' + part.name}.webp`;
     const res = await renderPart(part.svg, part.border === undefined ? o : { ...o, border: part.border }, join(out, file), id);
     if (!res) throw new Error(`${id}:${part.name} rendered empty`);
@@ -297,6 +314,9 @@ async function main(): Promise<void> {
   }
   const done = todo.length ? await pool(todo, Math.min(availableParallelism(), 4, todo.length)) : {};
   for (const id of todo) { if (!done[id]) throw new Error(`${id} was not rendered`); man.assets[id] = done[id]; }
+  for (const [id, p] of Object.entries(pecas)) if (!man.assets[id]) { // painted variants that have no drawing
+    man.assets[id] = { w: p.w, h: p.h, hash: hashOf(id, ''), parts: Object.fromEntries(Object.keys(p.parts).map((n) => [n, peca(id, n, OUT)!])) };
+  }
   man.assets = Object.fromEntries(Object.entries(man.assets).sort(([a], [b]) => (a < b ? -1 : 1)));
   writeFileSync(MANIFEST, JSON.stringify(man));
   console.log(`[rasterize] ${files.length} svg, ${todo.length} rebuilt → public/gen`);
