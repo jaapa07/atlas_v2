@@ -160,11 +160,6 @@ export class Livro {
   }
 }
 
-/** The pictures a stage needs, to be fetched before the book opens. */
-export function stageFiles(stage: string, here?: string): { ids: string[]; room: RoomDef } {
-  return { ids: [spreadOf(stage), 'plates/palco/capa', 'plates/palco/frente', 'plates/palco/folha', ...(POPS[stage] ?? POPS.vila).map((p) => p[0])], room: stageRoom(stage, here) };
-}
-
 /** Half of the stage under ink: the painted sheet and rows of small waves around whoever stands in it. */
 export function inkSea(): THREE.Group {
   const g = new THREE.Group(), q = part('plates/palco/mare');

@@ -510,6 +510,7 @@ export class Battle {
   }
 
   private async openBook(): Promise<void> {
+    await this.view.ready();
     sfx('livro_abre');
     await wait(0.25);
     this.overBook(0);

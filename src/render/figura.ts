@@ -21,9 +21,11 @@ export const posesOf = (id: string): string[] => POSES[id] ?? (hasAsset(`plates/
 /** The first painting of a character: the one it stands still in. */
 export const stillOf = (id: string): string | null => { const p = posesOf(id)[0]; return hasAsset(`plates/${p}`) ? p : null; };
 /** Paintings that look to the left; everybody in the game looks to the right until turned. */
-const LEFT = /^(traca_rainha|guardiao|colosso|maestro|mascara_dupla|leviata|locomotiva|regente|encadernador|luna|vazia)(-act)?$/;
+const LEFT = /^(traca_rainha|guardiao|colosso|maestro|mascara_dupla|leviata|locomotiva|regente|encadernador)(-act)?$/;
 /** The action sheet was painted at another size: how much larger each figure has to be for the head to match. */
-const SIZE: Record<string, number> = { 'turfa-act': 0.9, 'prisma-act': 1.04 };
+const SIZE: Record<string, number> = {
+  'turfa-act': 0.9, 'prisma-act': 1.04, 'traca_rainha-act': 1.18, 'guardiao-act': 1.14, 'colosso-act': 1.26, 'maestro-act': 1.05, 'mascara_dupla-act': 1.28, 'leviata-act': 1.03, 'regente-act': 1.3, 'encadernador-act': 1.18,
+};
 
 /** What moves one figure; shared by its front, its back and its face. */
 export interface Vida { uLife: { value: THREE.Vector4 }; uMove: { value: THREE.Vector4 }; uBox: { value: THREE.Vector4 } }

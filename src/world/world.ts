@@ -1,5 +1,6 @@
 import {checkpoint} from '../core/state';
 import { Vista, hasVista, floorThickness, floorEdge, CAM } from '../render/vista';
+import { ahead } from '../render/adiante';
 /** Exploration: builds rooms from data, moves Tomo through the diorama, runs interactions and scripts. */
 import * as THREE from 'three';
 import { View, moodFor } from '../render/view';
@@ -280,6 +281,7 @@ export class World {
     this.rollEvent(room, spawn[0]);
     checkAchievements();
     hud.setRoom(room.name);
+    ahead(room, this.view.camera.aspect, ['tomo', 'rosinha', ...(partner() ? [partner()!.def.rig] : [])]);
   }
 
   /** Random encounters on the map (outdoors, after the first battle): a travelling merchant, a gust of Folhas, a lost chest, an ink spring. */
@@ -2029,7 +2031,9 @@ export class World {
     else if ('choice' in s) {
       const i = await menu(s.choice.map((c, k) => ({ label: c, value: k })), { cls: 'menu-choice', cancel: false, anchor: this.anchorFor('tomo')() ?? undefined });
       await this.run(s.branches[i ?? 0]);
-    } else if ('goto' in s) { this.load(s.goto, s.spawn, s.face ?? 1); audio.play(this.room.music); this.enterPending = true;
+    } else if ('goto' in s) {
+      await this.view.pageTurn(() => { this.load(s.goto, s.spawn, s.face ?? 1); }, 0); // the old scene stays until the new one is whole
+      audio.play(this.room.music); this.enterPending = true;
     } else if ('spawn' in s) {
       const p = new Puppet(s.rig);
       if (s.rig !== 'rosinha') p.grounded();

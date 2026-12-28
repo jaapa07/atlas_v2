@@ -5,54 +5,23 @@ import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 
 export const PPU = 160; // svg units per world unit
 
-interface PartEntry { file: string; x: number; y: number; w: number; h: number }
+interface PartEntry { file: string; x: number; y: number; w: number; h: number; v?: string }
 interface AssetEntry {
   w: number; h: number; parts: Record<string, PartEntry>;
   /** Painted figures: the x they stand on, how far off the ground they are, and the centre and radius of the head. */
-  pe?: number; sobe?: number; cabeca?: [number, number, number];
+  pe?: number; sobe?: number; cabeca?: [number, number, number]; busto?: [number, number, number];
 }
 interface Manifest { assets: Record<string, AssetEntry> }
 
 let manifest: Manifest = { assets: {} };
-const textures = new Map<string, THREE.Texture>();
-const loader = new THREE.TextureLoader();
 
 const rawGrounds = import.meta.glob('/assets/art/**/chao_*.svg', { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
 
-export async function loadManifest(onProgress?: (k: number) => void): Promise<void> {
+/** The list of every picture. The pictures themselves come when somebody asks for them. */
+export async function loadManifest(): Promise<void> {
   THREE.DefaultLoadingManager.setURLModifier(localFile);
   const r = await fetch(localFile('./gen/manifest.json'), { cache: 'no-cache' });
   manifest = await r.json();
-  const files=new Set<string>();
-  for(const [id,a] of Object.entries(manifest.assets)){
-    // Preload cloned maps, title, HUD and first room. Other rigs hydrate on first use.
-    if(/^(plates|textures|batalha|vfx|scenery\/vila|characters\/(tomo|rosinha))|\/chao_/.test(id))
-      for(const p of Object.values(a.parts))files.add(p.file);
-  }
-  let done=0;
-  const queue=files.values();
-  await Promise.all(Array.from({length:10},async()=>{
-    for(const f of queue){
-      const t=await loader.loadAsync(`./gen/${f}`);
-      configure(f,t);
-      onProgress?.(++done/files.size);
-    }
-  }));
-}
-
-/** Starts loading a picture; whoever waits for it is told, even if it never comes. */
-function fetchTexture(file: string): THREE.Texture {
-  const done = (): void => { for (const f of waiting.get(file) ?? []) f(); waiting.delete(file); };
-  return loader.load(`./gen/${file}`, done, undefined, done);
-}
-
-function configure(file:string,t:THREE.Texture):THREE.Texture {
-  t.colorSpace=THREE.SRGBColorSpace;
-  t.anisotropy=4;
-  t.generateMipmaps=true;
-  t.minFilter=THREE.LinearMipmapLinearFilter;
-  textures.set(file,t);
-  return t;
 }
 
 export function hasAsset(id: string, part = 'main'): boolean { return !!manifest.assets[id]?.parts[part]; }
@@ -61,20 +30,119 @@ export function asset(id: string): AssetEntry {
   if (!a) throw new Error(`asset ausente: ${id}`);
   return a;
 }
+/** Where a picture is; the mark of its contents goes along, so a stored copy is never an old one. */
+function address(p: PartEntry): string {
+  const u = localFile(`./gen/${p.file}`);
+  return p.v && !/^(data|blob):/.test(u) ? `${u}?${p.v}` : u;
+}
+export function texUrl(id: string, name = 'main'): string { return address(asset(id).parts[name]); }
+
+// ------------------------------------------------------------------ pictures on their way
+
+const textures = new Map<string, THREE.Texture>();
+const coming = new Map<string, Promise<void>>();   // on the wire
+const wanted = new Set<string>();                  // asked for by the scene being built
+const later: PartEntry[] = [];                     // asked for in advance; they give way to what is wanted now
+let quiet = false, carrying = 0;
+
+function bring(p: PartEntry, low = false): Promise<void> {
+  const had = coming.get(p.file);
+  if (had) return had;
+  const t = textures.get(p.file)!, url = address(p);
+  const trip = new Promise<void>((ok) => {
+    const img = new Image();
+    let tries = 3;
+    if (low) img.setAttribute('fetchpriority', 'low');
+    img.onload = () => { void img.decode().catch(() => undefined).then(() => { t.image = img; t.needsUpdate = true; ok(); }); };
+    img.onerror = () => { if (--tries > 0) setTimeout(() => { img.src = url; }, 900 * (3 - tries)); else ok(); };   // it is asked for again the next time it is used
+    img.src = url;
+  }).then(() => { coming.delete(p.file); });
+  coming.set(p.file, trip);
+  return trip;
+}
+
+/** Brings what was asked for in advance, a few at a time and only while nothing else is on its way. */
+function pump(): void {
+  while (carrying < 4 && later.length && ![...wanted].some((f) => coming.has(f))) {
+    const p = later.shift()!;
+    if (textures.get(p.file)!.image || coming.has(p.file)) continue;
+    carrying++;
+    void bring(p, true).then(() => { carrying--; pump(); });
+  }
+}
+
 export function part(id: string, name = 'main'): PartEntry & { tex: THREE.Texture } {
-  const a = asset(id);
-  const p = a.parts[name];
+  const p = asset(id).parts[name];
   if (!p) throw new Error(`parte ausente: ${id}:${name}`);
-  return { ...p, tex: textures.get(p.file) ?? configure(p.file, fetchTexture(p.file)) };
+  let tex = textures.get(p.file);
+  if (!tex) {
+    tex = new THREE.Texture();
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    textures.set(p.file, tex);
+  }
+  if (!tex.image) {
+    if (quiet) { if (!coming.has(p.file) && !later.includes(p)) later.push(p); }
+    else { wanted.add(p.file); void bring(p); }
+  }
+  return { ...p, tex };
 }
+
 /** The texture of a piece once its picture is there. */
-export function loaded(id: string, name = 'main'): Promise<THREE.Texture> {
-  const { file, tex } = part(id, name);
-  if (tex.image) return Promise.resolve(tex);
-  return new Promise((ok) => { const wait = waiting.get(file) ?? []; wait.push(() => ok(tex)); waiting.set(file, wait); });
+export async function loaded(id: string, name = 'main'): Promise<THREE.Texture> {
+  const p = part(id, name);
+  if (!p.tex.image) await bring(p);
+  return p.tex;
 }
-const waiting = new Map<string, (() => void)[]>();
-export function texUrl(id: string, name = 'main'): string { return localFile(`./gen/${asset(id).parts[name].file}`); }
+
+/** Resolves when every picture the last scene asked for is there, or after `most` seconds. `tell`: how much of it has arrived. */
+export async function settled(most = 20, tell?: (k: number) => void): Promise<void> {
+  const end = performance.now() + most * 1000;
+  let all = 0, there = 0;
+  for (;;) {
+    const open = [...wanted].filter((f) => coming.has(f));
+    wanted.clear();
+    if (!open.length) { tell?.(1); pump(); return; }
+    all += open.length;
+    for (const f of open) wanted.add(f);
+    const left = end - performance.now();
+    const trips = Promise.all(open.map((f) => coming.get(f)!.then(() => { there++; tell?.(there / all); })));
+    const late = await Promise.race([trips.then(() => false), new Promise<boolean>((r) => setTimeout(() => r(true), Math.max(0, left)))]);
+    if (late) { wanted.clear(); pump(); return; }
+  }
+}
+
+/** Whatever `ask` uses is brought in the background, for later. */
+export function inAdvance(ask: () => void): void {
+  quiet = true;
+  try { ask(); } finally { quiet = false; }
+  pump();
+}
+
+/** Every picture of an asset. */
+export const partsOf = (id: string): string[] => Object.keys(manifest.assets[id]?.parts ?? {});
+
+/** Pictures a scene shows, by file. */
+function seenIn(scene: THREE.Object3D, out: Set<THREE.Texture>): void {
+  scene.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[] | undefined;
+    for (const q of Array.isArray(m) ? m : m ? [m] : []) { if (q.map) out.add(q.map); if (q.emissiveMap) out.add(q.emissiveMap); }
+  });
+}
+const lastSeen = new Map<THREE.Texture, number>();
+let turn = 0;
+/** Keeps in video memory only what the last few scenes showed; the rest goes up again when it is needed (a phone does not hold the whole Atlas). */
+export function tidy(scene: THREE.Object3D, keep = 3): void {
+  const now = new Set<THREE.Texture>();
+  seenIn(scene, now);
+  turn++;
+  for (const t of textures.values()) {
+    const at = lastSeen.get(t);
+    if (now.has(t) || at === undefined) lastSeen.set(t, turn);
+    else if (turn - at >= keep) { t.dispose(); lastSeen.set(t, Infinity); }   // gone until somebody shows it again
+  }
+}
 
 // ------------------------------------------------------------------ materials
 

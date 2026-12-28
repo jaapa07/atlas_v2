@@ -30,6 +30,8 @@ export class Tweener {
   private jobs: Job[] = [];
   private timers: { at: number; done: () => void; group: string }[] = [];
   time = 0;
+  /** While held, only the interface moves: a scene waits for its pictures before it unfolds. */
+  held = false;
 
   /** Animate numeric props of `obj` to `to` over `dur` seconds. */
   to<T extends object>(obj: T, to: Partial<Record<keyof T, number>>, dur: number, e: EaseName = 'outQuad', group = 'world'): Promise<void> {
@@ -66,7 +68,9 @@ export class Tweener {
     const live: Job[] = [];
     const jobs = this.jobs;
     this.jobs = [];
+    if (this.held) for (const t of this.timers) if (t.group !== 'ui') t.at += dt;
     for (const j of jobs) {
+      if (this.held && j.group !== 'ui') { live.push(j); continue; }
       j.t += dt;
       const k = Math.min(1, j.t / j.dur);
       j.step(j.ease(k));

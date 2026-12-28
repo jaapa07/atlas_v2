@@ -19,7 +19,7 @@ FIG, OUT = f'{ROOT}/assets/plates/figura', f'{ROOT}/assets/plates/rosto'
 FACES = ['pisca', 'feliz', 'aflito', 'bravo', 'dor', 'susto']
 
 # All in drawing units of the figure (x to the right, y down).
-# cabeca: centre and radius of the head, for the portraits and the neck. pe: the x it stands on (else the middle of what touches the ground); sobe: how far it is off the ground.
+# cabeca: centre and radius of the head, for the portraits and the neck (busto: what the portrait shows, when it is not that). pe: the x it stands on (else the middle of what touches the ground); sobe: how far it is off the ground.
 # olhos: (x, y, half width, half height, tilt in degrees), the ink around the eye included; the first one is the near eye, on the side of the ear.
 # boca: the left end, the middle and the right end of the line of the smile. fecha: the outline of a mouth that is painted open; labio: a point with the colour that closes it.
 # uso: 'l' long lashes, 'b' the figure has clear eyebrows of its own, 'g' glasses in front (nothing is drawn over the frame), 'n' dark fur around the eye;
@@ -286,8 +286,9 @@ if __name__ == '__main__':
             r['rosto'] = faces(name)
         if 'boca' in m:
             r['boca'] = mouth(name)
-        if 'cabeca' in m:
-            r['cabeca'] = m['cabeca']
+        for k in ('cabeca', 'busto'):
+            if k in m:
+                r[k] = m[k]
         r['pe'] = m.get('pe') or feet(name)
         if 'sobe' in m:
             r['sobe'] = m['sobe']

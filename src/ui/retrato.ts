@@ -56,7 +56,7 @@ export function portrait(rigId: string, expr = 'neutral'): Retrato {
   box.className = 'portrait';
   if (!rig) return box;
   if (still) {
-    const id = `plates/${still}`, a = asset(id), [hx, hy, hr] = a.cabeca ?? [a.w / 2, a.h * 0.25, a.h * 0.2], side = hr * 2.35, x0 = hx - side / 2, y0 = hy - side * 0.49;
+    const id = `plates/${still}`, a = asset(id), [hx, hy, hr] = a.busto ?? a.cabeca ?? [a.w / 2, a.h * 0.25, a.h * 0.2], side = hr * 2.35, x0 = hx - side / 2, y0 = hy - side * 0.49;
     const st = game.state;
     box.innerHTML = layers(still, rigId === 'tomo' ? wearNow(st.stats.nivel, st.flags.wearing) : [], x0, y0, side, side);
     const face = sheet(id, 'rosto', FACES.length, x0, y0, side), mouth = sheet(id, 'boca', 2, x0, y0, side), mood = faceFor(expr);

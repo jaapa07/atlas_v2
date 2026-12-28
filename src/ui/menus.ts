@@ -426,7 +426,7 @@ export async function optionsMenu(inGame: boolean): Promise<string | null> {
       { label: 'Reduzir tremor de câmera', value: 'shake', right: o.reduceShake ? 'Ligado' : 'Desligado' },
       { label: 'Qualidade gráfica', value: 'quality', right: { auto: `Automática (${effectiveQuality('auto') === 'leve' ? 'leve' : 'alta'})`, alta: 'Alta', leve: 'Leve' }[o.quality], desc: '*Leve* desenha em resolução menor (até 1,5×) e sem sombras: mais fluido em celulares. As sombras mudam ao recarregar a página.' },
       ...(canFullscreen() ? [{ label: 'Tela cheia', value: 'fullscreen', right: document.fullscreenElement ? 'Ligada' : 'Desligada', desc: 'No celular, também trava a tela na horizontal.' }] : []),
-      ...(navigator.serviceWorker?.controller ? [{ label: 'Baixar para jogar offline', value: 'offline', desc: 'Guarda todas as artes, músicas e sons no aparelho (cerca de 40 MB).' }] : []),
+      ...(navigator.serviceWorker?.controller ? [{ label: 'Baixar para jogar offline', value: 'offline', desc: 'Guarda todas as artes, músicas e sons no aparelho (cerca de 100 MB).' }] : []),
       { label: 'Idioma / Language', value: 'lang', right: getLang() === 'en' ? 'English' : 'Português', desc: 'Português ou English. O jogo recarrega a tela (o progresso salvo no Marcador continua).' },
       { label: 'Remapear teclado', value: 'keys', desc: 'Escolha a tecla principal de cada ação.' },
       ...(inGame ? [{ label: 'Voltar ao título', value: 'titulo', desc: 'O progresso desde o último Marcador será perdido.' }] : []),

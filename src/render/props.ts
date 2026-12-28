@@ -84,9 +84,9 @@ const STEPS: Record<NonNullable<RoomDef['platformMat']>, Step> = {
 /** One shared material per picture; the platforms choose their part of it with the UVs. */
 const mats = new Map<string, THREE.MeshStandardMaterial>();
 function sheet(id: string, cut = false): THREE.MeshStandardMaterial {
+  const { tex } = part(id);      // asked for every time: a scene waits for what it asks for
   let m = mats.get(id);
   if (!m) {
-    const { tex } = part(id);
     if (id.startsWith('plates/')) tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     m = new THREE.MeshStandardMaterial({ map: tex, roughness: 1, ...(cut ? { alphaTest: 0.45, alphaToCoverage: true } : {}) });
     mats.set(id, m);

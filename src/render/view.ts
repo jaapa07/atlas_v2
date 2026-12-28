@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { tw } from '../core/tween';
 import { game, effectiveQuality } from '../core/state';
+import { hasAsset, part, settled, tidy } from './paper';
 
 /** The light of a place: open sky above, what bounces off the ground, and the lamp (or sun) from the upper left. */
 export interface Mood { sky: string; ground: string; fill: number; sun: string; key: number; back?: string }
@@ -30,7 +31,7 @@ export class View {
   readonly renderer: THREE.WebGLRenderer;
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.1, 200);
-  private rt: THREE.WebGLRenderTarget;
+  private shot: THREE.FramebufferTexture | null = null;
   private overlay = new THREE.Scene();
   private ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 2);
   private pageMat: THREE.ShaderMaterial;
@@ -58,47 +59,55 @@ export class View {
     // neutral: keeps the painted colours as they are and only rolls off the brightest lamps
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.05;
-    this.rt = new THREE.WebGLRenderTarget(16, 16, { colorSpace: THREE.SRGBColorSpace, samples: 4 });
+    // the sheet shows the very pixels that were on the screen, and its colours go out as they are; its back is a page of the Atlas
+    const uniforms = { map: { value: null }, map2: { value: null }, leaf: { value: 0 }, progress: { value: 0 } };
+    const FOLD = /* glsl */`
+        uniform float progress;
+        const float R = .2;
+        // the fold sweeps from the right edge to past the left, slanted like a hand-turned page
+        float fold(float y) { return mix(1.25, -1.75, progress) + (y + 1.) * .18; }`;
     this.pageMat = new THREE.ShaderMaterial({
-      uniforms: { map: { value: this.rt.texture }, progress: { value: 0 }, aspect: { value: 16 / 9 }, back: { value: new THREE.Color('#e9dcc0') } },
-      vertexShader: /* glsl */`
-        uniform float progress; uniform float aspect;
-        varying vec2 vUv; varying float vShade; varying float vBack;
+      uniforms,
+      vertexShader: /* glsl */`${FOLD}
+        varying vec2 vUv, vP;
         void main(){
-          vUv = uv;
+          vUv = uv; vP = position.xy;
           vec3 p = position;
-          // fold line sweeps from the right edge to past the left, slanted like a hand-turned page
-          float slant = (p.y + 1.0) * 0.18;
-          float fx = mix(1.25, -1.6, progress) + slant;
-          float r = 0.22;
-          vShade = 1.0; vBack = 0.0;
-          if (p.x > fx) {
-            float d = p.x - fx;
-            float ang = d / r;
-            if (ang < 3.14159) {
-              p.x = fx + sin(ang) * r;
-              p.z = (1.0 - cos(ang)) * r;
-              vShade = 0.75 + 0.25 * cos(ang);
-              vBack = step(1.5708, ang);
-            } else {
-              p.x = fx - (d - 3.14159 * r);
-              p.z = 2.0 * r;
-              vBack = 1.0; vShade = 0.9;
-            }
-          }
-          gl_Position = vec4(p.x, p.y, -p.z * 0.1, 1.0);
+          float fx = fold(p.y), d = p.x - fx;
+          if (d > 3.14159 * R) { p.x = fx - (d - 3.14159 * R); p.z = 2. * R; }
+          else if (d > 0.) { p.x = fx + sin(d / R) * R; p.z = (1. - cos(d / R)) * R; }
+          gl_Position = vec4(p.x, p.y, -p.z * .1, 1.);
         }`,
-      fragmentShader: /* glsl */`
-        uniform sampler2D map; uniform vec3 back;
-        varying vec2 vUv; varying float vShade; varying float vBack;
+      fragmentShader: /* glsl */`${FOLD}
+        uniform sampler2D map, map2; uniform float leaf;
+        varying vec2 vUv, vP;
         void main(){
-          vec4 c = texture2D(map, vUv);
-          vec3 col = mix(c.rgb, back * (0.92 + 0.08 * fract(sin(dot(vUv * 400.0, vec2(12.9898,78.233))) * 43758.5453)), vBack);
-          gl_FragColor = vec4(col * vShade, 1.0);
+          float fx = fold(vP.y), d = vP.x - fx, ang = d / R;
+          if (ang < 1.5708) {
+            // the front: flat, then rising; the part that is already folded over darkens it a little
+            float edge = fx - max(0., 1. - fx - 3.14159 * R), over = smoothstep(edge - .14, edge + .02, vP.x);
+            vec3 c = texture2D(map, vUv).rgb;
+            gl_FragColor = vec4(c * (1. - .3 * over * step(.001, progress)) * (ang > 0. ? .72 + .28 * cos(ang) : 1.), 1.);
+          } else {
+            vec3 paper = vec3(.93, .88, .77);
+            if (leaf > .5) paper = linearToOutputTexel(texture2D(map2, vec2(1. - vUv.x, .05 + .9 * vUv.y))).rgb;
+            float lit = ang < 3.14159 ? .58 + .47 * sin((ang - 1.5708) * .95) : 1.;
+            gl_FragColor = vec4(min(vec3(1.), paper * lit), 1.);
+          }
         }`,
       side: THREE.DoubleSide,
       depthTest: false,
     });
+    // what the raised fold does to the page below
+    const shade = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      uniforms, transparent: true, depthTest: false, depthWrite: false,
+      vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 0., 1.); }',
+      fragmentShader: /* glsl */`${FOLD}
+        varying vec2 vP;
+        void main(){ float d = vP.x - fold(vP.y) - R; gl_FragColor = vec4(.1, .06, .05, d < 0. ? 0. : .42 * exp(-d * 11.) * smoothstep(0., .08, progress)); }`,
+    }));
+    shade.frustumCulled = false;
+    this.overlay.add(shade);
     this.page = new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 64, 8), this.pageMat);
     this.page.frustumCulled = false;
     this.page.visible = false;
@@ -121,9 +130,11 @@ export class View {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    const pr = this.renderer.getPixelRatio();
-    this.rt.setSize(Math.floor(w * pr), Math.floor(h * pr));
-    this.pageMat.uniforms.aspect.value = w / h;
+    const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    this.shot?.dispose();
+    this.shot = new THREE.FramebufferTexture(size.x, size.y);
+    this.shot.minFilter = this.shot.magFilter = THREE.LinearFilter;
+    this.pageMat.uniforms.map.value = this.shot;
   }
 
   /** Key light from the upper left with soft shadows, plus the light of the sky and of the ground around. */
@@ -170,17 +181,35 @@ export class View {
     this.camera.position.x -= ox; this.camera.position.y -= oy;
   }
 
+  /** Told how much of the next scene has arrived when that takes a while, and null once it is all there. */
+  onWait: (k: number | null) => void = () => undefined;
+  private pending: Promise<void> | null = null;
+
+  /** Holds the scene that was just built until its pictures are there. */
+  ready(): Promise<void> { return this.pending ??= this.gather().finally(() => { this.pending = null; }); }
+  private async gather(): Promise<void> {
+    let k = 0, told = false;
+    tw.held = true;
+    const t = setTimeout(() => { told = true; this.onWait(k); }, 350);
+    try { await settled(25, (v) => { k = v; if (told) this.onWait(v); }); }
+    finally { clearTimeout(t); tw.held = false; if (told) this.onWait(null); }
+    tidy(this.scene);
+  }
+
   /**
    * Page turn: snapshot the current frame onto a sheet, run `swap` (which sets up the next scene),
    * then curl the sheet away revealing it.
    */
   async pageTurn(swap: () => void | Promise<void>, dur = 0.85): Promise<void> {
-    this.renderer.setRenderTarget(this.rt);
-    this.renderer.render(this.scene, this.camera);
     this.renderer.setRenderTarget(null);
-    this.pageMat.uniforms.progress.value = 0;
+    this.renderer.render(this.scene, this.camera);
+    if (this.shot) this.renderer.copyFramebufferToTexture(this.shot);
+    const leaf = hasAsset('plates/palco/folha') ? part('plates/palco/folha').tex : null, u = this.pageMat.uniforms;
+    u.map2.value = leaf; u.leaf.value = leaf?.image ? 1 : 0;
+    u.progress.value = 0;
     this.page.visible = true;
     await swap();
+    await this.ready();
     await tw.run(dur, (k) => { this.pageMat.uniforms.progress.value = k; }, 'inOutCubic', 'ui');
     this.page.visible = false;
   }

@@ -12333,7 +12333,7 @@
   ]
  },
  {
-  "pt": "Guarda todas as artes, músicas e sons no aparelho (cerca de 40 MB).",
+  "pt": "Guarda todas as artes, músicas e sons no aparelho (cerca de 100 MB).",
   "files": [
    "src/ui/menus.ts"
   ]
@@ -14475,6 +14475,7 @@
  {
   "pt": "movel/ar_{0}",
   "files": [
+   "src/render/adiante.ts",
    "src/render/ambient.ts"
   ]
  },
@@ -18196,6 +18197,7 @@
  {
   "pt": "plates/{0}",
   "files": [
+   "src/render/adiante.ts",
    "src/render/figura.ts",
    "src/ui/retrato.ts"
   ]
@@ -24056,6 +24058,12 @@
   "pt": "Virado",
   "files": [
    "src/battle/battle.ts"
+  ]
+ },
+ {
+  "pt": "Virando a página…",
+  "files": [
+   "src/main.ts"
   ]
  },
  {

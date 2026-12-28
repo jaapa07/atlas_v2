@@ -13,6 +13,7 @@ import grainUrl from '../assets/art/paper/grain_css.svg?url';
 import { View } from './render/view';
 import { loadManifest } from './render/paper';
 import { Titulo } from './render/titulo';
+import { aheadRoom, aheadTitle } from './render/adiante';
 import { World, type BattleReq, type BattleResult } from './world/world';
 import { Battle } from './battle/battle';
 import { input } from './core/input';
@@ -72,8 +73,9 @@ class Game {
     const bar = el('div', 'loading', '<div class="ld-title">Abrindo o Atlas…</div><div class="ld-bar"><div class="ld-fill"></div></div>');
     ui.root.appendChild(bar);
     const fill = bar.querySelector('.ld-fill') as HTMLElement;
-    await loadManifest((k) => { fill.style.width = `${Math.round(k * 100)}%`; });
-    bar.remove();
+    const fillTo = (k: number): void => { fill.style.width = `${Math.round(k * 100)}%`; };
+    await loadManifest();
+    fillTo(0.06);
     hud.init();
     hud.show(false);
     initTouch(ui.root);
@@ -92,15 +94,32 @@ class Game {
       navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloaded && this.mode !== 'world' && this.mode !== 'battle') { reloaded = true; location.reload(); } });
       void navigator.serviceWorker.register('./sw.js').then((r) => r.update()).catch(() => undefined);
     }
+    // the pictures of the first scene come while the language is being chosen
+    const first = NO_INTRO ? null : new Opening(this.view);
+    if (!first) this.buildTitle();
+    this.view.onWait = (k) => fillTo(0.06 + 0.94 * (k ?? 1));
+    const there = this.view.ready();
     // first visit: ask the language (automated test browsers keep the device default)
     if (!game.options.lang && !navigator.webdriver) await this.pickLanguage();
-    if (NO_INTRO) { await this.title(); return; }
+    await there;
+    bar.remove();
+    this.view.onWait = (k) => this.waitTag(k);
+    if (!first) { await this.title(); return; }
+    aheadTitle(this.view.camera.aspect);
     this.mode = 'opening';
-    this.opening = new Opening(this.view);
+    this.opening = first;
     let titled: Promise<void> = Promise.resolve();
     await this.opening.play(() => { titled = this.title(); });
     this.opening = null;
     await titled;
+  }
+
+  private tag: HTMLElement | null = null;
+  /** A strip of paper in the corner while the next page is still on its way (`null`: it arrived). */
+  private waitTag(k: number | null): void {
+    if (k === null) { this.tag?.remove(); this.tag = null; return; }
+    if (!this.tag) { this.tag = el('div', 'espera', `<span>${markup('Virando a página…')}</span><i></i>`); document.body.appendChild(this.tag); }
+    (this.tag.lastElementChild as HTMLElement).style.setProperty('--k', String(k));
   }
 
   /** Two big buttons, before anything else: Português / English. */
@@ -155,9 +174,11 @@ class Game {
 
   async title(): Promise<void> {
     this.mode = 'title';
-    this.buildTitle();
+    if (!this.titulo) this.buildTitle();
     hud.show(false);
     audio.play('titulo');
+    await this.view.ready();
+    aheadRoom(readSlot(lastSlot())?.room ?? 'cais', this.view.camera.aspect);
     ui.root.appendChild(this.logo);
     this.logo.classList.remove('out');
     const sw = this.langSwitch();

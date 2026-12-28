@@ -29,9 +29,19 @@ export class Opening {
   private vista: Vista | null = null;
   private eye = new THREE.Vector3();
   private t = 0;
+  private nodes: THREE.Group[] = [];
+  private track: THREE.Group;
+  private tomo = new Puppet('tomo');
+  private ros = new Puppet('rosinha');
 
   constructor(private view: View) {
     this.cap = el('div', 'opening-cap');
+    this.build();
+    const props = [...ROOMS.praca.props, ...(DRESSING.praca?.props ?? [])].sort((a, b) => a.z - b.z || a.x - b.x);
+    this.nodes = props.map((p) => this.prop(p));
+    this.track = this.prop({ sprite: 'scenery/ferrovia/trem', x: -30, z: -6.6, s: 0.55 });
+    this.ros.root.scale.setScalar(0.72);
+    view.scene = this.scene;
   }
 
   update(dt: number): void {
@@ -82,10 +92,7 @@ export class Opening {
 
   /** Plays the opening; `next` sets up the following scene under the closing page turn. */
   async play(next: () => void): Promise<void> {
-    this.build();
-    const cam = this.view.camera;
-    const view = this.view;
-    view.scene = this.scene;
+    const view = this.view, cam = view.camera;
     ui.root.appendChild(this.cap);
     const skipEl = el('button', 'opening-skip', `${markup('Pular')} <span aria-hidden="true">▸▸</span>`);
     document.body.classList.add('in-opening');
@@ -102,10 +109,7 @@ export class Opening {
     const setCam = (a: typeof from, b: typeof from, k: number): void => { cam.position.lerpVectors(a.p, b.p, k); cam.lookAt(new THREE.Vector3().lerpVectors(a.l, b.l, k)); };
     setCam(from, from, 0);
 
-    const props = [...ROOMS.praca.props, ...(DRESSING.praca?.props ?? [])].sort((a, b) => a.z - b.z || a.x - b.x);
-    const nodes = props.map((p) => this.prop(p));
-    const trem = this.prop({ sprite: 'scenery/ferrovia/trem', x: -30, z: -6.6, s: 0.55 });
-
+    const { nodes, track: trem, tomo, ros } = this;
     const camMove = this.run(9.5, (k) => setCam(from, mid, k));
     const capLines = (async () => {
       await this.caption('Na Vila do Compasso, o mundo inteiro cabe num *livro*.', 2.6);
@@ -116,9 +120,6 @@ export class Opening {
     trem.visible = true; trem.rotation.x = 0; this.trem = trem; sfx('apito_trem', { vol: 0.5 });
 
     // Tomo runs in, Rosinha flutters after him
-    const tomo = new Puppet('tomo');
-    const ros = new Puppet('rosinha');
-    ros.root.scale.setScalar(0.72);
     this.puppets.push(tomo, ros);
     this.scene.add(tomo.root, ros.root);
     tomo.root.position.set(-14, 0, 2.2); ros.root.position.set(-15.5, 1.8, 2);

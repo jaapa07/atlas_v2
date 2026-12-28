@@ -12,7 +12,7 @@ return to
 for(const [id,{w,h}] of Object.entries(figs)){
 const f=faces[id]??{},parts={main:{file:await smaller(FIG+id+'.webp','plate-'+id+'.webp'),x:0,y:0,w,h}}
 for(const [k,end] of [['rosto',''],['boca','.boca']])if(f[k]){const [x,y,pw,ph]=f[k];parts[k]={file:await smaller(FACE+id+end+'.webp','plate-'+id+'-'+k+'.webp'),x,y,w:pw,h:ph}}
-m.assets['plates/'+id]={w,h,...(f.pe?{pe:f.pe}:{}),...(f.sobe?{sobe:f.sobe}:{}),...(f.cabeca?{cabeca:f.cabeca}:{}),parts}
+m.assets['plates/'+id]={w,h,...(f.pe?{pe:f.pe}:{}),...(f.sobe?{sobe:f.sobe}:{}),...(f.cabeca?{cabeca:f.cabeca}:{}),...(f.busto?{busto:f.busto}:{}),parts}
 }
 for(const [sheet,line] of Object.entries({
 cast:'traca_rainha-act guardiao-act colosso-act maestro-act mascara_dupla-act leviata-act locomotiva-act regente-act encadernador-act',
@@ -78,5 +78,11 @@ if(fs.existsSync(list))for(const [id,e] of Object.entries(JSON.parse(fs.readFile
 const file='movel-'+id+'.webp',k=1.6
 fs.copyFileSync('assets/moveis/'+id+'.webp','public/gen/'+file)
 m.assets['movel/'+id]={w:e.w*k,h:e.h*k,parts:{main:{file,x:e.x*k,y:e.y*k,w:e.pw*k,h:e.ph*k}}}
+}
+// The mark of the contents of each picture goes in its address, so a copy kept on the device never gets old (see the service worker in vite.config.ts).
+const {createHash}=await import('node:crypto'),marks=new Map()
+for(const a of Object.values(m.assets))for(const p of Object.values(a.parts)){
+if(!marks.has(p.file))marks.set(p.file,createHash('sha1').update(fs.readFileSync('public/gen/'+p.file)).digest('hex').slice(0,8))
+p.v=marks.get(p.file)
 }
 fs.writeFileSync(path,JSON.stringify(m))
